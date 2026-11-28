@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "functions": {
+    "api/**/*.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{productivity_app/**,**/__pycache__/**,.hallmark/**,**/.hallmark/**,**/reports/**,**/tests/**,**/test_*.py}"
+    }
+  }
+}

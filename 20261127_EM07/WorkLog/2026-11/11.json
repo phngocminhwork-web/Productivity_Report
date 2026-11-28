@@ -1,0 +1,30 @@
+{
+    "AllDone": 2885,
+    "CutTime": -39228,
+    "Date": "2026-11-11",
+    "DoneFileInfo": [
+        {
+            "Count": 371,
+            "Detail": {
+                "L": 96,
+                "Model1": 86,
+                "Model1_M": 93,
+                "R": 96
+            },
+            "File": "WWB99.vpr",
+            "Path": "D:/MAY CAT VAMP TU DONG GBOS/VAMP 880V16/VAMP 880V16 WB"
+        },
+        {
+            "Count": 1067,
+            "Detail": {
+                "L": 284,
+                "R": 265,
+                "TGL": 260,
+                "TGR": 258
+            },
+            "File": "",
+            "Path": ""
+        }
+    ],
+    "OnTime": 63689
+}

@@ -1,0 +1,19 @@
+{
+    "AllDone": 100,
+    "CutTime": 735,
+    "Date": "2026-10-25",
+    "DoneFileInfo": [
+        {
+            "Count": 100,
+            "Detail": {
+                "L": 24,
+                "R": 24,
+                "TGL": 26,
+                "TGR": 26
+            },
+            "File": "",
+            "Path": ""
+        }
+    ],
+    "OnTime": 2101
+}

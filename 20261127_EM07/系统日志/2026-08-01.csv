@@ -1,0 +1,923 @@
+﻿"记录时间","日志内容"
+"2026年08月01日","11:22:39 软件启动
+2026年08月01日 11:22:40 读取生产数据
+2026年08月01日 11:22:43 关机时间1210
+2026年08月01日 11:22:43 0读取小时产量历史记录
+2026年08月01日 11:22:43 尝试第1次TCP连接...
+2026年08月01日 11:22:43 Login接口 发送：{""UserName"":""admin"",""Password"":""123456""}
+2026年08月01日 11:22:44 Login接口 接收：{""data"":{""Token"":""eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJVc2VySWQiOm51bGwsIlVzZXJOYW1lIjoiYWRtaW4iLCJVc2VyQWRkcmVzcyI6bnVsbCwiVXNlclBob25lIjpudWxsLCJFeHBpcmF0aW9uVGltZSI6IjIwMjctMDgtMDFUMTE6MjI6NDUuOTg5OTg0OCswODowMCIsIlJlZnJlc2hUb2tlbiI6Inc0VDdvaFFpSXhyOUxnMWlIaSs3eThEVEMxZ1ZBVW9KOW9OTkcyTkpNOWM9IiwiSWRlbnRpdHkiOm51bGx9.U9h4oxFvYt8EH_13wtlstiMilSiNyDwtQL9TKMs5sZE"",""RefreshToken"":""w4T7ohQiIxr9Lg1iHi+7y8DTC1gVAUoJ9oNNG2NJM9c=""},""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:22:45""}
+2026年08月01日 11:22:44 networkStream为空，无法发送数据
+2026年08月01日 11:22:44 work_info.ini监听启动
+2026年08月01日 11:22:44 定时器1已启动 -
+2026年08月01日 11:22:44 定时器2已启动
+2026年08月01日 11:22:44 定时器3已启动 - 弹窗
+2026年08月01日 11:22:44 文件不存在: D:\陈成江\OEE外挂程序\WG-202600702\.//数据汇总//不良数\20260801-ProductInfos.csv
+2026年08月01日 11:22:45 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:22:45 定时器3已停止
+2026年08月01日 11:22:45 TCP连接失败，1次尝试，3秒后重试...
+2026年08月01日 11:22:46 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":3629,""EquTodayShutDownTotal"":1210,""EquTodayRunTotal"":3329,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":null,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":0,""EquWorkPlan"":13566,""EquCutNo"":0,""EquMachStatus"":3,""EquUpdateTime"":""2026-08-01T11:22:46.1035738+08:00"",""EquMarkTime"":""2026-08-01T11:22:46.1035738+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","11:22:48 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:22:47""}
+"
+"2026年08月01日","11:22:49 尝试第2次TCP连接...
+"
+"2026年08月01日","11:22:51 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:22:51 TCP连接失败，2次尝试，3秒后重试...
+"
+"2026年08月01日","11:22:54 尝试第3次TCP连接...
+"
+"2026年08月01日","11:22:56 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:22:56 TCP连接失败，3次尝试，3秒后重试...
+"
+"2026年08月01日","11:22:59 尝试第4次TCP连接...
+"
+"2026年08月01日","11:23:01 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:23:01 TCP连接失败，4次尝试，3秒后重试...
+"
+"2026年08月01日","11:23:04 尝试第5次TCP连接...
+"
+"2026年08月01日","11:23:06 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:23:06 TCP连接失败，5次尝试，3秒后重试...
+"
+"2026年08月01日","11:23:09 尝试第6次TCP连接...
+"
+"2026年08月01日","11:23:10 无效屏幕配置，找不到序号:2 的屏幕,请检查是否有此屏幕！！！
+2026年08月01日 11:23:11 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:23:11 TCP连接失败，6次尝试，5秒后重试...
+"
+"2026年08月01日","11:23:16 尝试第7次TCP连接...
+"
+"2026年08月01日","11:23:18 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:23:18 TCP连接失败，7次尝试，5秒后重试...
+"
+"2026年08月01日","11:25:05 软件启动
+2026年08月01日 11:25:05 读取生产数据
+2026年08月01日 11:25:10 关机时间1754
+2026年08月01日 11:25:10 0读取小时产量历史记录
+2026年08月01日 11:25:10 尝试第1次TCP连接...
+2026年08月01日 11:25:10 监听线程启动成功
+2026年08月01日 11:25:10 监听线程开始运行
+2026年08月01日 11:25:10 TCP连接成功，监听线程已启动
+2026年08月01日 11:25:10 TCP连接成功
+2026年08月01日 11:25:10 Login接口 发送：{""UserName"":""admin"",""Password"":""123456""}
+2026年08月01日 11:25:10 Login接口 接收：{""data"":{""Token"":""eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJVc2VySWQiOm51bGwsIlVzZXJOYW1lIjoiYWRtaW4iLCJVc2VyQWRkcmVzcyI6bnVsbCwiVXNlclBob25lIjpudWxsLCJFeHBpcmF0aW9uVGltZSI6IjIwMjctMDgtMDFUMTE6MjU6MTEuNjQ2NTM2MSswODowMCIsIlJlZnJlc2hUb2tlbiI6Ijd5bEg2KzE5NlJxZHZEQ3BHejdoWkFDK2VSNlE1MkNZc0JxbEFrcnEwVFk9IiwiSWRlbnRpdHkiOm51bGx9._KjMrOYjKPVlG5xoOg-YDzWkXHGHOxYVGug3lrQcH7E"",""RefreshToken"":""7ylH6+196RqdvDCpGz7hZAC+eR6Q52CYsBqlAkrq0TY=""},""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:25:11""}
+2026年08月01日 11:25:10 work_info.ini监听启动
+2026年08月01日 11:25:10 定时器1已启动 -
+2026年08月01日 11:25:10 定时器2已启动
+2026年08月01日 11:25:10 定时器3已启动 - 弹窗
+2026年08月01日 11:25:10 文件不存在: D:\陈成江\OEE外挂程序\WG-202600702\.//数据汇总//不良数\20260801-ProductInfos.csv
+"
+"2026年08月01日","11:25:11 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":3629,""EquTodayShutDownTotal"":1754,""EquTodayRunTotal"":3329,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":null,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":0,""EquWorkPlan"":13566,""EquCutNo"":0,""EquMachStatus"":3,""EquUpdateTime"":""2026-08-01T11:25:11.4880211+08:00"",""EquMarkTime"":""2026-08-01T11:25:11.4880211+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:25:11 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:25:12""}
+"
+"2026年08月01日","11:25:12 无效屏幕配置，找不到序号:2 的屏幕,请检查是否有此屏幕！！！
+"
+"2026年08月01日","11:25:27 提取状态成功: Status = 0, 设备停止
+2026年08月01日 11:25:27 提取状态: Status = 0, 设备加工结束
+2026年08月01日 11:25:27 加工结束报文，但无对应加工缓存数据，判定为档案快照，跳过更新
+"
+"2026年08月01日","11:25:33 [闲置信息值接口] 发送: {""StfId"":0,""StfMacId"":""040200041015"",""StfMessage"":""3"",""StfCode"":3002,""StfReason"":""Wait"",""StfFreeReasonTotal"":1,""StfTodayFreeIdeReaTotal"":1,""StfMarkTime"":""2026-08-01T11:25:31.6907738+08:00"",""StfDayShiftFlag"":true}
+2026年08月01日 11:25:33 [闲置信息值接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:25:34""}
+"
+"2026年08月01日","11:25:44 工班更新接口 发送：{""DnsId"":""01"",""DnsMacId"":""040200041015"",""DnsStartTime"":""07:30:00"",""DnsEndTime"":""18:30:00"",""DnsDayShiftFlag"":true,""DnsMarkTime"":""2026-08-01T11:25:44.453564+08:00""}
+2026年08月01日 11:25:44 工班更新接口 接受：{""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:25:45""}
+2026年08月01日 11:25:44 工班更新接口 发送：{""DnsId"":""01"",""DnsMacId"":""040200041015"",""DnsStartTime"":""18:30:00"",""DnsEndTime"":""20:00:00"",""DnsDayShiftFlag"":false,""DnsMarkTime"":""2026-08-01T11:25:44.5570241+08:00""}
+2026年08月01日 11:25:44 工班更新接口 接受：{""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:25:45""}
+"
+"2026年08月01日","11:25:54 [闲置信息值接口] 发送: {""StfId"":0,""StfMacId"":""040200041015"",""StfMessage"":""3"",""StfCode"":3002,""StfReason"":""Wait"",""StfFreeReasonTotal"":1,""StfTodayFreeIdeReaTotal"":2,""StfMarkTime"":""2026-08-01T11:25:53.9289973+08:00"",""StfDayShiftFlag"":true}
+2026年08月01日 11:25:55 [闲置信息值接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:25:56""}
+"
+"2026年08月01日","11:25:58 开机:0异常:300闲置:0作动:3349
+"
+"2026年08月01日","11:26:12 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":3649,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3349,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14171,""EquCutNo"":0,""EquMachStatus"":3,""EquUpdateTime"":""2026-08-01T11:26:12.0881513+08:00"",""EquMarkTime"":""2026-08-01T11:26:12.0881513+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:26:12 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:26:13""}
+"
+"2026年08月01日","11:26:29 提取状态成功: Status = 1, 设备运行
+2026年08月01日 11:26:29 提取状态: Status = 1, 设备运行加工中
+2026年08月01日 11:26:29 设备加工中，缓存实时产量数据，等待加工结束统一更新
+"
+"2026年08月01日","11:26:30 开机:0异常:300闲置:0作动:3384
+"
+"2026年08月01日","11:26:55 提取状态成功: Status = 0, 设备停止
+2026年08月01日 11:26:55 提取状态: Status = 0, 设备加工结束
+2026年08月01日 11:26:55 加工结束，使用缓存的加工数据执行统计上报5
+2026年08月01日 11:26:55 接收数据：{  ""MrCmd"": ""getTodayWorkInfo"",  ""Status"": 1,                   ""content"":{""AllDone"": 0,""CutTime"": 0,""Date"": ""2025-6-28"",  ""DoneFileInfo"":                                                 [                                                          {""Count"": 0,  ""Detail"": {""R-5.5"": 12},                         ""File"": ""#5.5.vpr"",      ""Path"": ""E:/filecamdalam/CAIDAO""},    {""Count"": 0,   ""Detail"": {""L-#8"": 4,""R-#8"":4},           ""File"": ""8.vpr"",           ""Path"": ""E:/filecamdalam/CAIDAO""},  {""Count"": 0,  ""Detail"": {""L-6"": 2,""R-6"": 3},             ""File"": ""6#.vpr"",          ""Path"": ""E:/filecamdalam/CAIDAO""},  {""Count"": 0,  ""Detail"": {""R-#5"": 12,""l-#5"": 0},           ""File"": ""#5.vpr"",          ""Path"": ""E:/filecamdalam/CAIDAO""},  {""Count"": 0,   ""Detail"": {""R-#0"": 6},                    ""File"": ""#4.5.vpr"",        ""Path"": ""E:/filecamdalam/CAIDAO""}   ],    ""OnTime"": 0  }}
+2026年08月01日 11:26:55 更新小时查询面板数据!
+2026年08月01日 11:26:55 跳过休息时间段！
+"
+"2026年08月01日","11:26:55 24%更新使用率
+2026年08月01日 11:26:55 [效率接口] 发送: {""PrdId"":0,""PrdMacId"":""040200041015"",""PrdA"":24.0,""PrdP"":96.0,""PrdQ"":100.0,""PrdOEE"":23.0,""PrdMarkTime"":""2026-08-01T11:26:55.308838+08:00"",""PrdDayShiftFlag"":true}
+2026年08月01日 11:26:55 [效率接口] 接收: {""success"":true,""code"":201,""message"":null,""time"":""2026-08-01 11:26:56""}
+"
+"2026年08月01日","11:27:01 开机:0异常:300闲置:0作动:3413
+"
+"2026年08月01日","11:27:12 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":3713,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3413,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14232,""EquCutNo"":0,""EquMachStatus"":3,""EquUpdateTime"":""2026-08-01T11:27:12.6840631+08:00"",""EquMarkTime"":""2026-08-01T11:27:12.6840631+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:27:12 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:27:13""}
+"
+"2026年08月01日","11:27:32 开机:0异常:300闲置:0作动:3413
+"
+"2026年08月01日","11:27:34 提取状态成功: Status = 1, 设备运行
+2026年08月01日 11:27:34 提取状态: Status = 1, 设备运行加工中
+2026年08月01日 11:27:34 设备加工中，缓存实时产量数据，等待加工结束统一更新
+"
+"2026年08月01日","11:28:04 开机:0异常:300闲置:0作动:3482
+"
+"2026年08月01日","11:28:13 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":3791,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3491,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14292,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:28:13.4077408+08:00"",""EquMarkTime"":""2026-08-01T11:28:13.4077408+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:28:13 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:28:14""}
+"
+"2026年08月01日","11:28:35 开机:0异常:300闲置:0作动:3513
+"
+"2026年08月01日","11:28:49 提取状态成功: Status = 0, 设备停止
+2026年08月01日 11:28:49 提取状态: Status = 0, 设备加工结束
+2026年08月01日 11:28:49 加工结束，使用缓存的加工数据执行统计上报5
+2026年08月01日 11:28:49 接收数据：{  ""MrCmd"": ""getTodayWorkInfo"",  ""Status"": 1,                   ""content"":{""AllDone"": 0,""CutTime"": 0,""Date"": ""2025-6-28"",  ""DoneFileInfo"":                                                 [                                                          {""Count"": 0,  ""Detail"": {""R-5.5"": 12},                         ""File"": ""#5.5.vpr"",      ""Path"": ""E:/filecamdalam/CAIDAO""},    {""Count"": 0,   ""Detail"": {""L-#8"": 4,""R-#8"":4},           ""File"": ""8.vpr"",           ""Path"": ""E:/filecamdalam/CAIDAO""},  {""Count"": 0,  ""Detail"": {""L-6"": 2,""R-6"": 3},             ""File"": ""6#.vpr"",          ""Path"": ""E:/filecamdalam/CAIDAO""},  {""Count"": 0,  ""Detail"": {""R-#5"": 12,""l-#5"": 0},           ""File"": ""#5.vpr"",          ""Path"": ""E:/filecamdalam/CAIDAO""},  {""Count"": 0,   ""Detail"": {""R-#0"": 6},                    ""File"": ""#4.5.vpr"",        ""Path"": ""E:/filecamdalam/CAIDAO""}   ],    ""OnTime"": 0  }}
+2026年08月01日 11:28:49 更新小时查询面板数据!
+2026年08月01日 11:28:49 跳过休息时间段！
+"
+"2026年08月01日","11:28:50 24.64%更新使用率
+2026年08月01日 11:28:50 [效率接口] 发送: {""PrdId"":0,""PrdMacId"":""040200041015"",""PrdA"":24.64,""PrdP"":96.0,""PrdQ"":100.0,""PrdOEE"":23.7,""PrdMarkTime"":""2026-08-01T11:28:50.1315046+08:00"",""PrdDayShiftFlag"":true}
+2026年08月01日 11:28:50 [效率接口] 接收: {""success"":true,""code"":201,""message"":null,""time"":""2026-08-01 11:28:51""}
+"
+"2026年08月01日","11:29:06 开机:0异常:300闲置:0作动:3532
+"
+"2026年08月01日","11:29:12 [异常信息接口] 发送: {""SteId"":0,""SteMacId"":""040200041015"",""SteMessage"":""3"",""SteCode"":3002,""SteReason"":""MAT lack"",""SteExtReasonTotal"":0,""SteTodayExtIdeReaTotal"":0,""SteMarkTime"":""2026-08-01T11:29:11.0805552+08:00"",""SteDayShiftFlag"":true}
+2026年08月01日 11:29:12 [异常信息接口] 接收: {""success"":true,""code"":201,""message"":null,""time"":""2026-08-01 11:29:13""}
+"
+"2026年08月01日","11:29:14 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":3842,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3542,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14353,""EquCutNo"":0,""EquMachStatus"":3,""EquUpdateTime"":""2026-08-01T11:29:14.1159329+08:00"",""EquMarkTime"":""2026-08-01T11:29:14.1159329+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","11:29:14 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:29:15""}
+"
+"2026年08月01日","11:29:38 开机:0异常:300闲置:0作动:3542
+"
+"2026年08月01日","11:29:40 [异常信息接口] 发送: {""SteId"":0,""SteMacId"":""040200041015"",""SteMessage"":""3"",""SteCode"":3002,""SteReason"":""MAT quality"",""SteExtReasonTotal"":7,""SteTodayExtIdeReaTotal"":7,""SteMarkTime"":""2026-08-01T11:29:33.3454116+08:00"",""SteDayShiftFlag"":true}
+2026年08月01日 11:29:40 [异常信息接口] 接收: {""success"":true,""code"":201,""message"":null,""time"":""2026-08-01 11:29:42""}
+"
+"2026年08月01日","11:30:06 [闲置信息值接口] 发送: {""StfId"":0,""StfMacId"":""040200041015"",""StfMessage"":""3"",""StfCode"":3002,""StfReason"":""Wait"",""StfFreeReasonTotal"":4,""StfTodayFreeIdeReaTotal"":6,""StfMarkTime"":""2026-08-01T11:30:01.66035+08:00"",""StfDayShiftFlag"":true}
+2026年08月01日 11:30:06 [闲置信息值接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:30:07""}
+"
+"2026年08月01日","11:30:09 开机:0异常:300闲置:0作动:3562
+"
+"2026年08月01日","11:30:14 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":3862,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3562,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14414,""EquCutNo"":0,""EquMachStatus"":3,""EquUpdateTime"":""2026-08-01T11:30:14.8054578+08:00"",""EquMarkTime"":""2026-08-01T11:30:14.8054578+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:30:14 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:30:16""}
+"
+"2026年08月01日","11:30:22 [11:30:22] 网络错误: ConnectionAborted - 你的主机中的软件中止了一个已建立的连接。
+2026年08月01日 11:30:22 TCP连接丢失: 连接验证失败
+2026年08月01日 11:30:22 触发自动重连...
+2026年08月01日 11:30:22 监听线程结束
+"
+"2026年08月01日","11:30:24 尝试第1次TCP连接...
+"
+"2026年08月01日","11:30:26 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:30:26 定时器3已停止
+2026年08月01日 11:30:26 TCP连接失败，1次尝试，3秒后重试...
+"
+"2026年08月01日","11:30:29 尝试第2次TCP连接...
+"
+"2026年08月01日","11:30:31 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:30:31 TCP连接失败，2次尝试，3秒后重试...
+"
+"2026年08月01日","11:30:34 尝试第3次TCP连接...
+"
+"2026年08月01日","11:30:36 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:30:36 TCP连接失败，3次尝试，3秒后重试...
+"
+"2026年08月01日","11:30:39 尝试第4次TCP连接...
+"
+"2026年08月01日","11:30:41 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:30:41 TCP连接失败，4次尝试，3秒后重试...
+"
+"2026年08月01日","11:30:44 尝试第5次TCP连接...
+"
+"2026年08月01日","11:30:46 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:30:46 TCP连接失败，5次尝试，3秒后重试...
+"
+"2026年08月01日","11:30:49 尝试第6次TCP连接...
+"
+"2026年08月01日","11:30:51 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:30:51 TCP连接失败，6次尝试，5秒后重试...
+"
+"2026年08月01日","11:30:56 尝试第7次TCP连接...
+"
+"2026年08月01日","11:30:58 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:30:58 TCP连接失败，7次尝试，5秒后重试...
+"
+"2026年08月01日","11:31:03 尝试第8次TCP连接...
+"
+"2026年08月01日","11:31:05 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:31:05 TCP连接失败，8次尝试，5秒后重试...
+"
+"2026年08月01日","11:31:10 尝试第9次TCP连接...
+"
+"2026年08月01日","11:31:12 TCP连接异常: One or more errors occurred.
+2026年08月01日 11:31:12 TCP连接失败，9次尝试，5秒后重试...
+"
+"2026年08月01日","11:32:01 软件启动
+2026年08月01日 11:32:01 读取生产数据
+2026年08月01日 11:32:06 关机时间117
+2026年08月01日 11:32:06 0读取小时产量历史记录
+2026年08月01日 11:32:06 尝试第1次TCP连接...
+2026年08月01日 11:32:06 监听线程启动成功
+2026年08月01日 11:32:06 监听线程开始运行
+2026年08月01日 11:32:06 TCP连接成功，监听线程已启动
+2026年08月01日 11:32:06 TCP连接成功
+2026年08月01日 11:32:06 Login接口 发送：{""UserName"":""admin"",""Password"":""123456""}
+2026年08月01日 11:32:06 Login接口 接收：{""data"":{""Token"":""eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJVc2VySWQiOm51bGwsIlVzZXJOYW1lIjoiYWRtaW4iLCJVc2VyQWRkcmVzcyI6bnVsbCwiVXNlclBob25lIjpudWxsLCJFeHBpcmF0aW9uVGltZSI6IjIwMjctMDgtMDFUMTE6MzI6MDguMTY5MjAxMyswODowMCIsIlJlZnJlc2hUb2tlbiI6Ikc0NzdWM1VleW1LSEt6b0YvcXFNU05XVlNwRjQ2eDZWTDhHb1lQUmJvSnM9IiwiSWRlbnRpdHkiOm51bGx9.YBQp5H9u0SbwoDxpHol8XChM8HegHtTj3RyV4EM-wCc"",""RefreshToken"":""G477V3UeymKHKzoF/qqMSNWVSpF46x6VL8GoYPRboJs=""},""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:32:08""}
+2026年08月01日 11:32:06 work_info.ini监听启动
+2026年08月01日 11:32:06 定时器1已启动 -
+2026年08月01日 11:32:06 定时器2已启动
+2026年08月01日 11:32:06 定时器3已启动 - 弹窗
+2026年08月01日 11:32:06 文件不存在: D:\陈成江\OEE外挂程序\WG-202600702\.//数据汇总//不良数\20260801-ProductInfos.csv
+"
+"2026年08月01日","11:32:08 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":3862,""EquTodayShutDownTotal"":117,""EquTodayRunTotal"":3562,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":null,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":0,""EquWorkPlan"":14409,""EquCutNo"":0,""EquMachStatus"":3,""EquUpdateTime"":""2026-08-01T11:32:08.0601372+08:00"",""EquMarkTime"":""2026-08-01T11:32:08.0601372+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:32:08 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:32:09""}
+"
+"2026年08月01日","11:32:22 无效屏幕配置，找不到序号:2 的屏幕,请检查是否有此屏幕！！！
+"
+"2026年08月01日","11:32:29 [闲置信息值接口] 发送: {""StfId"":0,""StfMacId"":""040200041015"",""StfMessage"":""3"",""StfCode"":3002,""StfReason"":""Wait"",""StfFreeReasonTotal"":1,""StfTodayFreeIdeReaTotal"":1,""StfMarkTime"":""2026-08-01T11:32:28.1869955+08:00"",""StfDayShiftFlag"":true}
+2026年08月01日 11:32:29 [闲置信息值接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:32:30""}
+"
+"2026年08月01日","11:32:43 提取状态成功: Status = 1, 设备运行
+2026年08月01日 11:32:43 提取状态: Status = 1, 设备运行加工中
+2026年08月01日 11:32:43 设备加工中，缓存实时产量数据，等待加工结束统一更新
+"
+"2026年08月01日","11:33:01 提取状态成功: Status = 0, 设备停止
+2026年08月01日 11:33:01 提取状态: Status = 0, 设备加工结束
+2026年08月01日 11:33:01 加工结束，使用缓存的加工数据执行统计上报5
+2026年08月01日 11:33:01 接收数据：{""statu"":true,    ""File"":"""",""Data"":[{    ""Name"":""Model1"",""Num"":0},{""Name"":""Model2"",""Num"":0}]}
+2026年08月01日 11:33:02 更新小时查询面板数据!
+2026年08月01日 11:33:02 跳过休息时间段！
+2026年08月01日 11:33:02 24.98%更新使用率
+2026年08月01日 11:33:02 [效率接口] 发送: {""PrdId"":0,""PrdMacId"":""040200041015"",""PrdA"":24.98,""PrdP"":96.0,""PrdQ"":100.0,""PrdOEE"":24.0,""PrdMarkTime"":""2026-08-01T11:33:02.1622856+08:00"",""PrdDayShiftFlag"":true}
+2026年08月01日 11:33:02 [效率接口] 接收: {""success"":true,""code"":201,""message"":null,""time"":""2026-08-01 11:33:03""}
+"
+"2026年08月01日","11:33:08 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":3905,""EquTodayShutDownTotal"":117,""EquTodayRunTotal"":3605,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14588,""EquCutNo"":0,""EquMachStatus"":3,""EquUpdateTime"":""2026-08-01T11:33:08.655613+08:00"",""EquMarkTime"":""2026-08-01T11:33:08.655613+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:33:08 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:33:09""}
+"
+"2026年08月01日","11:33:14 开机:0异常:300闲置:0作动:3605
+"
+"2026年08月01日","11:33:29 [闲置信息值接口] 发送: {""StfId"":0,""StfMacId"":""040200041015"",""StfMessage"":""3"",""StfCode"":3002,""StfReason"":""Wait"",""StfFreeReasonTotal"":6,""StfTodayFreeIdeReaTotal"":7,""StfMarkTime"":""2026-08-01T11:33:22.7754844+08:00"",""StfDayShiftFlag"":true}
+2026年08月01日 11:33:29 [闲置信息值接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:33:31""}
+"
+"2026年08月01日","11:33:45 开机:0异常:300闲置:0作动:3615
+2026年08月01日 11:33:45 提取状态成功: Status = 1, 设备运行
+2026年08月01日 11:33:45 提取状态: Status = 1, 设备运行加工中
+2026年08月01日 11:33:45 设备加工中，缓存实时产量数据，等待加工结束统一更新
+"
+"2026年08月01日","11:34:09 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":3954,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3654,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14648,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:34:09.1655536+08:00"",""EquMarkTime"":""2026-08-01T11:34:09.1655536+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:34:09 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:34:10""}
+"
+"2026年08月01日","11:34:16 提取状态成功: Status = 0, 设备停止
+2026年08月01日 11:34:16 提取状态: Status = 0, 设备加工结束
+2026年08月01日 11:34:16 加工结束，使用缓存的加工数据执行统计上报5
+2026年08月01日 11:34:16 接收数据：{""statu"":true,    ""File"":"""",""Data"":[{    ""Name"":""Model1"",""Num"":0},{""Name"":""Model2"",""Num"":0}]}
+2026年08月01日 11:34:16 更新小时查询面板数据!
+2026年08月01日 11:34:16 跳过休息时间段！
+"
+"2026年08月01日","11:34:16 25.01%更新使用率
+2026年08月01日 11:34:16 [效率接口] 发送: {""PrdId"":0,""PrdMacId"":""040200041015"",""PrdA"":25.01,""PrdP"":96.0,""PrdQ"":100.0,""PrdOEE"":24.0,""PrdMarkTime"":""2026-08-01T11:34:16.5724473+08:00"",""PrdDayShiftFlag"":true}
+2026年08月01日 11:34:16 [效率接口] 接收: {""success"":true,""code"":201,""message"":null,""time"":""2026-08-01 11:34:18""}
+2026年08月01日 11:34:17 开机:0异常:300闲置:0作动:3666
+"
+"2026年08月01日","11:34:36 提取状态成功: Status = 1, 设备运行
+2026年08月01日 11:34:36 提取状态: Status = 1, 设备运行加工中
+2026年08月01日 11:34:36 设备加工中，缓存实时产量数据，等待加工结束统一更新
+"
+"2026年08月01日","11:34:48 开机:0异常:300闲置:0作动:3698
+"
+"2026年08月01日","11:35:07 提取状态成功: Status = 0, 设备停止
+2026年08月01日 11:35:07 提取状态: Status = 0, 设备加工结束
+2026年08月01日 11:35:07 加工结束，使用缓存的加工数据执行统计上报5
+2026年08月01日 11:35:07 接收数据：{""statu"":true,    ""File"":"""",""Data"":[{    ""Name"":""Model1"",""Num"":0},{""Name"":""Model2"",""Num"":0}]}
+2026年08月01日 11:35:07 更新小时查询面板数据!
+2026年08月01日 11:35:07 跳过休息时间段！
+2026年08月01日 11:35:07 25.3%更新使用率
+2026年08月01日 11:35:07 [效率接口] 发送: {""PrdId"":0,""PrdMacId"":""040200041015"",""PrdA"":25.3,""PrdP"":96.0,""PrdQ"":100.0,""PrdOEE"":24.3,""PrdMarkTime"":""2026-08-01T11:35:07.9418681+08:00"",""PrdDayShiftFlag"":true}
+2026年08月01日 11:35:08 [效率接口] 接收: {""success"":true,""code"":201,""message"":null,""time"":""2026-08-01 11:35:09""}
+"
+"2026年08月01日","11:35:09 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4022,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3722,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14709,""EquCutNo"":0,""EquMachStatus"":3,""EquUpdateTime"":""2026-08-01T11:35:09.9204294+08:00"",""EquMarkTime"":""2026-08-01T11:35:09.9204294+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:35:09 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:35:11""}
+"
+"2026年08月01日","11:35:19 开机:0异常:300闲置:0作动:3722
+"
+"2026年08月01日","11:35:33 提取状态成功: Status = 1, 设备运行
+2026年08月01日 11:35:33 提取状态: Status = 1, 设备运行加工中
+2026年08月01日 11:35:33 设备加工中，缓存实时产量数据，等待加工结束统一更新
+"
+"2026年08月01日","11:35:51 开机:0异常:300闲置:0作动:3765
+"
+"2026年08月01日","11:36:10 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4084,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3784,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14769,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:36:10.5938104+08:00"",""EquMarkTime"":""2026-08-01T11:36:10.5938104+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:36:10 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:36:11""}
+"
+"2026年08月01日","11:36:22 开机:0异常:300闲置:0作动:3796
+"
+"2026年08月01日","11:36:53 开机:0异常:300闲置:0作动:3827
+"
+"2026年08月01日","11:37:11 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4144,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3844,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14829,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:37:11.1304973+08:00"",""EquMarkTime"":""2026-08-01T11:37:11.1304973+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:37:11 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:37:12""}
+"
+"2026年08月01日","11:37:25 开机:0异常:300闲置:0作动:3858
+"
+"2026年08月01日","11:37:56 开机:0异常:300闲置:0作动:3889
+"
+"2026年08月01日","11:38:11 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4204,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3904,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14889,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:38:11.7192453+08:00"",""EquMarkTime"":""2026-08-01T11:38:11.7192453+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:38:11 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:38:13""}
+"
+"2026年08月01日","11:38:27 开机:0异常:300闲置:0作动:3920
+"
+"2026年08月01日","11:38:58 开机:0异常:300闲置:0作动:3951
+"
+"2026年08月01日","11:39:12 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4264,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":3964,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":14949,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:39:12.3356733+08:00"",""EquMarkTime"":""2026-08-01T11:39:12.3356733+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:39:12 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:39:13""}
+"
+"2026年08月01日","11:39:30 开机:0异常:300闲置:0作动:3982
+"
+"2026年08月01日","11:40:01 开机:0异常:300闲置:0作动:4013
+"
+"2026年08月01日","11:40:12 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4324,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4024,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15009,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:40:12.9422402+08:00"",""EquMarkTime"":""2026-08-01T11:40:12.9422402+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:40:12 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:40:14""}
+"
+"2026年08月01日","11:40:32 开机:0异常:300闲置:0作动:4044
+"
+"2026年08月01日","11:41:04 开机:0异常:300闲置:0作动:4075
+"
+"2026年08月01日","11:41:13 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4384,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4084,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15069,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:41:13.531484+08:00"",""EquMarkTime"":""2026-08-01T11:41:13.531484+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:41:13 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:41:14""}
+"
+"2026年08月01日","11:41:35 开机:0异常:300闲置:0作动:4106
+"
+"2026年08月01日","11:42:06 开机:0异常:300闲置:0作动:4137
+"
+"2026年08月01日","11:42:14 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4444,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4144,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15129,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:42:14.148678+08:00"",""EquMarkTime"":""2026-08-01T11:42:14.148678+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:42:14 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:42:15""}
+"
+"2026年08月01日","11:42:38 开机:0异常:300闲置:0作动:4168
+"
+"2026年08月01日","11:43:09 开机:0异常:300闲置:0作动:4199
+"
+"2026年08月01日","11:43:14 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4504,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4204,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15189,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:43:14.8051106+08:00"",""EquMarkTime"":""2026-08-01T11:43:14.8051106+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:43:14 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:43:16""}
+"
+"2026年08月01日","11:43:41 开机:0异常:300闲置:0作动:4230
+"
+"2026年08月01日","11:44:12 开机:0异常:300闲置:0作动:4261
+"
+"2026年08月01日","11:44:15 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4564,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4264,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15249,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:44:15.514129+08:00"",""EquMarkTime"":""2026-08-01T11:44:15.514129+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:44:15 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:44:16""}
+"
+"2026年08月01日","11:44:43 开机:0异常:300闲置:0作动:4292
+"
+"2026年08月01日","11:45:15 开机:0异常:300闲置:0作动:4323
+"
+"2026年08月01日","11:45:16 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4624,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4324,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15309,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:45:16.2386504+08:00"",""EquMarkTime"":""2026-08-01T11:45:16.2386504+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:45:16 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:45:17""}
+"
+"2026年08月01日","11:45:46 开机:0异常:300闲置:0作动:4354
+"
+"2026年08月01日","11:46:16 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4684,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4384,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15369,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:46:16.9400648+08:00"",""EquMarkTime"":""2026-08-01T11:46:16.9400648+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:46:16 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:46:18""}
+"
+"2026年08月01日","11:46:17 开机:0异常:300闲置:0作动:4385
+"
+"2026年08月01日","11:46:49 开机:0异常:300闲置:0作动:4416
+"
+"2026年08月01日","11:47:17 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4744,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4444,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15429,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:47:17.6061304+08:00"",""EquMarkTime"":""2026-08-01T11:47:17.6061304+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:47:18 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:47:19""}
+"
+"2026年08月01日","11:47:20 开机:0异常:300闲置:0作动:4447
+"
+"2026年08月01日","11:47:52 开机:0异常:300闲置:0作动:4478
+"
+"2026年08月01日","11:48:18 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4804,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4504,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15489,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:48:18.3512833+08:00"",""EquMarkTime"":""2026-08-01T11:48:18.3512833+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:48:18 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:48:19""}
+"
+"2026年08月01日","11:48:23 开机:0异常:300闲置:0作动:4509
+"
+"2026年08月01日","11:48:54 开机:0异常:300闲置:0作动:4540
+"
+"2026年08月01日","11:49:19 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4864,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4564,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15549,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:49:19.064029+08:00"",""EquMarkTime"":""2026-08-01T11:49:19.064029+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:49:19 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:49:20""}
+"
+"2026年08月01日","11:49:26 开机:0异常:300闲置:0作动:4571
+"
+"2026年08月01日","11:49:57 开机:0异常:300闲置:0作动:4602
+"
+"2026年08月01日","11:50:19 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4924,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4624,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15609,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:50:19.771671+08:00"",""EquMarkTime"":""2026-08-01T11:50:19.771671+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:50:19 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:50:21""}
+"
+"2026年08月01日","11:50:28 开机:0异常:300闲置:0作动:4633
+"
+"2026年08月01日","11:51:00 开机:0异常:300闲置:0作动:4664
+"
+"2026年08月01日","11:51:20 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":4984,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4684,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15669,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:51:20.4792286+08:00"",""EquMarkTime"":""2026-08-01T11:51:20.4792286+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","11:51:20 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:51:21""}
+"
+"2026年08月01日","11:51:31 开机:0异常:300闲置:0作动:4695
+"
+"2026年08月01日","11:52:02 开机:0异常:300闲置:0作动:4726
+"
+"2026年08月01日","11:52:08 [开机时间接口] 请求超时
+2026年08月01日 11:52:08 [HTTP请求异常] Object reference not set to an instance of an object.
+"
+"2026年08月01日","11:52:21 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5044,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4744,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15729,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:52:21.1873172+08:00"",""EquMarkTime"":""2026-08-01T11:52:21.1873172+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","11:52:21 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:52:22""}
+"
+"2026年08月01日","11:52:34 开机:0异常:300闲置:0作动:4757
+"
+"2026年08月01日","11:53:05 开机:0异常:300闲置:0作动:4788
+"
+"2026年08月01日","11:53:22 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5104,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4804,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15789,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:53:22.0024628+08:00"",""EquMarkTime"":""2026-08-01T11:53:22.0024628+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","11:53:22 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:53:23""}
+"
+"2026年08月01日","11:53:37 开机:0异常:300闲置:0作动:4819
+"
+"2026年08月01日","11:54:08 开机:0异常:300闲置:0作动:4850
+"
+"2026年08月01日","11:54:22 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5164,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4864,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15849,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:54:22.7097507+08:00"",""EquMarkTime"":""2026-08-01T11:54:22.7097507+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:54:22 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:54:24""}
+"
+"2026年08月01日","11:54:39 开机:0异常:300闲置:0作动:4881
+"
+"2026年08月01日","11:55:11 开机:0异常:300闲置:0作动:4912
+"
+"2026年08月01日","11:55:23 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5224,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4924,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15909,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:55:23.3701016+08:00"",""EquMarkTime"":""2026-08-01T11:55:23.3701016+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","11:55:23 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:55:25""}
+"
+"2026年08月01日","11:55:42 开机:0异常:300闲置:0作动:4943
+"
+"2026年08月01日","11:56:13 开机:0异常:300闲置:0作动:4974
+"
+"2026年08月01日","11:56:24 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5284,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":4984,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":15969,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:56:24.0317972+08:00"",""EquMarkTime"":""2026-08-01T11:56:24.0317972+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","11:56:24 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:56:25""}
+"
+"2026年08月01日","11:56:45 开机:0异常:300闲置:0作动:5005
+"
+"2026年08月01日","11:57:16 开机:0异常:300闲置:0作动:5036
+"
+"2026年08月01日","11:57:24 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5344,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5044,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16029,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:57:24.6729614+08:00"",""EquMarkTime"":""2026-08-01T11:57:24.6729614+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","11:57:26 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:57:27""}
+"
+"2026年08月01日","11:57:47 开机:0异常:300闲置:0作动:5067
+"
+"2026年08月01日","11:58:11 [开机时间接口] 请求超时
+2026年08月01日 11:58:11 [HTTP请求异常] Object reference not set to an instance of an object.
+"
+"2026年08月01日","11:58:19 开机:0异常:300闲置:0作动:5098
+"
+"2026年08月01日","11:58:25 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5404,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5104,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16089,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:58:25.2615253+08:00"",""EquMarkTime"":""2026-08-01T11:58:25.2615253+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","11:58:26 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:58:27""}
+"
+"2026年08月01日","11:58:50 开机:0异常:300闲置:0作动:5129
+"
+"2026年08月01日","11:59:21 开机:0异常:300闲置:0作动:5160
+"
+"2026年08月01日","11:59:25 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5464,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5164,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16149,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T11:59:25.951515+08:00"",""EquMarkTime"":""2026-08-01T11:59:25.951515+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 11:59:26 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 11:59:27""}
+"
+"2026年08月01日","11:59:53 开机:0异常:300闲置:0作动:5191
+"
+"2026年08月01日","12:00:24 开机:0异常:300闲置:0作动:5222
+"
+"2026年08月01日","12:00:26 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5524,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5224,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16209,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:00:26.5814535+08:00"",""EquMarkTime"":""2026-08-01T12:00:26.5814535+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:00:26 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:00:27""}
+"
+"2026年08月01日","12:00:55 开机:0异常:300闲置:0作动:5253
+"
+"2026年08月01日","12:01:27 开机:0异常:300闲置:0作动:5284
+2026年08月01日 12:01:27 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5584,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5284,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16269,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:01:27.1806332+08:00"",""EquMarkTime"":""2026-08-01T12:01:27.1806332+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:01:27 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:01:28""}
+"
+"2026年08月01日","12:01:58 开机:0异常:300闲置:0作动:5315
+"
+"2026年08月01日","12:02:27 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5644,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5344,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16329,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:02:27.803668+08:00"",""EquMarkTime"":""2026-08-01T12:02:27.803668+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:02:27 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:02:29""}
+"
+"2026年08月01日","12:02:29 开机:0异常:300闲置:0作动:5346
+"
+"2026年08月01日","12:03:01 开机:0异常:300闲置:0作动:5377
+"
+"2026年08月01日","12:03:28 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5704,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5404,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16389,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:03:28.4987566+08:00"",""EquMarkTime"":""2026-08-01T12:03:28.4987566+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","12:03:28 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:03:29""}
+"
+"2026年08月01日","12:03:32 开机:0异常:300闲置:0作动:5408
+"
+"2026年08月01日","12:04:03 开机:0异常:300闲置:0作动:5439
+"
+"2026年08月01日","12:04:29 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5764,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5464,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16449,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:04:29.1692478+08:00"",""EquMarkTime"":""2026-08-01T12:04:29.1692478+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:04:29 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:04:30""}
+"
+"2026年08月01日","12:04:35 开机:0异常:300闲置:0作动:5470
+"
+"2026年08月01日","12:05:06 开机:0异常:300闲置:0作动:5501
+"
+"2026年08月01日","12:05:29 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5824,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5524,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16509,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:05:29.8245475+08:00"",""EquMarkTime"":""2026-08-01T12:05:29.8245475+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:05:30 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:05:31""}
+"
+"2026年08月01日","12:05:37 开机:0异常:300闲置:0作动:5532
+"
+"2026年08月01日","12:06:09 开机:0异常:300闲置:0作动:5563
+"
+"2026年08月01日","12:06:30 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5884,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5584,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16569,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:06:30.4682116+08:00"",""EquMarkTime"":""2026-08-01T12:06:30.4682116+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:06:30 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:06:31""}
+"
+"2026年08月01日","12:06:40 开机:0异常:300闲置:0作动:5594
+"
+"2026年08月01日","12:07:11 开机:0异常:300闲置:0作动:5625
+"
+"2026年08月01日","12:07:31 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":5944,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5644,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16629,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:07:31.1153301+08:00"",""EquMarkTime"":""2026-08-01T12:07:31.1153301+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:07:31 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:07:32""}
+"
+"2026年08月01日","12:07:43 开机:0异常:300闲置:0作动:5656
+"
+"2026年08月01日","12:08:14 开机:0异常:300闲置:0作动:5687
+"
+"2026年08月01日","12:08:31 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6004,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5704,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16689,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:08:31.831525+08:00"",""EquMarkTime"":""2026-08-01T12:08:31.831525+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:08:32 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:08:33""}
+"
+"2026年08月01日","12:08:45 开机:0异常:300闲置:0作动:5718
+"
+"2026年08月01日","12:09:17 开机:0异常:300闲置:0作动:5749
+"
+"2026年08月01日","12:09:32 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6064,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5764,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16749,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:09:32.5354791+08:00"",""EquMarkTime"":""2026-08-01T12:09:32.5354791+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","12:09:32 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:09:33""}
+"
+"2026年08月01日","12:09:48 开机:0异常:300闲置:0作动:5780
+"
+"2026年08月01日","12:10:20 开机:0异常:300闲置:0作动:5811
+"
+"2026年08月01日","12:10:33 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6124,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5824,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16809,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:10:33.242564+08:00"",""EquMarkTime"":""2026-08-01T12:10:33.242564+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:10:33 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:10:34""}
+"
+"2026年08月01日","12:10:51 开机:0异常:300闲置:0作动:5842
+"
+"2026年08月01日","12:11:22 开机:0异常:300闲置:0作动:5873
+"
+"2026年08月01日","12:11:33 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6184,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5884,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16869,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:11:33.9821556+08:00"",""EquMarkTime"":""2026-08-01T12:11:33.9821556+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:11:34 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:11:35""}
+"
+"2026年08月01日","12:11:54 开机:0异常:300闲置:0作动:5904
+"
+"2026年08月01日","12:12:25 开机:0异常:300闲置:0作动:5935
+"
+"2026年08月01日","12:12:34 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6244,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":5944,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16929,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:12:34.677237+08:00"",""EquMarkTime"":""2026-08-01T12:12:34.677237+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:12:34 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:12:36""}
+"
+"2026年08月01日","12:12:56 开机:0异常:300闲置:0作动:5966
+"
+"2026年08月01日","12:13:28 开机:0异常:300闲置:0作动:5997
+"
+"2026年08月01日","12:13:35 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6304,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6004,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":16989,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:13:35.3966259+08:00"",""EquMarkTime"":""2026-08-01T12:13:35.3966259+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:13:35 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:13:36""}
+"
+"2026年08月01日","12:13:59 开机:0异常:300闲置:0作动:6028
+"
+"2026年08月01日","12:14:31 开机:0异常:300闲置:0作动:6059
+"
+"2026年08月01日","12:14:36 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6364,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6064,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17049,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:14:36.1160916+08:00"",""EquMarkTime"":""2026-08-01T12:14:36.1160916+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:14:36 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:14:37""}
+"
+"2026年08月01日","12:15:02 开机:0异常:300闲置:0作动:6090
+"
+"2026年08月01日","12:15:33 开机:0异常:300闲置:0作动:6121
+"
+"2026年08月01日","12:15:36 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6424,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6124,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17109,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:15:36.8663782+08:00"",""EquMarkTime"":""2026-08-01T12:15:36.8663782+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:15:36 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:15:38""}
+"
+"2026年08月01日","12:16:05 开机:0异常:300闲置:0作动:6152
+"
+"2026年08月01日","12:16:36 开机:0异常:300闲置:0作动:6183
+"
+"2026年08月01日","12:16:37 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6484,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6184,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17169,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:16:37.6421727+08:00"",""EquMarkTime"":""2026-08-01T12:16:37.6421727+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:16:37 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:16:39""}
+"
+"2026年08月01日","12:17:08 开机:0异常:300闲置:0作动:6214
+"
+"2026年08月01日","12:17:38 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6544,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6244,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17229,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:17:38.4083409+08:00"",""EquMarkTime"":""2026-08-01T12:17:38.4083409+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:17:38 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:17:39""}
+"
+"2026年08月01日","12:17:39 开机:0异常:300闲置:0作动:6245
+"
+"2026年08月01日","12:18:10 开机:0异常:300闲置:0作动:6276
+"
+"2026年08月01日","12:18:39 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6604,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6304,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17289,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:18:39.147998+08:00"",""EquMarkTime"":""2026-08-01T12:18:39.147998+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:18:39 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:18:40""}
+"
+"2026年08月01日","12:18:42 开机:0异常:300闲置:0作动:6307
+"
+"2026年08月01日","12:19:13 开机:0异常:300闲置:0作动:6338
+"
+"2026年08月01日","12:19:39 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6664,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6364,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17349,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:19:39.8084887+08:00"",""EquMarkTime"":""2026-08-01T12:19:39.8084887+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:19:39 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:19:41""}
+"
+"2026年08月01日","12:19:44 开机:0异常:300闲置:0作动:6369
+"
+"2026年08月01日","12:20:16 开机:0异常:300闲置:0作动:6400
+"
+"2026年08月01日","12:20:40 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6724,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6424,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17409,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:20:40.514986+08:00"",""EquMarkTime"":""2026-08-01T12:20:40.514986+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:20:40 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:20:41""}
+"
+"2026年08月01日","12:20:47 开机:0异常:300闲置:0作动:6431
+"
+"2026年08月01日","12:21:18 开机:0异常:300闲置:0作动:6462
+"
+"2026年08月01日","12:21:41 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6784,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6484,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17469,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:21:41.178482+08:00"",""EquMarkTime"":""2026-08-01T12:21:41.178482+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:21:41 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:21:42""}
+"
+"2026年08月01日","12:21:50 开机:0异常:300闲置:0作动:6493
+"
+"2026年08月01日","12:22:21 开机:0异常:300闲置:0作动:6524
+"
+"2026年08月01日","12:22:41 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6844,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6544,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17529,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:22:41.9194464+08:00"",""EquMarkTime"":""2026-08-01T12:22:41.9194464+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:22:41 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:22:43""}
+"
+"2026年08月01日","12:22:53 开机:0异常:300闲置:0作动:6555
+"
+"2026年08月01日","12:23:24 开机:0异常:300闲置:0作动:6586
+"
+"2026年08月01日","12:23:42 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6904,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6604,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17589,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:23:42.5849061+08:00"",""EquMarkTime"":""2026-08-01T12:23:42.5849061+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:23:42 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:23:43""}
+"
+"2026年08月01日","12:23:55 开机:0异常:300闲置:0作动:6617
+"
+"2026年08月01日","12:24:27 开机:0异常:300闲置:0作动:6648
+"
+"2026年08月01日","12:24:43 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":6964,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6664,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17649,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T12:24:43.3486062+08:00"",""EquMarkTime"":""2026-08-01T12:24:43.3486062+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 12:24:43 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 12:24:44""}
+"
+"2026年08月01日","12:24:58 开机:0异常:300闲置:0作动:6679
+"
+"2026年08月01日","13:29:35 开机:0异常:300闲置:0作动:6710
+"
+"2026年08月01日","13:29:37 [开机时间接口] 请求超时
+2026年08月01日 13:29:37 [HTTP请求异常] Object reference not set to an instance of an object.
+"
+"2026年08月01日","13:29:37 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7012,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6712,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17697,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:29:37.6835068+08:00"",""EquMarkTime"":""2026-08-01T13:29:37.6845047+08:00"",""EquDayShiftFlag"":true}
+"
+"2026年08月01日","13:29:47 [开机时间接口] 请求超时
+2026年08月01日 13:29:47 [HTTP请求异常] Object reference not set to an instance of an object.
+"
+"2026年08月01日","13:29:48 发送测试包: Get, 结果: 成功
+2026年08月01日 13:29:48 服务器当前无数据发送
+2026年08月01日 13:29:48 ⚠️ 114.3分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:30:07 开机:0异常:300闲置:0作动:6741
+"
+"2026年08月01日","13:30:20 发送测试包: Get, 结果: 成功
+2026年08月01日 13:30:20 服务器当前无数据发送
+2026年08月01日 13:30:20 ⚠️ 114.8分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:30:38 开机:0异常:300闲置:0作动:6772
+2026年08月01日 13:30:38 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7072,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6772,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17757,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:30:38.5718714+08:00"",""EquMarkTime"":""2026-08-01T13:30:38.5718714+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:30:38 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:30:39""}
+"
+"2026年08月01日","13:30:53 发送测试包: Get, 结果: 成功
+2026年08月01日 13:30:53 服务器当前无数据发送
+2026年08月01日 13:30:53 ⚠️ 115.3分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:31:09 开机:0异常:300闲置:0作动:6803
+"
+"2026年08月01日","13:31:25 发送测试包: Get, 结果: 成功
+2026年08月01日 13:31:25 服务器当前无数据发送
+2026年08月01日 13:31:25 ⚠️ 115.9分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:31:39 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7132,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6832,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17817,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:31:39.127685+08:00"",""EquMarkTime"":""2026-08-01T13:31:39.127685+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:31:39 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:31:40""}
+"
+"2026年08月01日","13:31:41 开机:0异常:300闲置:0作动:6834
+"
+"2026年08月01日","13:31:58 发送测试包: Get, 结果: 成功
+2026年08月01日 13:31:58 服务器当前无数据发送
+2026年08月01日 13:31:58 ⚠️ 116.4分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:32:12 开机:0异常:300闲置:0作动:6865
+"
+"2026年08月01日","13:32:31 发送测试包: Get, 结果: 成功
+2026年08月01日 13:32:31 服务器当前无数据发送
+2026年08月01日 13:32:31 ⚠️ 117分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:32:40 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7192,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6892,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17877,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:32:40.0724152+08:00"",""EquMarkTime"":""2026-08-01T13:32:40.0724152+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:32:40 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:32:41""}
+"
+"2026年08月01日","13:32:44 开机:0异常:300闲置:0作动:6896
+"
+"2026年08月01日","13:33:04 发送测试包: Get, 结果: 成功
+2026年08月01日 13:33:04 服务器当前无数据发送
+2026年08月01日 13:33:04 ⚠️ 117.5分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:33:15 开机:0异常:300闲置:0作动:6927
+"
+"2026年08月01日","13:33:36 发送测试包: Get, 结果: 成功
+2026年08月01日 13:33:36 服务器当前无数据发送
+2026年08月01日 13:33:36 ⚠️ 118.1分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:33:40 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7252,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":6952,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17937,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:33:40.6803735+08:00"",""EquMarkTime"":""2026-08-01T13:33:40.6803735+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:33:41 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:33:41""}
+"
+"2026年08月01日","13:33:46 开机:0异常:300闲置:0作动:6958
+"
+"2026年08月01日","13:34:08 发送测试包: Get, 结果: 成功
+2026年08月01日 13:34:08 服务器当前无数据发送
+2026年08月01日 13:34:08 ⚠️ 118.6分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:34:18 开机:0异常:300闲置:0作动:6989
+"
+"2026年08月01日","13:34:41 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7312,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7012,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":17997,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:34:41.2716122+08:00"",""EquMarkTime"":""2026-08-01T13:34:41.2716122+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:34:41 发送测试包: Get, 结果: 成功
+2026年08月01日 13:34:41 服务器当前无数据发送
+2026年08月01日 13:34:41 ⚠️ 119.1分钟未接收数据 - 服务器未发送数据
+2026年08月01日 13:34:41 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:34:42""}
+"
+"2026年08月01日","13:34:49 开机:0异常:300闲置:0作动:7020
+"
+"2026年08月01日","13:35:14 发送测试包: Get, 结果: 成功
+2026年08月01日 13:35:14 服务器当前无数据发送
+2026年08月01日 13:35:14 ⚠️ 119.7分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:35:20 开机:0异常:300闲置:0作动:7051
+"
+"2026年08月01日","13:35:42 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7372,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7072,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18057,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:35:42.0732446+08:00"",""EquMarkTime"":""2026-08-01T13:35:42.0732446+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:35:42 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:35:43""}
+"
+"2026年08月01日","13:35:46 发送测试包: Get, 结果: 成功
+2026年08月01日 13:35:46 服务器当前无数据发送
+2026年08月01日 13:35:46 ⚠️ 120.2分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:35:52 开机:0异常:300闲置:0作动:7082
+"
+"2026年08月01日","13:36:19 发送测试包: Get, 结果: 成功
+2026年08月01日 13:36:19 服务器当前无数据发送
+2026年08月01日 13:36:19 ⚠️ 120.8分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:36:23 开机:0异常:300闲置:0作动:7113
+"
+"2026年08月01日","13:36:42 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7432,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7132,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18117,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:36:42.6674241+08:00"",""EquMarkTime"":""2026-08-01T13:36:42.6674241+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:36:42 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:36:43""}
+"
+"2026年08月01日","13:36:52 发送测试包: Get, 结果: 成功
+2026年08月01日 13:36:52 服务器当前无数据发送
+2026年08月01日 13:36:52 ⚠️ 121.3分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:36:54 开机:0异常:300闲置:0作动:7144
+"
+"2026年08月01日","13:37:24 发送测试包: Get, 结果: 成功
+2026年08月01日 13:37:24 服务器当前无数据发送
+2026年08月01日 13:37:24 ⚠️ 121.8分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:37:26 开机:0异常:300闲置:0作动:7175
+"
+"2026年08月01日","13:37:43 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7492,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7192,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18177,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:37:43.3269387+08:00"",""EquMarkTime"":""2026-08-01T13:37:43.3269387+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:37:43 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:37:44""}
+"
+"2026年08月01日","13:37:56 发送测试包: Get, 结果: 成功
+2026年08月01日 13:37:56 服务器当前无数据发送
+2026年08月01日 13:37:56 ⚠️ 122.4分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:37:57 开机:0异常:300闲置:0作动:7206
+"
+"2026年08月01日","13:38:28 开机:0异常:300闲置:0作动:7237
+2026年08月01日 13:38:29 发送测试包: Get, 结果: 成功
+2026年08月01日 13:38:29 服务器当前无数据发送
+2026年08月01日 13:38:29 ⚠️ 122.9分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:38:43 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7552,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7252,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18237,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:38:43.9499465+08:00"",""EquMarkTime"":""2026-08-01T13:38:43.9499465+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:38:43 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:38:45""}
+"
+"2026年08月01日","13:39:00 开机:0异常:300闲置:0作动:7268
+"
+"2026年08月01日","13:39:01 发送测试包: Get, 结果: 成功
+2026年08月01日 13:39:01 服务器当前无数据发送
+2026年08月01日 13:39:01 ⚠️ 123.5分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:39:31 开机:0异常:300闲置:0作动:7299
+"
+"2026年08月01日","13:39:34 发送测试包: Get, 结果: 成功
+2026年08月01日 13:39:34 服务器当前无数据发送
+2026年08月01日 13:39:34 ⚠️ 124分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:39:44 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7612,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7312,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18297,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:39:44.5165819+08:00"",""EquMarkTime"":""2026-08-01T13:39:44.5165819+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:39:44 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:39:45""}
+"
+"2026年08月01日","13:40:02 开机:0异常:300闲置:0作动:7330
+"
+"2026年08月01日","13:40:06 发送测试包: Get, 结果: 成功
+2026年08月01日 13:40:06 服务器当前无数据发送
+2026年08月01日 13:40:06 ⚠️ 124.6分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:40:34 开机:0异常:300闲置:0作动:7361
+"
+"2026年08月01日","13:40:38 发送测试包: Get, 结果: 成功
+2026年08月01日 13:40:38 服务器当前无数据发送
+2026年08月01日 13:40:38 ⚠️ 125.1分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:40:45 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7672,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7372,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18357,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:40:45.1345248+08:00"",""EquMarkTime"":""2026-08-01T13:40:45.1345248+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:40:45 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:40:46""}
+"
+"2026年08月01日","13:41:05 开机:0异常:300闲置:0作动:7392
+"
+"2026年08月01日","13:41:11 发送测试包: Get, 结果: 成功
+2026年08月01日 13:41:11 服务器当前无数据发送
+2026年08月01日 13:41:11 ⚠️ 125.6分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:41:36 开机:0异常:300闲置:0作动:7423
+"
+"2026年08月01日","13:41:43 发送测试包: Get, 结果: 成功
+2026年08月01日 13:41:43 服务器当前无数据发送
+2026年08月01日 13:41:43 ⚠️ 126.2分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:41:45 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7732,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7432,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18417,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:41:45.7550608+08:00"",""EquMarkTime"":""2026-08-01T13:41:45.7550608+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:41:45 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:41:46""}
+"
+"2026年08月01日","13:42:07 开机:0异常:300闲置:0作动:7454
+"
+"2026年08月01日","13:42:16 发送测试包: Get, 结果: 成功
+2026年08月01日 13:42:16 服务器当前无数据发送
+2026年08月01日 13:42:16 ⚠️ 126.7分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:42:39 开机:0异常:300闲置:0作动:7485
+"
+"2026年08月01日","13:42:46 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7792,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7492,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18477,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:42:46.4175628+08:00"",""EquMarkTime"":""2026-08-01T13:42:46.4175628+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:42:46 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:42:47""}
+"
+"2026年08月01日","13:42:48 发送测试包: Get, 结果: 成功
+2026年08月01日 13:42:48 服务器当前无数据发送
+2026年08月01日 13:42:48 ⚠️ 127.3分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:43:10 开机:0异常:300闲置:0作动:7516
+"
+"2026年08月01日","13:43:20 发送测试包: Get, 结果: 成功
+2026年08月01日 13:43:20 服务器当前无数据发送
+2026年08月01日 13:43:20 ⚠️ 127.8分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:43:42 开机:0异常:300闲置:0作动:7547
+"
+"2026年08月01日","13:43:47 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7852,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7552,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18537,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:43:47.143786+08:00"",""EquMarkTime"":""2026-08-01T13:43:47.143786+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:43:47 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:43:48""}
+"
+"2026年08月01日","13:43:52 发送测试包: Get, 结果: 成功
+2026年08月01日 13:43:52 服务器当前无数据发送
+2026年08月01日 13:43:52 ⚠️ 128.3分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:44:13 开机:0异常:300闲置:0作动:7578
+"
+"2026年08月01日","13:44:24 发送测试包: Get, 结果: 成功
+2026年08月01日 13:44:24 服务器当前无数据发送
+2026年08月01日 13:44:24 ⚠️ 128.8分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:44:44 开机:0异常:300闲置:0作动:7609
+"
+"2026年08月01日","13:44:47 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7912,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7612,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18597,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:44:47.8689411+08:00"",""EquMarkTime"":""2026-08-01T13:44:47.8689411+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:44:47 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:44:49""}
+"
+"2026年08月01日","13:44:56 发送测试包: Get, 结果: 成功
+2026年08月01日 13:44:56 服务器当前无数据发送
+2026年08月01日 13:44:56 ⚠️ 129.4分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:45:16 开机:0异常:300闲置:0作动:7640
+"
+"2026年08月01日","13:45:28 发送测试包: Get, 结果: 成功
+2026年08月01日 13:45:28 ⚠️ 129.9分钟未接收数据 - 服务器未发送数据
+2026年08月01日 13:45:28 服务器当前无数据发送
+"
+"2026年08月01日","13:45:47 开机:0异常:300闲置:0作动:7671
+"
+"2026年08月01日","13:45:48 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":7972,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7672,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18657,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:45:48.5469315+08:00"",""EquMarkTime"":""2026-08-01T13:45:48.5469315+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:45:48 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:45:49""}
+"
+"2026年08月01日","13:46:00 发送测试包: Get, 结果: 成功
+2026年08月01日 13:46:00 服务器当前无数据发送
+2026年08月01日 13:46:00 ⚠️ 130.5分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:46:18 开机:0异常:300闲置:0作动:7702
+"
+"2026年08月01日","13:46:33 发送测试包: Get, 结果: 成功
+2026年08月01日 13:46:33 服务器当前无数据发送
+2026年08月01日 13:46:33 ⚠️ 131分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:46:49 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":8032,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7732,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18717,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:46:49.1914434+08:00"",""EquMarkTime"":""2026-08-01T13:46:49.1914434+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:46:49 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:46:50""}
+"
+"2026年08月01日","13:46:50 开机:0异常:300闲置:0作动:7733
+"
+"2026年08月01日","13:47:06 发送测试包: Get, 结果: 成功
+2026年08月01日 13:47:06 服务器当前无数据发送
+2026年08月01日 13:47:06 ⚠️ 131.5分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:47:21 开机:0异常:300闲置:0作动:7764
+"
+"2026年08月01日","13:47:38 发送测试包: Get, 结果: 成功
+2026年08月01日 13:47:38 服务器当前无数据发送
+2026年08月01日 13:47:38 ⚠️ 132.1分钟未接收数据 - 服务器未发送数据
+"
+"2026年08月01日","13:47:49 [开机时间接口] 发送: {""EquId"":0,""EquMacId"":""040200041015"",""EquTodayPowerTotal"":8092,""EquTodayShutDownTotal"":0,""EquTodayRunTotal"":7792,""EquTodayFreeTotal"":0,""EquTodayWorkPlan"":34200,""EquTodayCutTotal"":1,""EquMacTotal"":300,""EquRestPlan"":5400,""EquWorkPlan"":18777,""EquCutNo"":0,""EquMachStatus"":1,""EquUpdateTime"":""2026-08-01T13:47:49.7942362+08:00"",""EquMarkTime"":""2026-08-01T13:47:49.7942362+08:00"",""EquDayShiftFlag"":true}
+2026年08月01日 13:47:49 [开机时间接口] 接收: {""success"":true,""code"":200,""message"":null,""time"":""2026-08-01 13:47:50""}
+"
+"2026年08月01日","13:47:52 开机:0异常:300闲置:0作动:7795
+"

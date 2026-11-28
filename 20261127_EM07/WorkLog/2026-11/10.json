@@ -1,0 +1,52 @@
+{
+    "AllDone": 1447,
+    "CutTime": 25918,
+    "Date": "2026-11-10",
+    "DoneFileInfo": [
+        {
+            "Count": 62,
+            "Detail": {
+                "L": 4,
+                "Model1": 14,
+                "Model1_M": 10,
+                "Model1_M2": 2,
+                "Model1_M_M": 1,
+                "TGL": 4
+            },
+            "File": "",
+            "Path": ""
+        },
+        {
+            "Count": 10,
+            "Detail": {
+                "Model1": 4,
+                "Model1_M": 6
+            },
+            "File": "thig wb 9t.vpr",
+            "Path": "D:/740"
+        },
+        {
+            "Count": 587,
+            "Detail": {
+                "L": 144,
+                "R": 148,
+                "TGL": 146,
+                "TGR": 149
+            },
+            "File": "V16 WB 9T 3PN.vpr",
+            "Path": "D:/740"
+        },
+        {
+            "Count": 516,
+            "Detail": {
+                "L": 127,
+                "R": 124,
+                "TG L": 134,
+                "TG R": 131
+            },
+            "File": "WB 9T.vpr",
+            "Path": "D:/MAY CAT VAMP TU DONG GBOS/VAMP 880V16/VAMP 880V16 WB"
+        }
+    ],
+    "OnTime": 81884
+}

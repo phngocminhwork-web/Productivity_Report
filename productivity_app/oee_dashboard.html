@@ -1,0 +1,1886 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EM OEE Tracking</title>
+  <link rel="icon" href="data:,">
+  <style>
+    @property --gauge-value {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.995); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes rowIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes dotIn {
+      from { opacity: 0; transform: scale(0.4); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(30,158,106,0.28); }
+      70% { box-shadow: 0 0 0 7px rgba(30,158,106,0); }
+      100% { box-shadow: 0 0 0 0 rgba(30,158,106,0); }
+    }
+
+    @keyframes alertPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.65; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes loadBar {
+      0% { left: -35%; width: 35%; }
+      60% { left: 72%; width: 28%; }
+      100% { left: 100%; width: 0; }
+    }
+
+    :root {
+      --ink: #262431;
+      --muted: #777382;
+      --line: #E7E6EB;
+      --bg: #F5F6F8;
+      --card: #FFFFFF;
+      --dark: #0A0110;
+      --sidebar: #13121A;
+      --orange: #F0562A;
+      --orange-soft: #FFF1EC;
+      --green: #1E9E6A;
+      --green-soft: #E9F7F0;
+      --amber: #E6A230;
+      --amber-soft: #FFF6E3;
+      --red: #D64949;
+      --red-soft: #FDECEC;
+      --blue: #3A6EA5;
+      --blue-soft: #EDF3FA;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      scroll-behavior: smooth;
+    }
+
+    .load-progress {
+      position: fixed;
+      top: 0;
+      left: -35%;
+      width: 35%;
+      height: 2px;
+      background: var(--orange);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.is-loading .load-progress {
+      opacity: 1;
+      animation: loadBar 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    button, select { font: inherit; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 226px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--sidebar);
+      color: #F7F6F8;
+      padding: 22px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 6px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--orange);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #fff;
+    }
+
+    .brand-text strong { display: block; font-size: 15px; letter-spacing: 0.01em; }
+    .brand-text span { display: block; color: #9D99AA; font-size: 11px; letter-spacing: 0.12em; }
+
+    .nav-label {
+      padding: 0 10px;
+      color: #6F6B7D;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      margin-bottom: 8px;
+    }
+
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #B9B5C4;
+      text-decoration: none;
+      padding: 10px 11px;
+      border-radius: 9px;
+      font-weight: 600;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav a:hover { background: rgba(255,255,255,0.06); color: #fff; transform: translateX(2px); }
+    .nav a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+    .nav a.active {
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(240,86,42,0.28);
+    }
+
+    .nav-icon {
+      width: 17px;
+      height: 17px;
+      display: grid;
+      place-items: center;
+      opacity: 0.95;
+    }
+
+    .nav-icon svg { width: 17px; height: 17px; }
+
+    .sidebar-foot {
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 14px 8px 0;
+      color: #8C8898;
+      font-size: 11px;
+    }
+
+    .sidebar-foot strong { display: block; color: #D8D5DF; font-size: 12px; margin-bottom: 3px; }
+
+    .workspace { min-width: 0; }
+
+    .topbar {
+      height: 62px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb strong { color: var(--ink); }
+
+    .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+
+    select, .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    select:focus-visible, .btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+    .btn { cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+    .btn:hover { border-color: #CFCBD8; box-shadow: 0 3px 10px rgba(38,36,49,0.06); }
+    .btn:active, select:active { transform: translateY(1px); }
+    .refresh-icon { width: 13px; height: 13px; display: inline-block; }
+    body.is-loading .refresh-icon { animation: spin 0.85s linear infinite; }
+
+    .btn-primary {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-primary:hover { background: #DC4A22; border-color: #DC4A22; }
+
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid #CDEBDC;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .live::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(30,158,106,0.12);
+      animation: livePulse 2.4s ease-out infinite;
+    }
+
+    .content { padding: 24px; max-width: 1600px; margin: 0 auto; }
+
+    .view { display: none; margin-bottom: 14px; }
+    .view.is-active { display: block; }
+    .view > .card + .card { margin-top: 14px; }
+    .view > .card:last-child { margin-bottom: 0; }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      color: var(--orange);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    h1 { margin: 0; font-size: 27px; line-height: 1.2; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(38,36,49,0.03);
+      padding: 17px 18px;
+      min-width: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #DCD9E2;
+      box-shadow: 0 12px 28px rgba(38,36,49,0.08);
+    }
+
+    body.ready .card {
+      animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--stagger, 0) * 55ms);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-head h2 { margin: 0; font-size: 14px; letter-spacing: -0.01em; }
+    .card-head p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+
+    .tag {
+      background: #F3F2F5;
+      color: #5F5B69;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .tag-data { background: var(--amber-soft); color: #9A6810; }
+    .tag-live { background: var(--green-soft); color: var(--green); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1.45fr repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .oee-card { display: flex; flex-direction: column; }
+
+    .oee-main {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-top: 2px;
+    }
+
+    .gauge {
+      --gauge-value: 0;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: conic-gradient(var(--orange) 0 calc(var(--gauge-value) * 1%), #ECEAF0 calc(var(--gauge-value) * 1%) 100%);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      transition: --gauge-value 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-inner {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #fff;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      box-shadow: inset 0 0 0 1px #F0EEF3;
+    }
+
+    .gauge-inner strong { font-size: 30px; line-height: 1; letter-spacing: -0.04em; }
+    .gauge-inner span { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; margin-top: 5px; }
+
+    .oee-side { min-width: 0; display: grid; gap: 10px; flex: 1; }
+
+    .oee-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 8px;
+    }
+
+    .oee-line:last-child { border-bottom: 0; padding-bottom: 0; }
+    .oee-line span { color: var(--muted); font-size: 11px; }
+    .oee-line strong { font-size: 13px; }
+
+    .metric-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .metric-value { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+    .metric-delta { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .metric-delta.good { color: var(--green); }
+    .metric-delta.bad { color: var(--red); }
+
+    .bar {
+      height: 7px;
+      background: #EDECF0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 13px 0 8px;
+    }
+
+    .bar > span { display: block; height: 100%; width: 0; border-radius: inherit; transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bar.orange > span { background: var(--orange); }
+    .bar.blue > span { background: var(--blue); }
+    .bar.green > span { background: var(--green); }
+
+    .metric-foot { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .chart { height: 210px; }
+    .chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .chart-area { opacity: 0; animation: fadeIn 0.7s 0.2s ease forwards; }
+    .target-line { opacity: 0; animation: fadeIn 0.6s 0.1s ease forwards; }
+    .chart-line {
+      stroke-dasharray: var(--len, 900);
+      stroke-dashoffset: var(--len, 900);
+      animation: drawLine 1s 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .chart-dot {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: dotIn 0.35s calc(0.45s + var(--i, 0) * 65ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .chart-legend { display: flex; gap: 16px; color: var(--muted); font-size: 11px; margin-top: 8px; }
+    .chart-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+    .legend-oee { background: var(--orange); }
+    .legend-target { background: #C9C5D0; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+
+    th {
+      text-align: left;
+      color: #888492;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 800;
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    td { padding: 10px 9px; border-bottom: 1px solid #F1F0F3; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr { transition: background 0.2s ease; }
+    tbody tr:hover { background: #FCFBFD; }
+    body.ready tbody tr {
+      animation: rowIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--i, 0) * 45ms);
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .pill-run { color: var(--green); background: var(--green-soft); }
+    .pill-warn { color: #9A6810; background: var(--amber-soft); }
+    .pill-stop { color: var(--red); background: var(--red-soft); }
+    .pill-idle { color: #6F6B7D; background: #F1F0F3; }
+
+    .mini-bar {
+      display: inline-block;
+      width: 54px;
+      height: 5px;
+      border-radius: 999px;
+      background: #EDECF0;
+      overflow: hidden;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .mini-bar > span { display: block; height: 100%; width: 0; background: var(--orange); border-radius: inherit; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .loss-row { margin-bottom: 13px; }
+    .loss-row:last-child { margin-bottom: 0; }
+    body.ready .loss-row {
+      animation: rowIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--i, 0) * 50ms);
+    }
+    .loss-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+    .loss-meta span { font-size: 11px; color: #5F5B69; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .loss-meta strong { font-size: 11px; font-variant-numeric: tabular-nums; }
+    .loss-track { height: 8px; background: #F0EFF2; border-radius: 999px; overflow: hidden; }
+    .loss-track > span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--orange); transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+    .loss-row:nth-child(2) .loss-track > span { background: #E97C3B; }
+    .loss-row:nth-child(3) .loss-track > span { background: var(--amber); }
+    .loss-row:nth-child(4) .loss-track > span { background: var(--blue); }
+    .loss-row:nth-child(5) .loss-track > span { background: #8E8A99; }
+
+    .alert-list { display: grid; gap: 9px; }
+
+    .alert {
+      display: grid;
+      grid-template-columns: 4px minmax(0, 1fr) auto;
+      gap: 11px;
+      align-items: center;
+      padding: 9px 10px;
+      border: 1px solid #F0EFF2;
+      border-radius: 10px;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .alert:hover { transform: translateX(3px); border-color: #E3DDE4; box-shadow: 0 6px 16px rgba(38,36,49,0.06); }
+    body.ready .alert {
+      animation: rowIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--i, 0) * 50ms);
+    }
+
+    .alert > i { display: block; width: 4px; height: 30px; border-radius: 999px; background: var(--orange); }
+    .alert.stop > i { background: var(--red); animation: alertPulse 2.2s ease-in-out infinite; }
+    .alert.cut > i { background: var(--blue); }
+    .alert.info > i { background: var(--amber); }
+    .alert strong { display: block; font-size: 12px; }
+    .alert span { display: block; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .alert time { color: var(--muted); font-size: 10px; white-space: nowrap; }
+
+    .live-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .live-stat {
+      background: #FAF9FB;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .live-stat span { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .live-stat strong { font-size: 19px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+    .machine-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .machine-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      min-width: 0;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .machine-card:hover { transform: translateY(-2px); border-color: #DCD9E2; box-shadow: 0 10px 24px rgba(38,36,49,0.07); }
+    body.ready .machine-card { animation: riseIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+
+    .machine-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .machine-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .machine-code {
+      width: 36px; height: 36px; flex: 0 0 auto; border-radius: 10px;
+      background: var(--orange-soft); color: var(--orange); display: grid; place-content: center;
+      font-size: 11px; font-weight: 900; letter-spacing: -0.02em;
+    }
+    .machine-id strong { display: block; font-size: 13px; }
+    .machine-id span { display: block; color: var(--muted); font-size: 11px; }
+
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;
+      border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap;
+    }
+    .status-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .status-running { color: var(--green); background: var(--green-soft); }
+    .status-running::before { animation: livePulse 2.2s ease-out infinite; }
+    .status-stopped { color: var(--red); background: var(--red-soft); }
+    .status-idle { color: #9A6810; background: var(--amber-soft); }
+    .status-offline, .status-no_data { color: #6F6B7D; background: #F1F0F3; }
+
+    .machine-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0; }
+    .kv { min-width: 0; }
+    .kv span { display: block; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .kv strong { display: block; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .machine-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .metric-mini { background: #FAF9FB; border-radius: 9px; padding: 8px 9px; min-width: 0; }
+    .metric-mini span { display: block; color: var(--muted); font-size: 10px; }
+    .metric-mini strong { display: block; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+    .energy-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--line);
+      color: var(--muted); font-size: 11px;
+    }
+    .energy-strip b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .detail-block { border: 1px solid var(--line); border-radius: 10px; padding: 11px; min-width: 0; }
+    .detail-block h3 { margin: 0 0 9px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .detail-rows { display: grid; gap: 6px; }
+    .detail-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+    .detail-row span { color: var(--muted); }
+    .detail-row strong { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .axis-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .axis-pill { background: var(--blue-soft); color: var(--blue); border-radius: 8px; padding: 6px 8px; font-size: 11px; font-weight: 700; }
+
+    .energy-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .energy-form label { display: block; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .energy-form input, .energy-form select { width: 100%; margin-top: 5px; }
+    .energy-result { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 13px; }
+    .energy-result > div { background: var(--orange-soft); border: 1px solid #F8D9CC; border-radius: 10px; padding: 10px; }
+    .energy-result span { display: block; color: #A65536; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; }
+    .energy-result strong { display: block; margin-top: 3px; font-size: 17px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .energy-note { color: var(--muted); font-size: 11px; margin: 10px 0 0; }
+
+    .energy-board { margin-bottom: 14px; }
+    .energy-board .card-head { align-items: flex-start; }
+    .energy-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 13px; }
+    .energy-kpi { background: #FAF9FB; border: 1px solid var(--line); border-radius: 11px; padding: 12px 13px; min-width: 0; }
+    .energy-kpi span { display: block; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    .energy-kpi strong { display: block; margin-top: 5px; font-size: 21px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .energy-kpi small { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .energy-main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+    .energy-panel { border: 1px solid var(--line); border-radius: 12px; padding: 13px; min-width: 0; background: #fff; }
+    .energy-panel h3 { margin: 0; font-size: 12px; }
+    .energy-panel p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+    .energy-panel .card-head { margin-bottom: 8px; }
+    .energy-chart { height: 190px; }
+    .energy-chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .energy-donut-wrap { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; }
+    .energy-donut { --donut: conic-gradient(#ECEAF0 0 100%); width: 150px; height: 150px; border-radius: 50%; background: var(--donut); display: grid; place-items: center; transition: background 0.45s ease; }
+    .energy-donut-inner { width: 108px; height: 108px; border-radius: 50%; background: #fff; display: grid; place-content: center; text-align: center; box-shadow: inset 0 0 0 1px #F0EEF3; }
+    .energy-donut-inner strong { font-size: 20px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .energy-donut-inner span { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.08em; }
+    .energy-mix-legend { display: grid; gap: 7px; min-width: 0; }
+    .energy-mix-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
+    .energy-mix-row i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+    .energy-mix-row span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .energy-mix-row strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .energy-gauges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .energy-gauge-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .energy-gauge { --gauge-value: 0; width: 76px; height: 76px; border-radius: 50%; background: conic-gradient(var(--orange) 0 calc(var(--gauge-value) * 1%), #ECEAF0 calc(var(--gauge-value) * 1%) 100%); display: grid; place-items: center; flex: 0 0 auto; }
+    .energy-gauge-inner { width: 58px; height: 58px; border-radius: 50%; background: #fff; display: grid; place-content: center; text-align: center; box-shadow: inset 0 0 0 1px #F0EEF3; }
+    .energy-gauge-inner strong { font-size: 14px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .energy-gauge-inner span { color: var(--muted); font-size: 8px; font-weight: 800; }
+    .energy-gauge-meta { min-width: 0; }
+    .energy-gauge-meta strong { display: block; font-size: 12px; }
+    .energy-gauge-meta span { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+    .energy-bar { display: inline-block; width: 74px; height: 6px; border-radius: 999px; background: #EDECF0; overflow: hidden; vertical-align: middle; margin-right: 7px; }
+    .energy-bar > span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--orange); transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+    .energy-empty { height: 100%; display: grid; place-items: center; color: #9A96A3; font-size: 11px; }
+
+    .pending { border-style: dashed; border-color: #E2C98E; background: #FFFDF8; }
+
+    .pending ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; color: #6D6350; font-size: 12px; }
+    .pending li strong { color: #5B4E34; }
+    .req-grid { display: grid; gap: 9px; }
+    .req-card { border: 1px solid #EFE9D8; border-radius: 10px; padding: 10px 11px; background: #FFFEFB; }
+    .req-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .req-card h3 { margin: 0; font-size: 12px; color: #5B4E34; }
+    .req-status { flex: none; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+    .req-status[data-status="Ready"] { color: #126B46; background: var(--green-soft); }
+    .req-status[data-status="Partial"] { color: #7A4E00; background: var(--amber-soft); }
+    .req-status[data-status="Awaiting input"] { color: #A12F2F; background: var(--red-soft); }
+    .req-card p { margin: 6px 0 0; font-size: 11px; line-height: 1.5; color: #6D6350; }
+    .req-card p.req-gap { color: #9A6810; }
+    .req-summary { color: #9A6810; font-size: 11px; font-weight: 700; white-space: nowrap; }
+
+    .footer-note { color: #9A96A3; font-size: 11px; text-align: right; padding: 4px 2px 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .chart-line { stroke-dashoffset: 0; }
+      .chart-area, .chart-dot, .target-line { opacity: 1; transform: none; }
+      .card:hover, .nav a:hover, .alert:hover { transform: none; }
+    }
+
+    @media (max-width: 1180px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { padding: 14px 18px; gap: 14px; }
+      .brand { padding: 0; }
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .nav-label, .sidebar-foot { display: none; }
+      .nav a { padding: 8px 10px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .machine-grid { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .energy-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .energy-main { grid-template-columns: 1fr; }
+      .energy-gauges { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .topbar { height: auto; padding: 11px 14px; align-items: flex-start; }
+      .crumb { display: none; }
+      .top-actions { justify-content: flex-start; }
+      .content { padding: 16px 12px; }
+      .page-head { align-items: flex-start; flex-direction: column; }
+      h1 { font-size: 23px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .oee-main { gap: 14px; }
+      .gauge { width: 108px; height: 108px; }
+      .gauge-inner { width: 84px; height: 84px; }
+      .gauge-inner strong { font-size: 25px; }
+      .live-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .machine-meta, .energy-form, .energy-result { grid-template-columns: 1fr; }
+      .energy-kpis { grid-template-columns: 1fr; }
+       .energy-donut-wrap { grid-template-columns: 1fr; justify-items: center; }
+       .pending .card-head { flex-wrap: wrap; }
+       .req-summary { white-space: normal; }
+       .req-card { min-width: 0; }
+       .req-card-head { align-items: flex-start; flex-wrap: wrap; }
+
+    }
+  </style>
+</head>
+<body>
+  <div class="load-progress" aria-hidden="true"></div>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark">EM</div>
+        <div class="brand-text">
+          <strong>EM Productivity</strong>
+          <span>OEE TRACKING</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="nav">
+          <a class="active" href="#overview" data-view="overview">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            Overview
+          </a>
+          <a href="#machines" data-view="machines">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+            Live machines
+          </a>
+          <a href="#energy" data-view="energy">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg></span>
+            Energy board
+          </a>
+          <a href="#trend" data-view="analysis">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></span>
+            OEE analysis
+          </a>
+          <a href="#losses" data-view="losses">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg></span>
+            Loss tree
+          </a>
+          <a href="#shift" data-view="shift">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+            Shift report
+          </a>
+          <a href="#alerts" data-view="alerts">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+            Alerts
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-foot">
+        <strong>Data source</strong>
+        Local ingest · EM_04 / EM_06 / EM_07 / EM_08
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="crumb">EM Productivity / <strong id="crumbView">OEE Tracking</strong></div>
+        <div class="top-actions">
+          <select id="rangeSelect" aria-label="Time range">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="all">All data</option>
+          </select>
+          <select id="shiftFilter" aria-label="Shift">
+            <option value="all">All shifts</option>
+            <option value="day">Day shift</option>
+            <option value="night">Night shift</option>
+          </select>
+          <select id="machineFilter" aria-label="Machine">
+            <option value="all">All machines</option>
+            <option value="EM_04">EM_04</option>
+            <option value="EM_06">EM_06</option>
+            <option value="EM_07">EM_07</option>
+            <option value="EM_08">EM_08</option>
+          </select>
+          <span class="live" id="liveTime">LIVE</span>
+          <button class="btn" id="refreshBtn" type="button">
+            <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+            <span>Refresh</span>
+          </button>
+          <a class="btn btn-primary" href="#pending" data-view="info">+ Info needed</a>
+        </div>
+      </header>
+
+      <main class="content" id="overview">
+        <section class="page-head">
+          <div>
+            <div class="eyebrow" id="pageEyebrow">Availability · Performance · Quality</div>
+            <h1 id="pageTitle">OEE Tracking</h1>
+            <p class="subtitle" id="pageSubtitle">Real-time A-P-Q visibility for machines and production shifts.</p>
+          </div>
+          <span class="tag tag-data" id="modeTag">Loading data…</span>
+        </section>
+
+        <div class="view is-active" id="view-overview" data-view-panel="overview">
+
+        <section class="kpi-grid" aria-label="OEE summary">
+          <article class="card oee-card">
+            <div class="card-head">
+              <div>
+                <h2>Overall Equipment Effectiveness</h2>
+                <p>Average for the selected range</p>
+              </div>
+              <span class="tag" id="targetValue">Target 85%</span>
+            </div>
+            <div class="oee-main">
+              <div class="gauge" id="oeeGauge" role="img" aria-label="Average OEE">
+                <div class="gauge-inner">
+                  <strong id="oeeValue">—</strong>
+                  <span>OEE</span>
+                </div>
+              </div>
+              <div class="oee-side">
+                <div class="oee-line"><span>World-class target</span><strong>85.0%</strong></div>
+                <div class="oee-line"><span>Gap to target</span><strong id="gapValue">—</strong></div>
+                <div class="oee-line"><span>Assessment</span><strong id="healthText">—</strong></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h2>Availability</h2><p>Run time / planned time</p></div></div>
+            <div class="metric-top"><span class="metric-value" id="avValue">—</span><span class="metric-delta" id="avDelta">—</span></div>
+            <div class="bar orange"><span id="avBar"></span></div>
+            <div class="metric-foot"><span>Target 90%</span><span id="avSub">—</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h2>Performance</h2><p>Actual output / ideal output</p></div></div>
+            <div class="metric-top"><span class="metric-value" id="pfValue">—</span><span class="metric-delta" id="pfDelta">—</span></div>
+            <div class="bar blue"><span id="pfBar"></span></div>
+            <div class="metric-foot"><span>Target 95%</span><span id="pfSub">—</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h2>Quality</h2><p>Good units / total units</p></div></div>
+            <div class="metric-top"><span class="metric-value" id="qlValue">—</span><span class="metric-delta" id="qlDelta">—</span></div>
+            <div class="bar green"><span id="qlBar"></span></div>
+            <div class="metric-foot"><span>Target 99%</span><span id="qlSub">—</span></div>
+          </article>
+        </section>
+        </div>
+
+        <div class="view" id="view-analysis" data-view-panel="analysis">
+          <article class="card" id="trend">
+            <div class="card-head">
+              <div>
+                <h2>OEE trend</h2>
+                <p>Daily OEE · 85% target line</p>
+              </div>
+              <span class="tag" id="trendScope">—</span>
+            </div>
+            <div class="chart" id="trendChart"></div>
+            <div class="chart-legend">
+              <span><i class="legend-oee"></i>Actual OEE</span>
+              <span><i class="legend-target"></i>Target</span>
+            </div>
+          </article>
+          <article class="card" style="margin-top:14px">
+            <div class="card-head">
+              <div>
+                <h2>Performance loss split</h2>
+                <p>Setup / wait / idle vs speed loss · diagnostic only</p>
+              </div>
+              <span class="tag" id="lossSplitScope">—</span>
+            </div>
+            <div id="lossSplitBody"></div>
+          </article>
+        </div>
+
+        <div class="view" id="view-losses" data-view-panel="losses">
+          <article class="card" id="losses">
+            <div class="card-head">
+              <div>
+                <h2>Loss Pareto</h2>
+                <p>Top stop and loss reasons</p>
+              </div>
+              <span class="tag">TOP 5</span>
+            </div>
+            <div id="lossBody"></div>
+          </article>
+        </div>
+
+        <div class="view" id="view-machines" data-view-panel="machines">
+        <section class="card" id="machines" style="margin-bottom:14px">
+          <div class="card-head">
+            <div>
+              <h2>Live machines</h2>
+              <p>Status · machine information · machine power settings</p>
+            </div>
+            <span class="tag tag-live" id="liveSummaryTag">LIVE VIEW</span>
+          </div>
+          <div class="live-summary" id="liveSummary"></div>
+          <div class="machine-grid" id="liveMachineGrid"></div>
+        </section>
+        </div>
+
+        <div class="view" id="view-energy" data-view-panel="energy">
+        <section class="card energy-board" id="energy">
+          <div class="card-head">
+            <div>
+              <h2>Energy board</h2>
+              <p>Estimated power and energy from machine configuration, not meter readings</p>
+            </div>
+            <span class="tag tag-data" id="energyBoardTag">ESTIMATE · NO METER</span>
+          </div>
+          <div class="energy-kpis" id="energyKpis" data-energy-kpis></div>
+          <div class="energy-main">
+            <article class="energy-panel">
+              <div class="card-head">
+                <div>
+                  <h3>Energy trend</h3>
+                  <p>Estimated daily kWh from historical run hours</p>
+                </div>
+                <span class="tag" id="energyTrendScope">no data</span>
+              </div>
+              <div class="energy-chart" id="energyTrendChart" data-energy-chart></div>
+            </article>
+            <article class="energy-panel">
+              <div class="card-head">
+                <div>
+                  <h3>Energy mix</h3>
+                  <p>Share by machine for the current day</p>
+                </div>
+              </div>
+              <div class="energy-donut-wrap">
+                <div class="energy-donut" id="energyDonut" data-energy-donut>
+                  <div class="energy-donut-inner">
+                    <strong id="energyDonutTotal">0</strong>
+                    <span>kWh</span>
+                  </div>
+                </div>
+                <div class="energy-mix-legend" id="energyMixLegend"></div>
+              </div>
+            </article>
+          </div>
+          <div class="energy-gauges" id="energyGauges" data-energy-gauges></div>
+          <div class="table-wrap">
+            <table aria-label="Estimated energy by machine">
+              <thead>
+                <tr>
+                  <th>Machine</th>
+                  <th>Status</th>
+                  <th class="num">Power (kW)</th>
+                  <th class="num">Run hours</th>
+                  <th class="num">Energy (kWh)</th>
+                  <th class="num">Share</th>
+                  <th>Distribution</th>
+                </tr>
+              </thead>
+              <tbody id="energyTableBody" data-energy-table></tbody>
+            </table>
+          </div>
+          <p class="energy-note">Source: machine MaxPower/PWM settings plus user configuration saved in this browser. No power meter or current sensor is connected, so all values on this page are estimates.</p>
+        </section>
+        </div>
+
+        <div class="view" id="view-machine-detail" data-view-panel="machines">
+          <article class="card" id="machineDetail">
+            <div class="card-head">
+              <div>
+                <h2>Machine detail</h2>
+                <p>Specifications from machine configuration and database</p>
+              </div>
+              <select id="detailMachineSelect" aria-label="Select machine for detail view">
+                <option value="EM_04">EM_04</option>
+                <option value="EM_06">EM_06</option>
+                <option value="EM_07">EM_07</option>
+                <option value="EM_08">EM_08</option>
+              </select>
+            </div>
+            <div id="detailBody"></div>
+          </article>
+        </div>
+
+        <div class="view" id="view-energy-calc" data-view-panel="energy">
+          <article class="card" id="energyCard">
+            <div class="card-head">
+              <div>
+                <h2>Energy calculator</h2>
+                <p>Estimate energy from the nameplate values you enter</p>
+              </div>
+              <span class="tag tag-data">ESTIMATE</span>
+            </div>
+            <div class="energy-form">
+              <label>Rated power (kW)
+                <input id="ratedKw" type="number" min="0" step="0.1" placeholder="e.g. 12.5">
+              </label>
+              <label>Voltage (V)
+                <input id="voltageV" type="number" min="0" step="1" placeholder="e.g. 380">
+              </label>
+              <label>Current (A)
+                <input id="currentA" type="number" min="0" step="0.1" placeholder="e.g. 20">
+              </label>
+              <label>Power factor (cosφ)
+                <input id="powerFactor" type="number" min="0.1" max="1" step="0.01" value="0.85">
+              </label>
+              <label>Phases
+                <select id="phaseSelect"><option value="3">3-phase</option><option value="1">1-phase</option></select>
+              </label>
+              <label>Load factor (%)
+                <input id="loadPct" type="number" min="0" max="100" step="1" placeholder="From MaxPower">
+              </label>
+            </div>
+            <div class="energy-result" id="energyResult"></div>
+            <p class="energy-note" id="energyNote"></p>
+          </article>
+        </div>
+
+        <div class="view" id="view-shift" data-view-panel="shift">
+          <article class="card" id="shift">
+            <div class="card-head">
+              <div>
+                <h2>Shift &amp; daily OEE</h2>
+                <p>Daily actual vs. target comparison</p>
+              </div>
+              <span class="tag">TARGET 85%</span>
+            </div>
+            <div class="table-wrap">
+              <table aria-label="OEE report by shift and date">
+                <thead>
+                  <tr><th>Date</th><th>Machine</th><th>Shift</th><th class="num">A</th><th class="num">P</th><th class="num">Q</th><th class="num">OEE</th><th class="num">Gap</th></tr>
+                </thead>
+                <tbody id="shiftBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <div class="view" id="view-alerts" data-view-panel="alerts">
+          <article class="card" id="alerts">
+            <div class="card-head">
+              <div>
+                <h2>Alerts</h2>
+                <p>Latest events from machine history</p>
+              </div>
+              <span class="tag" id="alertCount">—</span>
+            </div>
+            <div class="alert-list" id="alertBody"></div>
+          </article>
+        </div>
+
+        <div class="view" id="view-info" data-view-panel="info">
+        <section class="card pending" id="pending">
+          <div class="card-head">
+            <div>
+              <h2>Information needed</h2>
+              <p>Requirements alignment · final handoff checklist.</p>
+            </div>
+            <span class="req-summary" id="requirementsSummary">1 ready · 4 partial · 2 awaiting input</span>
+            <span class="tag tag-data">AWAITING INPUT</span>
+          </div>
+          <div class="req-grid" id="requirementsGrid">
+            <article class="req-card">
+              <div class="req-card-head"><h3>Targets &amp; thresholds</h3><span class="req-status" data-status="Awaiting input">Awaiting input</span></div>
+              <p>Global OEE target 85% is active. Need per-machine targets, yellow/red alert thresholds, and response times by shift.</p>
+            </article>
+            <article class="req-card">
+              <div class="req-card-head"><h3>Loss reasons</h3><span class="req-status" data-status="Partial">Partial</span></div>
+              <p>Stop events, setup/wait split, and speed-loss benchmark are live. Need stop, setup, speed, and quality reason catalogs plus event/message mapping.</p>
+              <p class="req-gap">Awaiting: reason codes for each loss class and the source message patterns that map to them.</p>
+            </article>
+            <article class="req-card">
+              <div class="req-card-head"><h3>Shift definition</h3><span class="req-status" data-status="Partial">Partial</span></div>
+              <p>Day 06:00–22:00 · Night 22:00–06:00. The night-to-previous-day rollup rule is defined but not yet wired into shift filtering.</p>
+              <p class="req-gap">Awaiting: break windows, holiday rules, shift filtering, rollup wiring, and exact handover response times.</p>
+            </article>
+            <article class="req-card">
+              <div class="req-card-head"><h3>Benchmarks</h3><span class="req-status" data-status="Partial">Partial</span></div>
+              <p>Machine benchmark uses the fastest-decile cycle time; prior-week range logic is available in analytics.</p>
+              <p class="req-gap">Awaiting: operator/team comparisons, a visible prior-week baseline panel, and monthly improvement targets.</p>
+            </article>
+            <article class="req-card">
+              <div class="req-card-head"><h3>Layout priorities</h3><span class="req-status" data-status="Ready">Ready</span></div>
+              <p>Landing view is OEE Tracking with OEE, gap, and health visible immediately; navigation/DOM order is A-P-Q, trend, loss split, loss tree, live machines; identity orange #F0562A.</p>
+            </article>
+            <article class="req-card">
+              <div class="req-card-head"><h3>Additional data</h3><span class="req-status" data-status="Partial">Partial</span></div>
+              <p>Job/order and a derived cycle-time benchmark are available from local sources.</p>
+              <p class="req-gap">Awaiting: operator, planned downtime, and product mix if available.</p>
+            </article>
+            <article class="req-card">
+              <div class="req-card-head"><h3>Actual energy</h3><span class="req-status" data-status="Awaiting input">Awaiting input</span></div>
+              <p>Current values are estimates from MaxPower/PWM configuration and user input, clearly marked ESTIMATE · NO METER.</p>
+              <p class="req-gap">Awaiting: meter/PLC/OPC UA/Modbus feed or per-machine kWh, voltage, current, and power fields.</p>
+            </article>
+          </div>
+        </section>
+        </div>
+
+        <div class="footer-note" id="footerNote">Rendered from local data · inline HTML/CSS/JS · no external dependencies</div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_OEE = 85;
+    const MACHINE_CODES = ["EM_04", "EM_06", "EM_07", "EM_08"];
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let loadToken = 0;
+    let liveMachines = [];
+    let latestDailyRows = [];
+    let selectedMachine = "EM_08";
+    let energyInitialized = false;
+    const FALLBACK = {
+      daily: [
+        { report_date: "2026-11-17", machine: "EM_04", cut_type: "detail", availability: 0.92, performance: 0.64, quality: 0.99, oee: 0.58, output_qty: 180, source: "fallback" },
+        { report_date: "2026-11-17", machine: "EM_06", cut_type: "vamp", availability: 0.86, performance: 0.51, quality: 0.99, oee: 0.43, output_qty: 844, source: "fallback" },
+        { report_date: "2026-11-17", machine: "EM_07", cut_type: "vamp", availability: 0.9, performance: 0.7, quality: 0.98, oee: 0.62, output_qty: 1408, source: "fallback" },
+        { report_date: "2026-11-17", machine: "EM_08", cut_type: "detail", availability: 0.78, performance: 0.57, quality: 0.98, oee: 0.44, output_qty: 64000, source: "fallback" },
+        { report_date: "2026-11-18", machine: "EM_06", cut_type: "vamp", availability: 0.84, performance: 0.48, quality: 0.99, oee: 0.4, output_qty: 1125, source: "fallback" },
+        { report_date: "2026-11-19", machine: "EM_07", cut_type: "vamp", availability: 0.88, performance: 0.65, quality: 0.98, oee: 0.56, output_qty: 1094, source: "fallback" },
+        { report_date: "2026-11-21", machine: "EM_08", cut_type: "detail", availability: 0.8, performance: 0.55, quality: 0.97, oee: 0.43, output_qty: 123644, source: "fallback" }
+      ],
+      events: [
+        { event_time: "2026-11-23 09:31:34", event_type: "STOP", message: "nIndex=10 passSeconds=2257", machine: "EM_08", severity: "warning" },
+        { event_time: "2026-11-23 09:18:02", event_type: "STOP", message: "nIndex=10 passSeconds=632", machine: "EM_08", severity: "warning" },
+        { event_time: "2026-11-21 08:21:08", event_type: "CUT", message: "cuttime_info pass_s=517", machine: "EM_08", severity: "info" },
+        { event_time: "2026-11-21 08:14:04", event_type: "STOP", message: "stop_info pass_s=148", machine: "EM_08", severity: "warning" }
+      ],
+      health: { last_ingest: null, daily_rows: 0, hourly_rows: 0, job_rows: 0, event_rows: 0 }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    const DISPLAY_REPLACEMENTS = [
+      [/停止加工/g, "Stop"], [/开始加工/g, "Start"], [/应用程序启动/g, "Application started"],
+      [/加载图形文件/g, "Load drawing file"], [/关闭/g, "Closed"], [/加工/g, "Cutting"], [/失败/g, "failed"],
+      [/Không cập nhật/g, "Not updated"], [/Chưa đặt tên/g, "Unnamed"], [/Đang dừng/g, "Stopped"],
+      [/Đang chạy/g, "Running"], [/Chờ việc/g, "Idle"], [/Không có dữ liệu/g, "No data"]
+    ];
+    const displayText = (value) => DISPLAY_REPLACEMENTS.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), String(value ?? "—"));
+    const clamp = (value) => Math.max(0, Math.min(100, Number(value) || 0));
+    const pct = (value) => {
+      if (value === null || value === undefined || value === "" || Number.isNaN(Number(value))) return null;
+      const n = Number(value);
+      return n <= 1 ? n * 100 : n;
+    };
+    const fmt = (value, digits = 1) => Number.isFinite(value) ? value.toFixed(digits) + "%" : "—";
+    const mean = (values) => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+
+    function animateNumber(el, target, digits = 1) {
+      if (el._countFrame) cancelAnimationFrame(el._countFrame);
+      if (target === null || !Number.isFinite(target) || reduceMotion) {
+        el.textContent = fmt(target, digits);
+        return;
+      }
+      const from = Number(String(el.textContent).replace("%", "").replace("+", "")) || 0;
+      const start = performance.now();
+      const duration = 620;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = (from + (target - from) * eased).toFixed(digits) + "%";
+        if (t < 1) el._countFrame = requestAnimationFrame(step);
+      };
+      el._countFrame = requestAnimationFrame(step);
+    }
+
+    function setLoading(loading) {
+      document.body.classList.toggle("is-loading", loading);
+    }
+
+    function growBars(root) {
+      requestAnimationFrame(() => {
+        root.querySelectorAll("[data-w]").forEach((el) => {
+          el.style.width = el.dataset.w + "%";
+        });
+      });
+    }
+
+    const num = (value) => {
+      if (value === null || value === undefined || value === "") return null;
+      const n = Number(value);
+      return Number.isFinite(n) ? n : null;
+    };
+    const numText = (value, digits = 1, suffix = "") => {
+      const n = num(value);
+      return n === null ? "—" : n.toFixed(digits) + suffix;
+    };
+    const energyKey = (machine) => "em-energy-v1:" + machine;
+
+    const VIEW_META = {
+      overview: { eyebrow: "Availability · Performance · Quality", title: "OEE Tracking", subtitle: "Real-time A-P-Q visibility for machines and production shifts.", crumb: "OEE Tracking" },
+      analysis: { eyebrow: "Trend · Target", title: "OEE analysis", subtitle: "Daily OEE trend and distance to the 85% target.", crumb: "OEE analysis" },
+      machines: { eyebrow: "Live · Machine", title: "Live machines", subtitle: "Status, specifications, and detail for each machine.", crumb: "Live machines" },
+      energy: { eyebrow: "Estimate · Energy", title: "Energy board", subtitle: "Estimated power and energy from each machine's configuration.", crumb: "Energy board" },
+      losses: { eyebrow: "Pareto · Loss", title: "Loss tree", subtitle: "Top stop and loss reasons from actual events.", crumb: "Loss tree" },
+      shift: { eyebrow: "Plan · Actual", title: "Shift report", subtitle: "Daily and shift comparison of A-P-Q and OEE.", crumb: "Shift report" },
+      alerts: { eyebrow: "Events · Recent", title: "Alerts", subtitle: "Latest events from machine history.", crumb: "Alerts" },
+      info: { eyebrow: "Alignment · Handoff", title: "Information needed", subtitle: "Requirements alignment and remaining inputs before final sign-off.", crumb: "Information needed" }
+    };
+    const VIEW_HASH = { overview: "overview", analysis: "trend", machines: "machines", energy: "energy", losses: "losses", shift: "shift", alerts: "alerts", info: "pending" };
+    const HASH_VIEW = Object.fromEntries(Object.entries(VIEW_HASH).map(([view, hash]) => [hash, view]));
+    let activeView = "overview";
+
+    function setView(view, updateHash = true) {
+      if (!VIEW_META[view]) return;
+      activeView = view;
+      document.querySelectorAll("[data-view-panel]").forEach((panel) => {
+        panel.classList.toggle("is-active", panel.dataset.viewPanel === view);
+      });
+      document.querySelectorAll(".nav a[data-view]").forEach((link) => {
+        link.classList.toggle("active", link.dataset.view === view);
+      });
+      const meta = VIEW_META[view];
+      $("pageEyebrow").textContent = meta.eyebrow;
+      $("pageTitle").textContent = meta.title;
+      $("pageSubtitle").textContent = meta.subtitle;
+      $("crumbView").textContent = meta.crumb;
+      if (updateHash && history.replaceState) history.replaceState(null, "", "#" + VIEW_HASH[view]);
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function renderRequirementsSummary() {
+      const statuses = [...document.querySelectorAll("#requirementsGrid .req-status")].map((el) => el.dataset.status);
+      const count = (status) => statuses.filter((value) => value === status).length;
+      $("requirementsSummary").textContent = count("Ready") + " ready · " + count("Partial") + " partial · " + count("Awaiting input") + " awaiting input";
+    }
+
+    function initView() {
+      renderRequirementsSummary();
+      const hash = String(location.hash || "").replace(/^#/, "");
+      setView(HASH_VIEW[hash] || "overview", false);
+      document.querySelectorAll("[data-view]").forEach((el) => {
+        el.addEventListener("click", (event) => {
+          event.preventDefault();
+          setView(el.dataset.view, true);
+        });
+      });
+      window.addEventListener("hashchange", () => {
+        const next = HASH_VIEW[String(location.hash || "").replace(/^#/, "")] || "overview";
+        if (next !== activeView) setView(next, false);
+      });
+    }
+
+    function readEnergyConfig(machine) {
+      try {
+        return JSON.parse(localStorage.getItem(energyKey(machine)) || "{}");
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function saveEnergyConfig(machine) {
+      const config = {
+        ratedKw: $("ratedKw").value,
+        voltageV: $("voltageV").value,
+        currentA: $("currentA").value,
+        powerFactor: $("powerFactor").value,
+        phases: $("phaseSelect").value,
+        loadPct: $("loadPct").value
+      };
+      try {
+        localStorage.setItem(energyKey(machine), JSON.stringify(config));
+      } catch (error) {
+        void error;
+      }
+      renderEnergy();
+      renderEnergyBoard(liveMachines, latestDailyRows);
+    }
+
+    function applyEnergyConfig(machine) {
+      const config = readEnergyConfig(machine);
+      $("ratedKw").value = config.ratedKw ?? "";
+      $("voltageV").value = config.voltageV ?? "";
+      $("currentA").value = config.currentA ?? "";
+      $("powerFactor").value = config.powerFactor ?? "0.85";
+      $("phaseSelect").value = config.phases ?? "3";
+      const fallbackLoad = num(machine?.energy?.max_power_pct) ?? 100;
+      $("loadPct").value = config.loadPct ?? fallbackLoad;
+    }
+
+    function machinesFromDaily(daily, events) {
+      const latestDaily = new Map();
+      daily.forEach((row) => {
+        const current = latestDaily.get(row.machine);
+        if (!current || String(row.report_date) > String(current.report_date)) latestDaily.set(row.machine, row);
+      });
+      const latestEvent = new Map();
+      events.forEach((row) => {
+        if (!latestEvent.has(row.machine)) latestEvent.set(row.machine, row);
+      });
+      return MACHINE_CODES.map((machine) => {
+        const row = latestDaily.get(machine);
+        const event = latestEvent.get(machine);
+        const eventType = String(event?.event_type || "").toUpperCase();
+        const status = !row && !event ? "no_data" : eventType.includes("STOP") ? "stopped" : eventType.includes("CUT") ? "running" : "idle";
+        return {
+          machine,
+          cut_type: row?.cut_type || (machine === "EM_04" || machine === "EM_08" ? "detail" : "vamp"),
+          status,
+          status_label: status === "stopped" ? "Stopped" : status === "running" ? "Running" : status === "idle" ? "Idle" : "No data",
+          run_s: row?.on_s || row?.cut_s || null,
+          oee: row?.oee ?? null,
+          availability: row?.availability ?? null,
+          performance: row?.performance ?? null,
+          quality: row?.quality ?? null,
+          last_event_type: eventType || null,
+          last_event_time: event?.event_time || null,
+          last_event_message: event?.message || null,
+          info: {
+            type: row?.cut_type || "—",
+            latest_date: row?.report_date || null,
+            output_qty: row?.output_qty ?? null,
+            source: row?.source || null
+          },
+          technical: {},
+          energy: { max_power_pct: null, pwm_freq_hz: null, source: null, note: "Machine energy configuration could not be read." }
+        };
+      });
+    }
+
+    function renderLiveMachines(machines) {
+      liveMachines = [...machines].sort((a, b) => MACHINE_CODES.indexOf(a.machine) - MACHINE_CODES.indexOf(b.machine));
+      const counts = {
+        running: liveMachines.filter((m) => m.status === "running").length,
+        stopped: liveMachines.filter((m) => m.status === "stopped").length,
+        other: liveMachines.filter((m) => !["running", "stopped"].includes(m.status)).length
+      };
+      $("liveSummaryTag").textContent = counts.running + " running · " + counts.stopped + " stopped";
+      $("liveSummary").innerHTML = [
+        ["Total machines", liveMachines.length, ""],
+        ["Running", counts.running, "%"],
+        ["Stopped", counts.stopped, "%"],
+        ["Needs review", counts.other, "%"]
+      ].map(([label, value, suffix]) => '<div class="live-stat"><span>' + label + '</span><strong>' + value + suffix + "</strong></div>").join("");
+
+      $("liveMachineGrid").innerHTML = liveMachines.map((m, index) => {
+        const info = m.info || {};
+        const energy = m.energy || {};
+        const oee = pct(m.oee);
+        const maxPower = num(energy.max_power_pct);
+        const pwm = num(energy.pwm_freq_hz);
+        return '<article class="machine-card" style="--i:' + index + '" data-machine="' + esc(m.machine) + '" tabindex="0" role="button" aria-label="View detail for ' + esc(m.machine) + '">' +
+          '<div class="machine-head"><div class="machine-id"><div class="machine-code">' + esc(String(m.machine).slice(-2)) + '</div><div><strong>' + esc(m.machine) + '</strong><span>' + esc(info.type || m.cut_type || "—") + " · " + esc(info.latest_date || "—") + "</span></div></div>" +
+          '<span class="status-chip status-' + esc(m.status || "no_data") + '">' + esc(m.status_label || "—") + "</span></div>" +
+          '<div class="machine-meta">' +
+            '<div class="kv"><span>Job</span><strong title="' + esc(displayText(info.job)) + '">' + esc(displayText(info.job)) + "</strong></div>" +
+            '<div class="kv"><span>Part</span><strong title="' + esc(displayText(info.part_no || info.part_name)) + '">' + esc(displayText(info.part_no || info.part_name)) + "</strong></div>" +
+            '<div class="kv"><span>Material</span><strong title="' + esc(displayText(info.material)) + '">' + esc(displayText(info.material)) + "</strong></div>" +
+            '<div class="kv"><span>Latest event</span><strong title="' + esc(displayText(m.last_event_message)) + '">' + esc(displayText(m.last_event_type)) + " · " + esc(String(m.last_event_time || "").slice(11) || "—") + "</strong></div>" +
+          "</div>" +
+          '<div class="machine-metrics">' +
+            '<div class="metric-mini"><span>OEE</span><strong>' + fmt(oee) + "</strong></div>" +
+            '<div class="metric-mini"><span>Availability</span><strong>' + fmt(pct(m.availability)) + "</strong></div>" +
+            '<div class="metric-mini"><span>Performance</span><strong>' + fmt(pct(m.performance)) + "</strong></div>" +
+          "</div>" +
+          '<div class="energy-strip"><span>' + (maxPower === null ? "No MaxPower" : "MaxPower <b>" + maxPower.toFixed(0) + "%</b>") + "</span><span>" + (pwm === null ? "No PWM" : "PWM <b>" + (pwm / 1000).toFixed(0) + " kHz</b>") + "</span></div>" +
+        "</article>";
+      }).join("") || '<div style="color:#9A96A3">No machine data</div>';
+
+      if (!MACHINE_CODES.includes(selectedMachine)) selectedMachine = liveMachines[0]?.machine || "EM_08";
+      $("detailMachineSelect").value = selectedMachine;
+      if (!energyInitialized) {
+        applyEnergyConfig(liveMachines.find((item) => item.machine === selectedMachine));
+        energyInitialized = true;
+      }
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const m = liveMachines.find((item) => item.machine === selectedMachine);
+      if (!m) {
+        $("detailBody").innerHTML = '<div style="color:#9A96A3">No detail data</div>';
+        return;
+      }
+      const info = m.info || {};
+      const tech = m.technical || {};
+      const energy = m.energy || {};
+      const axes = tech.axes || {};
+      const paramLabels = {
+        powerOnTime: "powerOnTime", powerOffTime: "powerOffTime", totalRunTime: "totalRunTime",
+        totalMachTime: "totalMachTime", totalMachStopTime: "totalMachStopTime", MachStopTime: "MachStopTime",
+        EXTime: "EXTime", GreenMax: "GreenMax", GreenMin: "GreenMin", YellowMax: "YellowMax",
+        YellowMin: "YellowMin", RedMax: "RedMax", RedMin: "RedMin", machNowTime: "machNowTime", CloseNowTime: "CloseNowTime"
+      };
+      const paramRows = Object.entries(paramLabels)
+        .filter(([key]) => tech[key] !== undefined && tech[key] !== null)
+        .map(([key, label]) => '<div class="detail-row"><span>' + label + "</span><strong>" + esc(tech[key]) + "</strong></div>")
+        .join("");
+      const axisHtml = Object.keys(axes).length
+        ? '<div class="axis-pills">' + Object.entries(axes).map(([name, axis]) =>
+            '<span class="axis-pill">' + name + " · " + numText(axis.range, 0) + "mm · " + numText(axis.max_speed, 0) + "mm/s</span>"
+          ).join("") + "</div>"
+        : (paramRows || '<div style="color:#9A96A3">No specifications available</div>');
+
+      const detailRows = [
+        ["Machine", displayText(m.machine)], ["Type", displayText(info.type || m.cut_type)], ["Job", displayText(info.job)],
+        ["Part", displayText([info.part_no, info.part_name].filter(Boolean).join(" · "))],
+        ["Material", displayText(info.material)], ["Size / layer", [info.size, info.layer].filter(Boolean).join(" / ") || "—"],
+        ["Plan / actual", [info.plan_qty, info.done_qty_local ?? info.output_qty].filter((v) => v !== null && v !== undefined).join(" / ") || "—"],
+        ["Updated", info.latest_date || "—"]
+      ];
+      $("detailBody").innerHTML = '<div class="detail-grid">' +
+        '<div class="detail-block"><h3>Machine information</h3><div class="detail-rows">' + detailRows.map(([label, value]) =>
+          '<div class="detail-row"><span>' + label + "</span><strong title=\"" + esc(value) + '">' + esc(value) + "</strong></div>"
+        ).join("") + "</div></div>" +
+        '<div class="detail-block"><h3>Specifications</h3>' + axisHtml + "</div>" +
+        '<div class="detail-block"><h3>Machine energy</h3><div class="detail-rows">' +
+          '<div class="detail-row"><span>MaxPower</span><strong>' + numText(energy.max_power_pct, 0, "%") + "</strong></div>" +
+          '<div class="detail-row"><span>PWM frequency</span><strong>' + numText(energy.pwm_freq_hz, 0, " Hz") + "</strong></div>" +
+          '<div class="detail-row"><span>Laser mode</span><strong>' + numText(tech.laser_mode, 0) + "</strong></div>" +
+          '<div class="detail-row"><span>Direct measurement</span><strong>' + (energy.has_live_measurement ? "Yes" : "No") + "</strong></div>" +
+          '<div class="detail-row"><span>Configuration source</span><strong title="' + esc(displayText(energy.source)) + '">' + esc(displayText(energy.source)) + "</strong></div>" +
+        "</div></div>" +
+        '<div class="detail-block"><h3>Latest events</h3><div class="detail-rows">' +
+          '<div class="detail-row"><span>Status</span><strong>' + esc(m.status_label || "—") + "</strong></div>" +
+          '<div class="detail-row"><span>Type</span><strong>' + esc(m.last_event_type || "—") + "</strong></div>" +
+          '<div class="detail-row"><span>Time</span><strong>' + esc(m.last_event_time || "—") + "</strong></div>" +
+          '<div class="detail-row"><span>Message</span><strong title="' + esc(displayText(m.last_event_message)) + '">' + esc(displayText(m.last_event_message)) + "</strong></div>" +
+        "</div></div></div>";
+      renderEnergy();
+    }
+
+    function renderEnergy() {
+      const m = liveMachines.find((item) => item.machine === selectedMachine);
+      const rated = num($("ratedKw").value);
+      const voltage = num($("voltageV").value);
+      const current = num($("currentA").value);
+      const powerFactor = num($("powerFactor").value) ?? 0.85;
+      const phases = $("phaseSelect").value === "3" ? 3 : 1;
+      const savedLoad = num($("loadPct").value);
+      const load = savedLoad ?? num(m?.energy?.max_power_pct) ?? 100;
+      let powerKw = null;
+      if (rated !== null && rated > 0) {
+        powerKw = rated * load / 100;
+      } else if (voltage !== null && current !== null && voltage > 0 && current > 0) {
+        powerKw = (phases === 3 ? Math.sqrt(3) : 1) * voltage * current * powerFactor / 1000 * load / 100;
+      }
+      const hours = (num(m?.run_s) || 0) / 3600;
+      const kwh = powerKw === null ? null : powerKw * hours;
+      $("energyResult").innerHTML = [
+        ["Estimated power", powerKw === null ? "—" : powerKw.toFixed(2) + " kW"],
+        ["Run hours today", hours > 0 ? hours.toFixed(2) + " h" : "—"],
+        ["Estimated energy", kwh === null ? "—" : kwh.toFixed(2) + " kWh"]
+      ].map(([label, value]) => '<div><span>' + label + "</span><strong>" + value + "</strong></div>").join("");
+      $("energyNote").textContent = displayText(m?.energy?.note || "No energy data from machine.") +
+        (powerKw === null ? " Enter rated power or V/A/cosφ to calculate an estimate." : " Run hours come from on_s/cut_s in the latest daily record.");
+    }
+
+    const ENERGY_COLORS = ["var(--orange)", "var(--blue)", "var(--green)", "var(--amber)", "#7C6BA8"];
+    const finiteValues = (values) => values.filter((value) => Number.isFinite(value));
+    const kwhText = (value) => value === null || !Number.isFinite(value) ? "—" : value.toFixed(2);
+
+    function estimateMachineEnergy(machine, runSeconds) {
+      const config = readEnergyConfig(machine?.machine || "");
+      const rated = num(config.ratedKw);
+      const voltage = num(config.voltageV);
+      const current = num(config.currentA);
+      const powerFactor = num(config.powerFactor) ?? 0.85;
+      const phases = config.phases === "1" ? 1 : 3;
+      const load = num(config.loadPct) ?? num(machine?.energy?.max_power_pct) ?? 0;
+      let powerKw = null;
+      if (rated !== null && rated > 0) {
+        powerKw = rated * load / 100;
+      } else if (voltage !== null && current !== null && voltage > 0 && current > 0) {
+        powerKw = (phases === 3 ? Math.sqrt(3) : 1) * voltage * current * powerFactor / 1000 * load / 100;
+      }
+      const hours = Math.max(0, num(runSeconds) || 0) / 3600;
+      return {
+        powerKw,
+        load,
+        hours,
+        kwh: powerKw === null ? null : powerKw * hours,
+        configured: powerKw !== null
+      };
+    }
+
+    function energyGauge(label, value, valueText, note, key) {
+      return '<div class="energy-gauge-card" data-energy-gauge="' + key + '">' +
+        '<div class="energy-gauge" style="--gauge-value:' + clamp(value).toFixed(1) + '"><div class="energy-gauge-inner"><strong>' + valueText + "</strong><span>%</span></div></div>" +
+        '<div class="energy-gauge-meta"><strong>' + label + "</strong><span>" + note + "</span></div>" +
+        "</div>";
+    }
+
+    function renderEnergyBoard(machines, daily) {
+      if (!machines || !machines.length) return;
+      const estimates = machines.map((machine) => ({ machine, ...estimateMachineEnergy(machine, machine.run_s) }));
+      const configured = estimates.filter((item) => item.configured);
+      const totalKwh = configured.reduce((sum, item) => sum + (item.kwh || 0), 0);
+      const avgPower = mean(finiteValues(configured.map((item) => item.powerKw)));
+      const peakPower = configured.length ? Math.max(...configured.map((item) => item.powerKw)) : null;
+      const runHours = estimates.reduce((sum, item) => sum + item.hours, 0);
+      const intensity = runHours > 0 && configured.length ? totalKwh / runHours : null;
+      const loadFactor = mean(finiteValues(estimates.map((item) => item.load)));
+      const runningShare = machines.filter((machine) => machine.status === "running").length / machines.length * 100;
+      const coverage = configured.length / machines.length * 100;
+      $("energyBoardTag").textContent = "ESTIMATE · NO METER · " + configured.length + "/" + machines.length + " CONFIGURED";
+      $("energyKpis").innerHTML = [
+        ["Estimated energy", kwhText(totalKwh) + " kWh", "Total from current run hours", "kwh", totalKwh],
+        ["Average power", numText(avgPower, 2, " kW"), "Across configured machines", "power", avgPower],
+        ["Peak power", numText(peakPower, 2, " kW"), "Highest configured power", "peak", peakPower],
+        ["Energy intensity", numText(intensity, 2, " kWh/h"), "Energy per run hour", "intensity", intensity],
+        ["Configured machines", configured.length + "/" + machines.length, "Remaining machines have no rating", "coverage", coverage]
+      ].map(([label, value, note, key]) =>
+        '<div class="energy-kpi" data-energy-kpi="' + key + '"><span>' + label + "</span><strong>" + value + "</strong><small>" + note + "</small></div>"
+      ).join("");
+      $("energyGauges").innerHTML = [
+        ["LOAD FACTOR / LOAD", loadFactor ?? 0, numText(loadFactor, 0, "%"), "MaxPower or entered load", "load"],
+        ["RUNNING MACHINES / RUN", runningShare, numText(runningShare, 0, "%"), machines.filter((machine) => machine.status === "running").length + " of " + machines.length + " machines", "run"],
+        ["DATA COVERAGE / DATA", coverage, numText(coverage, 0, "%"), "Machines with estimated power", "data"]
+      ].map(([label, value, valueText, note, key]) => energyGauge(label, value, valueText, note, key)).join("");
+      renderEnergyTrend(daily || [], estimates);
+      renderEnergyDonut(estimates);
+      renderEnergyTable(estimates);
+    }
+
+    function renderEnergyTrend(daily, estimates) {
+      const powerByMachine = new Map(estimates.filter((item) => item.configured).map((item) => [item.machine.machine, item.powerKw]));
+      const byDate = new Map();
+      daily.forEach((row) => {
+        const power = powerByMachine.get(row.machine);
+        if (!Number.isFinite(power)) return;
+        const seconds = num(row.on_s ?? row.cut_s ?? row.run_s) || 0;
+        const kwh = power * seconds / 3600;
+        if (!Number.isFinite(kwh) || kwh <= 0) return;
+        byDate.set(row.report_date, (byDate.get(row.report_date) || 0) + kwh);
+      });
+      const points = [...byDate.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]))).slice(-7).map(([date, value]) => ({ date, value }));
+      const chart = $("energyTrendChart");
+      chart.dataset.energyPoints = String(points.length);
+      $("energyTrendScope").textContent = points.length ? points[0].date + " → " + points[points.length - 1].date : "no data";
+      if (!points.length) {
+        chart.innerHTML = '<div class="energy-empty">No energy configuration or historical run hours available for a trend</div>';
+        return;
+      }
+      const w = 640, h = 190, left = 42, right = 14, top = 12, bottom = 32;
+      const innerW = w - left - right;
+      const innerH = h - top - bottom;
+      const maxValue = Math.max(...points.map((point) => point.value), 0.01);
+      const pos = points.map((point, index) => ({
+        x: left + (points.length === 1 ? innerW / 2 : index * innerW / (points.length - 1)),
+        y: top + innerH - (point.value / maxValue) * innerH
+      }));
+      const line = pos.map((point) => point.x.toFixed(1) + "," + point.y.toFixed(1)).join(" ");
+      const lineLength = pos.slice(1).reduce((total, point, index) => total + Math.hypot(point.x - pos[index].x, point.y - pos[index].y), 0);
+      const area = "M " + pos[0].x.toFixed(1) + " " + (top + innerH) + " L " + pos.map((point) => point.x.toFixed(1) + " " + point.y.toFixed(1)).join(" L ") + " L " + pos[pos.length - 1].x.toFixed(1) + " " + (top + innerH) + " Z";
+      const grid = [0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+        const y = top + innerH - ratio * innerH;
+        return '<line x1="' + left + '" y1="' + y + '" x2="' + (w - right) + '" y2="' + y + '" stroke="#EDECF0"/><text x="' + (left - 7) + '" y="' + (y + 4) + '" text-anchor="end" fill="#9A96A3" font-size="10">' + (maxValue * ratio).toFixed(1) + "</text>";
+      }).join("");
+      const labels = pos.map((point, index) => '<text x="' + point.x.toFixed(1) + '" y="' + (h - 10) + '" text-anchor="middle" fill="#9A96A3" font-size="10">' + esc(String(points[index].date).slice(5)) + "</text>").join("");
+      const dots = pos.map((point, index) => '<circle class="chart-dot" style="--i:' + index + '" cx="' + point.x.toFixed(1) + '" cy="' + point.y.toFixed(1) + '" r="3.5" fill="#F0562A"><title>' + esc(points[index].date) + " · " + points[index].value.toFixed(2) + " kWh</title></circle>").join("");
+      chart.innerHTML = '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" role="img" aria-label="Estimated energy trend chart">' +
+        '<defs><linearGradient id="energyAreaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F0562A" stop-opacity=".22"/><stop offset="100%" stop-color="#F0562A" stop-opacity="0"/></linearGradient></defs>' +
+        grid +
+        '<path class="chart-area" d="' + area + '" fill="url(#energyAreaFill)"/>' +
+        '<polyline class="chart-line" style="--len:' + lineLength.toFixed(1) + '" points="' + line + '" fill="none" stroke="#F0562A" stroke-width="2.5" stroke-linejoin="round"/>' +
+        dots + labels +
+        "</svg>";
+    }
+
+    function renderEnergyDonut(estimates) {
+      const items = estimates.filter((item) => item.configured && item.kwh > 0).sort((a, b) => b.kwh - a.kwh);
+      const total = items.reduce((sum, item) => sum + item.kwh, 0);
+      const donut = $("energyDonut");
+      $("energyDonutTotal").textContent = total.toFixed(1);
+      donut.dataset.energyTotal = total.toFixed(2);
+      if (!items.length || total <= 0) {
+        donut.style.setProperty("--donut", "conic-gradient(#ECEAF0 0 100%)");
+        $("energyMixLegend").innerHTML = '<div class="energy-mix-row"><span>No energy configuration</span><strong>—</strong></div>';
+        return;
+      }
+      let cursor = 0;
+      const segments = [];
+      const legend = [];
+      items.forEach((item, index) => {
+        const color = ENERGY_COLORS[index % ENERGY_COLORS.length];
+        const start = cursor;
+        cursor += item.kwh / total * 100;
+        segments.push(color + " " + start.toFixed(2) + "% " + cursor.toFixed(2) + "%");
+        legend.push('<div class="energy-mix-row"><span><i style="background:' + color + '"></i>' + esc(item.machine.machine) + "</span><strong>" + item.kwh.toFixed(2) + " kWh</strong></div>");
+      });
+      donut.style.setProperty("--donut", "conic-gradient(" + segments.join(",") + ")");
+      $("energyMixLegend").innerHTML = legend.join("");
+    }
+
+    function renderEnergyTable(estimates) {
+      const maxKwh = Math.max(...estimates.map((item) => item.kwh || 0), 0);
+      const totalKwh = estimates.reduce((sum, item) => sum + (item.kwh || 0), 0);
+      $("energyTableBody").innerHTML = estimates.map((item, index) => {
+        const status = item.machine.status;
+        const chipClass = status === "running" ? "pill-run" : status === "stopped" ? "pill-stop" : status === "idle" ? "pill-warn" : "pill-idle";
+        const share = totalKwh > 0 && item.kwh !== null ? item.kwh / totalKwh * 100 : 0;
+        const bar = maxKwh > 0 && item.kwh !== null ? item.kwh / maxKwh * 100 : 0;
+        return '<tr style="--i:' + index + '">' +
+          "<td><strong>" + esc(item.machine.machine) + "</strong></td>" +
+          '<td><span class="pill ' + chipClass + '">' + esc(item.machine.status_label || status) + "</span></td>" +
+          '<td class="num">' + numText(item.powerKw, 2) + "</td>" +
+          '<td class="num">' + numText(item.hours, 2) + " h</td>" +
+          '<td class="num">' + kwhText(item.kwh) + "</td>" +
+          '<td class="num">' + share.toFixed(1) + "%</td>" +
+          '<td><span class="energy-bar"><span data-w="' + bar.toFixed(1) + '"></span></span></td>' +
+          "</tr>";
+      }).join("");
+      growBars($("energyTableBody"));
+    }
+
+    function selectMachine(machine, scroll = false) {
+      if (!MACHINE_CODES.includes(machine)) return;
+      selectedMachine = machine;
+      $("detailMachineSelect").value = machine;
+      applyEnergyConfig(liveMachines.find((item) => item.machine === machine));
+      renderDetail();
+      if (scroll) $("machineDetailSection").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }
+
+    function dateOffset(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function queryForApi() {
+      const p = new URLSearchParams();
+      const range = $("rangeSelect").value;
+      if (range !== "all") p.set("start", dateOffset(Number(range)));
+      const machine = $("machineFilter").value;
+      if (machine !== "all") p.set("machine", machine);
+      return p;
+    }
+
+    function metric(values, target, valueId, barId, deltaId, subId) {
+      const avg = mean(values);
+      animateNumber($(valueId), avg);
+      $(barId).style.width = clamp(avg) + "%";
+      if (avg === null) {
+        $(deltaId).textContent = "—";
+        $(deltaId).className = "metric-delta";
+        $(subId).textContent = "no data";
+        return;
+      }
+      const gap = avg - target;
+      $(deltaId).textContent = (gap >= 0 ? "+" : "") + gap.toFixed(1) + " pts";
+      $(deltaId).className = "metric-delta " + (gap >= 0 ? "good" : "bad");
+      $(subId).textContent = "gap " + gap.toFixed(1) + " pts";
+    }
+
+    function renderTrend(daily) {
+      const byDate = new Map();
+      daily.forEach((row) => {
+        const v = pct(row.oee);
+        if (v === null) return;
+        const key = row.report_date;
+        if (!byDate.has(key)) byDate.set(key, []);
+        byDate.get(key).push(v);
+      });
+      const points = [...byDate.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-7).map(([date, values]) => ({ date, value: mean(values) }));
+      const chart = $("trendChart");
+      $("trendScope").textContent = points.length ? points[0].date + " → " + points[points.length - 1].date : "no data";
+      if (!points.length) {
+        chart.innerHTML = '<div style="height:100%;display:grid;place-items:center;color:#9A96A3">No OEE data for this range</div>';
+        return;
+      }
+
+      const w = 640, h = 190, left = 38, right = 14, top = 12, bottom = 32;
+      const innerW = w - left - right;
+      const innerH = h - top - bottom;
+      const pos = points.map((p, i) => ({
+        x: left + (points.length === 1 ? innerW / 2 : (i * innerW) / (points.length - 1)),
+        y: top + innerH - (clamp(p.value) / 100) * innerH
+      }));
+      const line = pos.map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+      const lineLength = pos.slice(1).reduce((total, p, i) => total + Math.hypot(p.x - pos[i].x, p.y - pos[i].y), 0);
+      const area = "M " + pos[0].x.toFixed(1) + " " + (top + innerH) + " L " + pos.map((p) => p.x.toFixed(1) + " " + p.y.toFixed(1)).join(" L ") + " L " + pos[pos.length - 1].x.toFixed(1) + " " + (top + innerH) + " Z";
+      const targetY = top + innerH - (TARGET_OEE / 100) * innerH;
+      const grid = [0, 25, 50, 75, 100].map((v) => {
+        const y = top + innerH - (v / 100) * innerH;
+        return '<line x1="' + left + '" y1="' + y + '" x2="' + (w - right) + '" y2="' + y + '" stroke="#EDECF0"/><text x="' + (left - 8) + '" y="' + (y + 4) + '" text-anchor="end" fill="#9A96A3" font-size="10">' + v + '</text>';
+      }).join("");
+      const labels = pos.map((p, i) => '<text x="' + p.x.toFixed(1) + '" y="' + (h - 10) + '" text-anchor="middle" fill="#9A96A3" font-size="10">' + esc(points[i].date.slice(5)) + '</text>').join("");
+      const dots = pos.map((p, i) => '<circle class="chart-dot" style="--i:' + i + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.5" fill="#F0562A"><title>' + esc(points[i].date) + " · " + fmt(points[i].value) + "</title></circle>").join("");
+
+      chart.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="OEE trend chart">' +
+        '<defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F0562A" stop-opacity=".22"/><stop offset="100%" stop-color="#F0562A" stop-opacity="0"/></linearGradient></defs>' +
+        grid +
+        '<line class="target-line" x1="' + left + '" y1="' + targetY + '" x2="' + (w - right) + '" y2="' + targetY + '" stroke="#C9C5D0" stroke-dasharray="5 4"/>' +
+        '<path class="chart-area" d="' + area + '" fill="url(#areaFill)"/>' +
+        '<polyline class="chart-line" style="--len:' + lineLength.toFixed(1) + '" points="' + line + '" fill="none" stroke="#F0562A" stroke-width="2.5" stroke-linejoin="round"/>' +
+        dots + labels +
+        '</svg>';
+    }
+
+    function renderLosses(events) {
+      const counts = new Map();
+      events.forEach((event) => {
+        const raw = displayText(event.message || event.event_type || "Unknown");
+        const label = String(raw).split("·")[0].trim().slice(0, 38) || "Unknown";
+        counts.set(label, (counts.get(label) || 0) + 1);
+      });
+      const rows = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const max = rows.length ? rows[0][1] : 1;
+      $("lossBody").innerHTML = rows.map(([label, count], index) =>
+        '<div class="loss-row" style="--i:' + index + '"><div class="loss-meta"><span title="' + esc(label) + '">' + esc(label) + '</span><strong>' + count + '</strong></div><div class="loss-track"><span data-w="' + ((count / max) * 100).toFixed(1) + '"></span></div></div>'
+      ).join("") || '<div style="color:#9A96A3">No events available for loss analysis</div>';
+      growBars($("lossBody"));
+    }
+
+    function renderLossSplit(daily) {
+      const comparable = daily.filter((row) => num(row.setup_wait_pct) !== null && num(row.speed_loss_pct) !== null);
+      const setupPct = mean(comparable.map((row) => num(row.setup_wait_pct)));
+      const speedPct = mean(comparable.map((row) => num(row.speed_loss_pct)));
+      const setupHours = comparable.length ? mean(comparable.map((row) => num(row.setup_wait_s))) / 3600 : null;
+      const speedHours = comparable.length ? mean(comparable.map((row) => num(row.speed_loss_s))) / 3600 : null;
+      const benchmarks = comparable.map((row) => num(row.benchmark_cycle_s)).filter((value) => value !== null);
+      const warnings = comparable.filter((row) => row.data_quality_issue).length;
+      $("lossSplitScope").textContent = comparable.length
+        ? comparable.length + " comparable rows" + (warnings ? " · " + warnings + " flagged" : "") + " · benchmark " + numText(benchmarks.length ? mean(benchmarks) : null, 1, "s/pc")
+        : "no data";
+      const rows = [
+        { label: "Setup / wait / idle", pct: setupPct, hours: setupHours },
+        { label: "Speed loss", pct: speedPct, hours: speedHours }
+      ];
+      const max = Math.max(1, ...rows.map((row) => row.pct || 0));
+      $("lossSplitBody").innerHTML = rows.map((row, index) =>
+        '<div class="loss-row" style="--i:' + index + '"><div class="loss-meta"><span title="' + esc(row.label) + '">' + esc(row.label) + " · " + numText(row.hours, 1, " h") + '</span><strong>' + numText(row.pct, 1, "%") + '</strong></div><div class="loss-track"><span data-w="' + (((row.pct || 0) / max) * 100).toFixed(1) + '"></span></div></div>'
+      ).join("") + (warnings ? '<div style="margin-top:10px;color:#9A96A3;font-size:11px">' + warnings + ' row(s) flagged for inconsistent source time; speed loss uses raw cutting time.</div>' : "") + '<div style="margin-top:10px;color:#9A96A3;font-size:11px">Speed loss is inside cutting time; OEE is unchanged.</div>';
+      growBars($("lossSplitBody"));
+    }
+
+    function renderShift(daily) {
+      const rows = [...daily].sort((a, b) => String(b.report_date).localeCompare(String(a.report_date))).slice(0, 7);
+      $("shiftBody").innerHTML = rows.map((row, index) => {
+        const oee = pct(row.oee);
+        const gap = oee === null ? null : oee - TARGET_OEE;
+        const note = String(row.notes || row.source || "");
+        const shift = /night/i.test(note) ? "Night" : /day/i.test(note) ? "Day" : "—";
+        return '<tr style="--i:' + index + '"><td>' + esc(row.report_date) + "</td><td>" + esc(row.machine) + "</td><td>" + shift + "</td><td class='num'>" + fmt(pct(row.availability)) + "</td><td class='num'>" + fmt(pct(row.performance)) + "</td><td class='num'>" + fmt(pct(row.quality)) + "</td><td class='num'><strong>" + fmt(oee) + "</strong></td><td class='num' style='color:" + (gap !== null && gap >= 0 ? "var(--green)" : "var(--red)") + "'>" + (gap === null ? "—" : (gap >= 0 ? "+" : "") + gap.toFixed(1)) + "</td></tr>";
+      }).join("") || '<tr><td colspan="8" style="color:#9A96A3">No data</td></tr>';
+    }
+
+    function renderAlerts(events) {
+      $("alertCount").textContent = events.length + " events";
+      $("alertBody").innerHTML = events.slice(0, 6).map((event, index) => {
+        const type = String(event.event_type || "INFO").toUpperCase();
+        const cls = type.includes("STOP") ? "stop" : type.includes("CUT") ? "cut" : "info";
+        const message = displayText(event.message);
+        return '<div class="alert ' + cls + '" style="--i:' + index + '"><i></i><div><strong>' + esc(type) + " · " + esc(event.machine) + '</strong><span title="' + esc(message) + '">' + esc(message) + '</span></div><time>' + esc(String(event.event_time || "").slice(11) || event.report_date || "") + "</time></div>";
+      }).join("") || '<div style="color:#9A96A3">No recent events</div>';
+    }
+
+    function render(daily, events, health, isFallback, machines) {
+      const a = daily.map((r) => pct(r.availability)).filter((v) => v !== null);
+      const p = daily.map((r) => pct(r.performance)).filter((v) => v !== null);
+      const q = daily.map((r) => pct(r.quality)).filter((v) => v !== null);
+      const o = daily.map((r) => pct(r.oee)).filter((v) => v !== null);
+      const oee = mean(o);
+
+      animateNumber($("oeeValue"), oee);
+      $("oeeGauge").style.setProperty("--gauge-value", clamp(oee));
+      $("gapValue").textContent = oee === null ? "—" : (oee - TARGET_OEE).toFixed(1) + " pts";
+      $("healthText").textContent = oee === null ? "No data" : oee >= 85 ? "World class" : oee >= 60 ? "Need focus" : "Critical";
+
+      metric(a, 90, "avValue", "avBar", "avDelta", "avSub");
+      metric(p, 95, "pfValue", "pfBar", "pfDelta", "pfSub");
+      metric(q, 99, "qlValue", "qlBar", "qlDelta", "qlSub");
+
+      $("modeTag").textContent = isFallback ? "Sample data · waiting for API" : "Live data · " + (health.last_ingest?.at || health.last_ingest?.started_at || "local ingest");
+      $("modeTag").className = "tag " + (isFallback ? "tag-data" : "tag-live");
+      $("liveTime").textContent = isFallback ? "PREVIEW" : "LIVE";
+      $("footerNote").textContent = "Rows: " + (health.daily_rows || daily.length) + " daily · " + (health.hourly_rows || 0) + " hourly · " + (health.event_rows || events.length) + " events";
+
+      latestDailyRows = daily;
+      renderTrend(daily);
+      renderLossSplit(daily);
+      const currentMachines = machines && machines.length ? machines : machinesFromDaily(daily, events);
+      renderLiveMachines(currentMachines);
+      renderEnergyBoard(currentMachines, daily);
+      renderLosses(events);
+      renderShift(daily);
+      renderAlerts(events);
+    }
+
+    async function load() {
+      const token = ++loadToken;
+      setLoading(true);
+      $("modeTag").textContent = "Loading data…";
+      const p = queryForApi();
+      const eventParams = new URLSearchParams(p);
+      eventParams.set("limit", "100");
+      try {
+        const [dailyRes, eventRes, healthRes, machineRes] = await Promise.all([
+          fetch("/api/daily?" + p.toString()),
+          fetch("/api/events?" + eventParams.toString()),
+          fetch("/api/health"),
+          fetch("/api/machines")
+        ]);
+        if (!dailyRes.ok || !eventRes.ok || !healthRes.ok) throw new Error("API unavailable");
+        const [daily, events, health] = await Promise.all([dailyRes.json(), eventRes.json(), healthRes.json()]);
+        const machines = machineRes.ok ? await machineRes.json() : machinesFromDaily(daily, events);
+        if (token === loadToken) render(daily, events, health, false, machines);
+      } catch (error) {
+        if (token === loadToken) render(FALLBACK.daily, FALLBACK.events, FALLBACK.health, true, machinesFromDaily(FALLBACK.daily, FALLBACK.events));
+      } finally {
+        if (token === loadToken) setLoading(false);
+      }
+    }
+
+    document.querySelectorAll(".card").forEach((card, index) => card.style.setProperty("--stagger", index));
+    requestAnimationFrame(() => document.body.classList.add("ready"));
+
+    $("liveMachineGrid").addEventListener("click", (event) => {
+      const card = event.target.closest("[data-machine]");
+      if (card) selectMachine(card.dataset.machine, true);
+    });
+    $("liveMachineGrid").addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const card = event.target.closest("[data-machine]");
+      if (card) {
+        event.preventDefault();
+        selectMachine(card.dataset.machine, true);
+      }
+    });
+    $("detailMachineSelect").addEventListener("change", (event) => selectMachine(event.target.value));
+    ["ratedKw", "voltageV", "currentA", "powerFactor", "loadPct"].forEach((id) => {
+      $(id).addEventListener("input", () => saveEnergyConfig(selectedMachine));
+    });
+    $("phaseSelect").addEventListener("change", () => saveEnergyConfig(selectedMachine));
+
+    $("refreshBtn").addEventListener("click", load);
+    $("rangeSelect").addEventListener("change", load);
+    $("machineFilter").addEventListener("change", load);
+    $("shiftFilter").addEventListener("change", load);
+    initView();
+    load();
+  </script>
+</body>
+</html>

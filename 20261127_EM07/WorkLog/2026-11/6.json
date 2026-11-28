@@ -1,0 +1,49 @@
+{
+    "AllDone": 544,
+    "CutTime": 12972,
+    "Date": "2026-11-6",
+    "DoneFileInfo": [
+        {
+            "Count": 374,
+            "Detail": {
+                "L": 43,
+                "L_M": 25,
+                "R": 40,
+                "R_M": 22,
+                "l": 51,
+                "l_M": 3,
+                "ll": 65,
+                "lll": 9,
+                "r": 46,
+                "r_M": 70
+            },
+            "File": "",
+            "Path": ""
+        },
+        {
+            "Count": 74,
+            "Detail": {
+                "L": 18,
+                "L_M": 18,
+                "R": 19,
+                "R_M": 19
+            },
+            "File": "MD 10T.vpr",
+            "Path": "D:/MAY CAT VAMP TU DONG GBOS/VAMP MW THIER v9 GTX (MWTHIGV9)/MD"
+        },
+        {
+            "Count": 96,
+            "Detail": {
+                "L": 16,
+                "L_M": 16,
+                "L_M_M": 16,
+                "R": 16,
+                "R_M": 16,
+                "R_M_M": 16
+            },
+            "File": "MD 10.vpr",
+            "Path": "D:/MAY CAT VAMP TU DONG GBOS/VAMP MW THIER v9 GTX (MWTHIGV9)/MD"
+        }
+    ],
+    "OnTime": 70736
+}

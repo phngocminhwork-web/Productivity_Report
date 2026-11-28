@@ -1,0 +1,50 @@
+[
+  {
+    "Date": "2026-11-27",
+    "Hour": 0,
+    "ProductionCount": 1099,
+    "SSProductionCount": 549.5
+  },
+  {
+    "Date": "2026-11-27",
+    "Hour": 1,
+    "ProductionCount": 1229,
+    "SSProductionCount": 614.5
+  },
+  {
+    "Date": "2026-11-27",
+    "Hour": 2,
+    "ProductionCount": 1249,
+    "SSProductionCount": 624.5
+  },
+  {
+    "Date": "2026-11-27",
+    "Hour": 3,
+    "ProductionCount": 1249,
+    "SSProductionCount": 624.5
+  },
+  {
+    "Date": "2026-11-27",
+    "Hour": 4,
+    "ProductionCount": 1249,
+    "SSProductionCount": 624.5
+  },
+  {
+    "Date": "2026-11-27",
+    "Hour": 7,
+    "ProductionCount": 0,
+    "SSProductionCount": 0.0
+  },
+  {
+    "Date": "2026-11-27",
+    "Hour": 8,
+    "ProductionCount": 0,
+    "SSProductionCount": 0.0
+  },
+  {
+    "Date": "2026-11-27",
+    "Hour": 9,
+    "ProductionCount": 0,
+    "SSProductionCount": 0.0
+  }
+]

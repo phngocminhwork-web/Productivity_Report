@@ -1,0 +1,375 @@
+﻿2026年05月12日 08:16:58 软件启动
+2026年05月12日 08:17:02 尝试第1次TCP连接...
+2026年05月12日 08:17:02 监听线程启动成功
+2026年05月12日 08:17:02 监听线程开始运行
+2026年05月12日 08:17:02 TCP连接成功，监听线程已启动
+2026年05月12日 08:17:02 TCP连接成功
+2026年05月12日 08:17:02 备份配置文件 error: The process cannot access the file 'D:\陈成江\OEE外挂程序\WG-20260511\Config\ParameterConfig.json' because it is being used by another process.   at System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)   at System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath, Boolean checkHost)   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy, Boolean useLongPath, Boolean checkHost)   at System.IO.StreamReader..ctor(String path, Encoding encoding, Boolean detectEncodingFromByteOrderMarks, Int32 bufferSize, Boolean checkHost)   at System.IO.StreamReader..ctor(String path, Encoding encoding)   at AoSe_Json.MainForm.CreateInitialConfig(String filePath)
+2026年05月12日 08:17:02 ModbusTCP服务器已启动！
+2026年05月12日 08:17:02 work_info.ini监听启动
+2026年05月12日 08:17:02 定时器1已启动 -
+2026年05月12日 08:17:02 定时器2已启动
+2026年05月12日 08:17:02 定时器3已启动 - 弹窗
+2026年05月12日 08:17:02 文件不存在: D:\陈成江\OEE外挂程序\WG-20260511\.//数据汇总//不良数\20260512-ProductInfos.txt
+2026年05月12日 08:17:03 关机置零
+
+2026年05月12日 08:18:24 软件启动
+2026年05月12日 08:18:31 尝试第1次TCP连接...
+2026年05月12日 08:18:31 备份配置文件 error: The process cannot access the file 'D:\陈成江\OEE外挂程序\WG-20260511\Config\ParameterConfig.json' because it is being used by another process.   at System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)   at System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath, Boolean checkHost)   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy, Boolean useLongPath, Boolean checkHost)   at System.IO.StreamReader..ctor(String path, Encoding encoding, Boolean detectEncodingFromByteOrderMarks, Int32 bufferSize, Boolean checkHost)   at System.IO.StreamReader..ctor(String path, Encoding encoding)   at AoSe_Json.MainForm.CreateInitialConfig(String filePath)
+2026年05月12日 08:18:31 ModbusTCP服务器已启动！
+2026年05月12日 08:18:31 work_info.ini监听启动
+2026年05月12日 08:18:31 定时器1已启动 -
+2026年05月12日 08:18:31 定时器2已启动
+2026年05月12日 08:18:31 定时器3已启动 - 弹窗
+2026年05月12日 08:18:31 文件不存在: D:\陈成江\OEE外挂程序\WG-20260511\.//数据汇总//不良数\20260512-ProductInfos.txt
+
+2026年05月12日 08:18:32 关机置零
+
+2026年05月12日 08:18:33 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:18:33 定时器3已停止
+2026年05月12日 08:18:33 TCP连接失败，1次尝试，3秒后重试...
+
+2026年05月12日 08:18:36 尝试第2次TCP连接...
+
+2026年05月12日 08:18:38 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:18:38 TCP连接失败，2次尝试，3秒后重试...
+
+2026年05月12日 08:18:41 尝试第3次TCP连接...
+
+2026年05月12日 08:18:43 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:18:43 TCP连接失败，3次尝试，3秒后重试...
+
+2026年05月12日 08:18:46 尝试第4次TCP连接...
+
+2026年05月12日 08:18:48 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:18:48 TCP连接失败，4次尝试，3秒后重试...
+
+2026年05月12日 08:18:51 尝试第5次TCP连接...
+
+2026年05月12日 08:18:53 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:18:53 TCP连接失败，5次尝试，3秒后重试...
+
+2026年05月12日 08:18:56 尝试第6次TCP连接...
+
+2026年05月12日 08:18:58 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:18:58 TCP连接失败，6次尝试，5秒后重试...
+
+2026年05月12日 08:19:03 尝试第7次TCP连接...
+
+2026年05月12日 08:19:05 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:19:05 TCP连接失败，7次尝试，5秒后重试...
+
+2026年05月12日 08:19:10 尝试第8次TCP连接...
+
+2026年05月12日 08:19:12 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:19:12 TCP连接失败，8次尝试，5秒后重试...
+
+2026年05月12日 08:19:17 尝试第9次TCP连接...
+
+2026年05月12日 08:19:19 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:19:19 TCP连接失败，9次尝试，5秒后重试...
+
+2026年05月12日 08:19:24 尝试第10次TCP连接...
+
+2026年05月12日 08:19:26 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:19:26 TCP连接失败，10次尝试，5秒后重试...
+
+2026年05月12日 08:19:31 尝试第11次TCP连接...
+
+2026年05月12日 08:19:33 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:19:33 TCP连接失败，11次尝试，5秒后重试...
+
+2026年05月12日 08:19:38 尝试第12次TCP连接...
+
+2026年05月12日 08:19:40 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:19:40 TCP连接失败，12次尝试，5秒后重试...
+
+2026年05月12日 08:19:45 尝试第13次TCP连接...
+
+2026年05月12日 08:19:47 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:19:47 TCP连接失败，13次尝试，5秒后重试...
+
+2026年05月12日 08:19:52 尝试第14次TCP连接...
+
+2026年05月12日 08:19:54 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:19:54 TCP连接失败，14次尝试，5秒后重试...
+
+2026年05月12日 08:19:59 尝试第15次TCP连接...
+
+2026年05月12日 08:20:01 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:20:01 TCP连接失败，15次尝试，5秒后重试...
+
+2026年05月12日 08:20:06 尝试第16次TCP连接...
+
+2026年05月12日 08:20:08 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:20:08 TCP连接失败，16次尝试，10秒后重试...
+
+2026年05月12日 08:20:18 尝试第17次TCP连接...
+
+2026年05月12日 08:20:20 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:20:20 TCP连接失败，17次尝试，10秒后重试...
+
+2026年05月12日 08:20:30 尝试第18次TCP连接...
+
+2026年05月12日 08:20:32 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:20:32 TCP连接失败，18次尝试，10秒后重试...
+
+2026年05月12日 08:20:42 尝试第19次TCP连接...
+
+2026年05月12日 08:20:44 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:20:44 TCP连接失败，19次尝试，10秒后重试...
+
+2026年05月12日 08:20:54 尝试第20次TCP连接...
+
+2026年05月12日 08:20:56 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:20:56 TCP连接失败，20次尝试，10秒后重试...
+
+2026年05月12日 08:21:06 尝试第21次TCP连接...
+
+2026年05月12日 08:21:08 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:21:08 TCP连接失败，21次尝试，10秒后重试...
+
+2026年05月12日 08:21:18 尝试第22次TCP连接...
+
+2026年05月12日 08:21:21 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:21:21 TCP连接失败，22次尝试，10秒后重试...
+
+2026年05月12日 08:21:31 尝试第23次TCP连接...
+
+2026年05月12日 08:21:33 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:21:33 TCP连接失败，23次尝试，10秒后重试...
+
+2026年05月12日 08:21:43 尝试第24次TCP连接...
+
+2026年05月12日 08:21:45 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:21:45 TCP连接失败，24次尝试，10秒后重试...
+
+2026年05月12日 08:21:55 尝试第25次TCP连接...
+
+2026年05月12日 08:21:57 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:21:57 TCP连接失败，25次尝试，10秒后重试...
+
+2026年05月12日 08:22:07 尝试第26次TCP连接...
+
+2026年05月12日 08:22:09 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:22:09 TCP连接失败，26次尝试，10秒后重试...
+
+2026年05月12日 08:22:19 尝试第27次TCP连接...
+
+2026年05月12日 08:22:21 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:22:21 TCP连接失败，27次尝试，10秒后重试...
+
+2026年05月12日 08:22:31 尝试第28次TCP连接...
+
+2026年05月12日 08:22:33 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:22:33 TCP连接失败，28次尝试，10秒后重试...
+
+2026年05月12日 08:22:43 尝试第29次TCP连接...
+
+2026年05月12日 08:22:45 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:22:45 TCP连接失败，29次尝试，10秒后重试...
+
+2026年05月12日 08:22:55 尝试第30次TCP连接...
+
+2026年05月12日 08:22:57 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:22:57 TCP连接失败，30次尝试，10秒后重试...
+
+2026年05月12日 08:23:07 尝试第31次TCP连接...
+
+2026年05月12日 08:23:09 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:23:09 TCP连接失败，31次尝试，30秒后重试...
+
+2026年05月12日 08:23:35 关机置零
+
+2026年05月12日 08:23:39 尝试第32次TCP连接...
+
+2026年05月12日 08:23:41 TCP连接异常: One or more errors occurred.
+2026年05月12日 08:23:41 TCP连接失败，32次尝试，30秒后重试...
+
+2026年05月12日 08:24:11 尝试第33次TCP连接...
+2026年05月12日 08:24:11 监听线程启动成功
+2026年05月12日 08:24:11 监听线程开始运行
+2026年05月12日 08:24:11 TCP连接成功，监听线程已启动
+2026年05月12日 08:24:11 TCP连接成功
+
+2026年05月12日 08:24:15 定时器3已启动 - 弹窗
+2026年05月12日 08:24:15 接收数据：{"statu": false, "file": "","Data":[{"Name":"GH001-12", "Num":1}]}
+
+2026年05月12日 08:24:16 接收到服务器 66 字节数据
+2026年05月12日 08:24:16 班次1计数清零！
+2026年05月12日 08:24:16 当前运行时间：0 当前停机时间：0
+
+2026年05月12日 08:24:35 ext:0
+
+2026年05月12日 08:24:57 接收数据：{"statu": false, "ture": "","Data":[{"Name":"GH001-12", "Num":2}]}
+2026年05月12日 08:24:57 接收到服务器 66 字节数据
+
+2026年05月12日 08:25:35 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu": ture, "file": "","Data":[{"Name":"GH001-12", "Num":1}]}
+2026年05月12日 08:25:35 未找到状态信息，保持当前状态
+2026年05月12日 08:25:35 接收到服务器 65 字节数据
+
+2026年05月12日 08:30:03 ext:0
+
+2026年05月12日 08:33:08 ext:0
+
+2026年05月12日 08:34:09 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu": ture, "file": "","Data":[{"Name":"GH001-12", "Num":1}]}
+2026年05月12日 08:34:09 未找到状态信息，保持当前状态
+2026年05月12日 08:34:09 接收到服务器 65 字节数据
+
+2026年05月12日 08:35:19 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu": ture, "file": "D;\12\234.jsd","Data":[{"Name":"GH001-12", "Num":1}]}
+2026年05月12日 08:35:19 未找到状态信息，保持当前状态
+2026年05月12日 08:35:19 接收到服务器 78 字节数据
+
+2026年05月12日 08:36:04 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu":ture,"file":"D;\12\234.jsd","Data":[{"Name":"GH001-12", "Num":1}]}
+2026年05月12日 08:36:04 未找到状态信息，保持当前状态
+2026年05月12日 08:36:04 接收到服务器 75 字节数据
+
+2026年05月12日 08:36:17 ext:0
+
+2026年05月12日 08:36:44 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu":ture,"file":"D:\12\234.jsd","Data":[{"Name":"GH001-12", "Num":1}]}
+2026年05月12日 08:36:44 未找到状态信息，保持当前状态
+2026年05月12日 08:36:44 接收到服务器 75 字节数据
+
+2026年05月12日 08:38:20 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu":ture,"File":"D:\12\234.jsd","Data":[{"Name":"GH001-12", "Num":1}]}
+2026年05月12日 08:38:20 未找到状态信息，保持当前状态
+2026年05月12日 08:38:20 接收到服务器 75 字节数据
+
+2026年05月12日 08:38:33 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu":false,"File":"D:\12\234.jsd","Data":[{"Name":"GH001-12", "Num":1}]}
+2026年05月12日 08:38:33 提取状态成功: Status = 0, 设备停止
+2026年05月12日 08:38:33 接收到服务器 76 字节数据
+
+2026年05月12日 08:39:27 ext:0
+
+2026年05月12日 08:40:14 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu":ture,"File":"D:\\12\\234.jsd","Data":[{"Name":"GH001-12", "Num":1}]}
+2026年05月12日 08:40:14 未找到状态信息，保持当前状态
+2026年05月12日 08:40:14 接收到服务器 77 字节数据
+
+2026年05月12日 08:40:29 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu":ture,"File":"D:\\12\\234.jsd","Data":[{"Name":"GH001-12", "Num":1}]}
+2026年05月12日 08:40:29 未找到状态信息，保持当前状态
+2026年05月12日 08:40:29 接收到服务器 77 字节数据
+
+2026年05月12日 08:42:37 ext:0
+
+2026年05月12日 08:42:41 接收数据：{"statu":false,    "File":"","Data":[{    "Name":"GH001-12","Num":0,"Name":"GH001-13","Num":2}]}
+2026年05月12日 08:42:41 接收到服务器 100 字节数据
+
+2026年05月12日 08:43:29 接收数据：{"statu":false,"File":"","Data":[{"Name":"GH001-12","Num":0,"Name":"GH001-13","Num":2}]}
+2026年05月12日 08:43:29 接收到服务器 88 字节数据
+
+2026年05月12日 08:44:45 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu":ture,"File":"","Data":[{"Name":"GH001-12","Num":2,"Name":"GH001-13","Num":2}]}
+2026年05月12日 08:44:45 未找到状态信息，保持当前状态
+2026年05月12日 08:44:45 接收到服务器 87 字节数据
+
+2026年05月12日 08:45:08 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu":ture,"File":"","Data":[{"Name":"GH001-12","Num":3,"Name":"GH001-13","Num":2}]}
+2026年05月12日 08:45:08 未找到状态信息，保持当前状态
+2026年05月12日 08:45:08 接收到服务器 87 字节数据
+
+2026年05月12日 08:45:18 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu":ture,"File":"","Data":[{"Name":"GH001-12","Num":3,"Name":"GH001-13","Num":4}]}
+2026年05月12日 08:45:18 未找到状态信息，保持当前状态
+2026年05月12日 08:45:18 接收到服务器 87 字节数据
+
+2026年05月12日 08:45:43 TCP接受数据异常ERROR: 数据格式有误 数据：{"statu":ture,"File":"","Data":[{"Name":"GH001-12","Num":43,"Name":"GH001-13","Num":4}]}
+2026年05月12日 08:45:43 未找到状态信息，保持当前状态
+2026年05月12日 08:45:43 接收到服务器 88 字节数据
+
+2026年05月12日 08:45:48 ext:0
+
+2026年05月12日 08:45:57 接收数据：{"statu":true,"File":"","Data":[{"Name":"GH001-12","Num":43,"Name":"GH001-13","Num":4}]}
+2026年05月12日 08:45:57 不良数总和: 0
+2026年05月12日 08:45:57 接收到服务器 88 字节数据
+
+2026年05月12日 08:46:53 接收数据：{"statu":true,"File":"","Data":[{"Name":"GH001-12","Num":43,"Name":"GH001-13","Num":5}]}
+2026年05月12日 08:46:53 不良数总和: 0
+2026年05月12日 08:46:53 接收到服务器 88 字节数据
+
+2026年05月12日 08:47:12 接收数据：{"statu":true,"File":"","Data":[{"Name":"GH001-12","Num":56,"Name":"GH001-13","Num":5}]}
+2026年05月12日 08:47:12 接收到服务器 88 字节数据
+
+2026年05月12日 08:47:52 接收数据：{"statu":true,"File":"","Data":[{"Name":"GH001-12","Num":0,"Name":"GH001-13","Num":5}]}
+2026年05月12日 08:47:52 接收到服务器 87 字节数据
+
+2026年05月12日 08:48:08 接收数据：{"statu":true,"File":"","Data":[{"Name":"GH001-12","Num":5,"Name":"GH001-13","Num":5}]}
+2026年05月12日 08:48:08 接收到服务器 87 字节数据
+
+2026年05月12日 08:48:17 接收数据：{"statu":true,"File":"","Data":[{"Name":"GH001-12","Num":5,"Name":"GH001-13","Num":7}]}
+2026年05月12日 08:48:17 不良数总和: 0
+2026年05月12日 08:48:17 接收到服务器 87 字节数据
+
+2026年05月12日 08:48:32 接收数据：{"statu":true,"File":"","Data":[{"Name":"GH001-12","Num":7,"Name":"GH001-13","Num":7}]}
+
+2026年05月12日 08:48:32 接收到服务器 87 字节数据
+
+2026年05月12日 09:00:19 接收数据：{"statu":true,"File":"","Data":[{"Name":"GH001-12","Num":8,"Name":"GH001-13","Num":7}]}
+2026年05月12日 09:00:19 接收到服务器 87 字节数据
+
+2026年05月12日 09:00:26 接收数据：{"statu":true,"File":"","Data":[{"Name":"GH001-12","Num":8,"Name":"GH001-13","Num":8}]}
+2026年05月12日 09:00:26 不良数总和: 0
+2026年05月12日 09:00:26 接收到服务器 87 字节数据
+
+2026年05月12日 09:01:33 接收数据：{"statu":true,"File":"","Data":[{"Name":"Model1","Num":0,"Name":"Model2","Num":0}]}
+2026年05月12日 09:01:33 接收到服务器 83 字节数据
+
+2026年05月12日 09:04:17 接收数据：{"statu":false,    "File":"","Data":[{    "Name":"Model1","Num":2},{"Name":"Model","Num":5}]}
+2026年05月12日 09:04:17 接收到服务器 97 字节数据
+
+2026年05月12日 09:04:23 接收数据：{"statu":false,    "File":"","Data":[{    "Name":"Model1","Num":2},{"Name":"Model2","Num":5}]}
+2026年05月12日 09:04:23 不良数总和: 0
+2026年05月12日 09:04:23 接收到服务器 98 字节数据
+
+2026年05月12日 09:04:25 接收到服务器 98 字节数据
+
+2026年05月12日 09:04:34 接收数据：{"statu":false,    "File":"","Data":[{    "Name":"Model1","Num":0},{"Name":"Model2","Num":0}]}
+2026年05月12日 09:04:34 接收到服务器 98 字节数据
+
+2026年05月12日 09:05:15 接收数据：{"statu":true,    "File":"","Data":[{    "Name":"Model1","Num":1},{"Name":"Model2","Num":1}]}
+2026年05月12日 09:05:15 不良数总和: 0
+2026年05月12日 09:05:15 接收到服务器 97 字节数据
+
+2026年05月12日 09:05:20 不良数总和: 0
+
+2026年05月12日 09:05:29 接收数据：{"statu":true,    "File":"","Data":[{    "Name":"Model1","Num":2},{"Name":"Model2","Num":1}]}
+2026年05月12日 09:05:29 不良数总和: 0
+2026年05月12日 09:05:29 接收到服务器 97 字节数据
+
+2026年05月12日 09:05:33 接收数据：{"statu":true,    "File":"","Data":[{    "Name":"Model1","Num":2},{"Name":"Model2","Num":2}]}
+2026年05月12日 09:05:33 不良数总和: 0
+2026年05月12日 09:05:33 接收到服务器 97 字节数据
+
+2026年05月12日 10:00:38 软件启动
+2026年05月12日 10:00:41 尝试第1次TCP连接...
+2026年05月12日 10:00:41 监听线程启动成功
+2026年05月12日 10:00:41 备份配置文件 error: The process cannot access the file 'D:\陈成江\OEE外挂程序\WG-20260511\Config\ParameterConfig.json' because it is being used by another process.   at System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)   at System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath, Boolean checkHost)   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy, Boolean useLongPath, Boolean checkHost)   at System.IO.StreamReader..ctor(String path, Encoding encoding, Boolean detectEncodingFromByteOrderMarks, Int32 bufferSize, Boolean checkHost)   at System.IO.StreamReader..ctor(String path, Encoding encoding)   at AoSe_Json.MainForm.CreateInitialConfig(String filePath)
+2026年05月12日 10:00:41 监听线程开始运行
+2026年05月12日 10:00:41 TCP连接成功，监听线程已启动
+2026年05月12日 10:00:41 TCP连接成功
+2026年05月12日 10:00:41 ModbusTCP服务器已启动！
+2026年05月12日 10:00:41 work_info.ini监听启动
+2026年05月12日 10:00:41 定时器1已启动 -
+2026年05月12日 10:00:41 定时器2已启动
+2026年05月12日 10:00:41 定时器3已启动 - 弹窗
+2026年05月12日 10:00:41 文件不存在: D:\陈成江\OEE外挂程序\WG-20260511\.//数据汇总//不良数\20260512-ProductInfos.txt
+
+2026年05月12日 10:00:53 软件启动
+2026年05月12日 10:00:58 尝试第1次TCP连接...
+2026年05月12日 10:00:58 备份配置文件 error: The process cannot access the file 'D:\陈成江\OEE外挂程序\WG-20260511\Config\ParameterConfig.json' because it is being used by another process.   at System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)   at System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath, Boolean checkHost)   at System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy, Boolean useLongPath, Boolean checkHost)   at System.IO.StreamReader..ctor(String path, Encoding encoding, Boolean detectEncodingFromByteOrderMarks, Int32 bufferSize, Boolean checkHost)   at System.IO.StreamReader..ctor(String path, Encoding encoding)   at AoSe_Json.MainForm.CreateInitialConfig(String filePath)
+2026年05月12日 10:00:58 ModbusTCP服务器已启动！
+2026年05月12日 10:00:58 work_info.ini监听启动
+2026年05月12日 10:00:58 定时器1已启动 -
+2026年05月12日 10:00:58 定时器2已启动
+2026年05月12日 10:00:58 定时器3已启动 - 弹窗
+2026年05月12日 10:00:58 文件不存在: D:\陈成江\OEE外挂程序\WG-20260511\.//数据汇总//不良数\20260512-ProductInfos.txt
+
+2026年05月12日 10:01:00 TCP连接异常: One or more errors occurred.
+2026年05月12日 10:01:00 定时器3已停止
+2026年05月12日 10:01:00 TCP连接失败，1次尝试，3秒后重试...
+
+2026年05月12日 10:01:03 尝试第2次TCP连接...
+
+2026年05月12日 10:01:05 TCP连接异常: One or more errors occurred.
+2026年05月12日 10:01:05 TCP连接失败，2次尝试，3秒后重试...
+
+2026年05月12日 10:01:08 尝试第3次TCP连接...
+
+2026年05月12日 10:01:10 TCP连接异常: One or more errors occurred.
+2026年05月12日 10:01:10 TCP连接失败，3次尝试，3秒后重试...
+

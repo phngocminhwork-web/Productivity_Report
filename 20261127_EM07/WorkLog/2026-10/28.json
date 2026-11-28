@@ -1,0 +1,76 @@
+{
+    "AllDone": 1545,
+    "CutTime": 16200,
+    "Date": "2026-10-28",
+    "DoneFileInfo": [
+        {
+            "Count": 144,
+            "Detail": {
+                "l": 36,
+                "r": 36,
+                "tgl": 36,
+                "tgr": 36
+            },
+            "File": "wb9new.vpr",
+            "Path": "D:/MAY CAT VAMP TU DONG GBOS/VAMP 880V16/VAMP 880V16 WB"
+        },
+        {
+            "Count": 25,
+            "Detail": {
+                "L": 2,
+                "L2": 4,
+                "Model1": 8,
+                "Model2": 8,
+                "R": 1,
+                "R_M": 2
+            },
+            "File": "",
+            "Path": ""
+        },
+        {
+            "Count": 60,
+            "Detail": {
+                "L": 16,
+                "L_M": 16,
+                "R": 14,
+                "R_M": 14
+            },
+            "File": "880.vpr",
+            "Path": "D:/MAY CAT VAMP TU DONG GBOS/VAMP MW 880v15 GTX/WB"
+        },
+        {
+            "Count": 128,
+            "Detail": {
+                "L": 32,
+                "R": 32,
+                "TGL": 32,
+                "TGR": 32
+            },
+            "File": "880V16 WB 9 6ZO.vpr",
+            "Path": "D:/Lean_Chien"
+        },
+        {
+            "Count": 699,
+            "Detail": {
+                "L": 177,
+                "R": 174,
+                "TGL": 174,
+                "TGR": 174
+            },
+            "File": "880V16 WB 9T 6ZO.vpr",
+            "Path": "D:/Lean_Chien"
+        },
+        {
+            "Count": 489,
+            "Detail": {
+                "Model1": 124,
+                "Model1_M": 120,
+                "l": 121,
+                "r": 124
+            },
+            "File": "WB 9T.vpr",
+            "Path": "D:/MAY CAT VAMP TU DONG GBOS/VAMP 880V16/VAMP 880V16 WB"
+        }
+    ],
+    "OnTime": 85724
+}

@@ -1,0 +1,41 @@
+{
+    "AllDone": 1456,
+    "CutTime": 12987,
+    "Date": "2026-10-27",
+    "DoneFileInfo": [
+        {
+            "Count": 612,
+            "Detail": {
+                "L": 155,
+                "R": 153,
+                "TGL": 154,
+                "TGR": 150
+            },
+            "File": "v16 WB 9 6ZO.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 88,
+            "Detail": {
+                "L": 20,
+                "R": 24,
+                "TGL": 20,
+                "TGR": 24
+            },
+            "File": "",
+            "Path": ""
+        },
+        {
+            "Count": 780,
+            "Detail": {
+                "l": 197,
+                "r": 191,
+                "tgl": 200,
+                "tgr": 192
+            },
+            "File": "wb9new.vpr",
+            "Path": "D:/MAY CAT VAMP TU DONG GBOS/VAMP 880V16/VAMP 880V16 WB"
+        }
+    ],
+    "OnTime": 60335
+}

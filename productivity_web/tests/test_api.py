@@ -1,0 +1,50 @@
+from productivity_web.app import create_app
+
+
+def test_root_renders_new_productivity_site(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Productivity // EM Data" in response.text
+    assert 'id="reportRoot"' in response.text
+    assert "iframe" not in response.text
+
+
+def test_machines_endpoint_lists_only_connected_machines(client, worklog):
+    payload = client.get("/api/machines").json()
+    assert payload["connected"] == 1
+    assert payload["items"][0]["id"] == "EM_06"
+    assert payload["items"][0]["source"] == "20261127_EM06"
+
+
+def test_report_endpoint_returns_structured_json(client, worklog):
+    response = client.get(
+        "/api/report",
+        params={"machine": "EM06", "start": "2026-11-02", "end": "2026-11-02"},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["machine"]["id"] == "EM_06"
+    assert payload["machine"]["name"] == "EM 06"
+    assert payload["period"]["first_day"] == "2026-11-02"
+    assert payload["kpis"]["pieces"] == 14
+    assert payload["daily"][0]["date"] == "2026-11-02"
+    rows = payload["daily_hours"]["2026-11-02"]
+    assert [row["hour"] for row in rows] == [7, 0]
+    assert rows[0]["models"][0]["model"] == "MODEL A"
+    assert rows[1]["models"][0]["model"] == "MODEL B"
+    gap = payload["gaps_by_day"]["2026-11-02"][0]
+    assert gap["start_at"].startswith("2026-11-02 ")
+    assert gap["end_at"] == "2026-11-03 00:19:00"
+    assert gap["minutes"] == round(gap["seconds"] / 60)
+    assert {"prev_model", "next_model", "changeover"}.issubset(gap)
+    assert "cycles" not in payload
+
+
+def test_report_endpoint_rejects_unknown_machine(client):
+    response = client.get("/api/report", params={"machine": "EM_99"})
+    assert response.status_code == 400
+
+
+def test_report_endpoint_rejects_bad_date(client):
+    response = client.get("/api/report", params={"machine": "EM_06", "start": "02-11-2026"})
+    assert response.status_code == 400

@@ -1,0 +1,83 @@
+{
+    "AllDone": 370,
+    "CutTime": 9412,
+    "Date": "2026-10-31",
+    "DoneFileInfo": [
+        {
+            "Count": 104,
+            "Detail": {
+                "L": 26,
+                "L_M": 26,
+                "R": 26,
+                "R_M": 26
+            },
+            "File": "v15 M4E 9 B15.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 132,
+            "Detail": {
+                "L": 29,
+                "L_M": 35,
+                "R": 31,
+                "R_M": 37
+            },
+            "File": "v15 M4E 8T B15.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 5,
+            "Detail": {
+                "L": 3,
+                "L_M": 2
+            },
+            "File": "",
+            "Path": ""
+        },
+        {
+            "Count": 35,
+            "Detail": {
+                "L": 9,
+                "L_M": 6,
+                "R": 12,
+                "R_M": 8
+            },
+            "File": "v15 M4E 7 B15.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 24,
+            "Detail": {
+                "L": 7,
+                "L_M": 5,
+                "R": 7,
+                "R_M": 5
+            },
+            "File": "v15 M4E 6T B15.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 32,
+            "Detail": {
+                "L": 8,
+                "L_M": 8,
+                "R": 8,
+                "R_M": 8
+            },
+            "File": "v15 W2E 9T H15.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 38,
+            "Detail": {
+                "L": 9,
+                "L_M": 10,
+                "R": 9,
+                "R_M": 10
+            },
+            "File": "v15 W2E 9 H15.vpr",
+            "Path": "D:/740/Temporary Files"
+        }
+    ],
+    "OnTime": 31502
+}

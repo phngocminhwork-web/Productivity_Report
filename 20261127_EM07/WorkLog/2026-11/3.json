@@ -1,0 +1,41 @@
+{
+    "AllDone": 1049,
+    "CutTime": 20096,
+    "Date": "2026-11-3",
+    "DoneFileInfo": [
+        {
+            "Count": 68,
+            "Detail": {
+                "L": 16,
+                "L_M": 16,
+                "R": 18,
+                "R_M": 18
+            },
+            "File": "",
+            "Path": ""
+        },
+        {
+            "Count": 68,
+            "Detail": {
+                "L": 18,
+                "L_M": 18,
+                "R": 16,
+                "R_M": 16
+            },
+            "File": "v15 M4E 11 K15.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 88,
+            "Detail": {
+                "L": 22,
+                "L_M": 22,
+                "R": 22,
+                "R_M": 22
+            },
+            "File": "v15 M4E 10 K15.vpr",
+            "Path": "D:/740/Temporary Files"
+        }
+    ],
+    "OnTime": -6258
+}

@@ -1,0 +1,801 @@
+﻿2026年05月25日 08:40:06 尝试第69次TCP连接...
+
+2026年05月25日 08:40:08 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:40:08 TCP连接失败，69次尝试，30秒后重试...
+2026年05月25日 08:40:08 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:40:08
+
+2026年05月25日 08:40:38 尝试第70次TCP连接...
+
+2026年05月25日 08:40:40 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:40:40 TCP连接失败，70次尝试，30秒后重试...
+
+2026年05月25日 08:41:10 尝试第71次TCP连接...
+
+2026年05月25日 08:41:12 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:41:12 TCP连接失败，71次尝试，30秒后重试...
+
+2026年05月25日 08:41:42 尝试第72次TCP连接...
+
+2026年05月25日 08:41:44 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:41:44 TCP连接失败，72次尝试，30秒后重试...
+
+2026年05月25日 08:42:14 尝试第73次TCP连接...
+
+2026年05月25日 08:42:16 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:42:16 TCP连接失败，73次尝试，30秒后重试...
+2026年05月25日 08:42:16 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:42:16
+
+2026年05月25日 08:46:47 尝试第74次TCP连接...
+
+2026年05月25日 08:46:49 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:46:49 TCP连接失败，74次尝试，30秒后重试...
+
+2026年05月25日 08:47:19 尝试第75次TCP连接...
+
+2026年05月25日 08:47:21 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:47:21 TCP连接失败，75次尝试，30秒后重试...
+2026年05月25日 08:47:22 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:47:22
+
+2026年05月25日 08:47:51 尝试第76次TCP连接...
+
+2026年05月25日 08:47:54 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:47:54 TCP连接失败，76次尝试，30秒后重试...
+
+2026年05月25日 08:48:24 尝试第77次TCP连接...
+
+2026年05月25日 08:48:26 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:48:26 TCP连接失败，77次尝试，30秒后重试...
+
+2026年05月25日 08:48:56 尝试第78次TCP连接...
+2026年05月25日 08:48:56 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:48:56
+2026年05月25日 08:48:56 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:48:56
+
+2026年05月25日 08:48:58 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:48:58 TCP连接失败，78次尝试，30秒后重试...
+2026年05月25日 08:48:58 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:48:58
+
+2026年05月25日 08:49:28 尝试第79次TCP连接...
+
+2026年05月25日 08:49:30 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:49:30 TCP连接失败，79次尝试，30秒后重试...
+2026年05月25日 08:49:30 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:49:30
+
+2026年05月25日 08:50:00 尝试第80次TCP连接...
+
+2026年05月25日 08:50:02 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:50:02 TCP连接失败，80次尝试，30秒后重试...
+2026年05月25日 08:50:02 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:50:02
+
+2026年05月25日 08:50:32 尝试第81次TCP连接...
+
+2026年05月25日 08:50:34 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:50:34 TCP连接失败，81次尝试，30秒后重试...
+
+2026年05月25日 08:51:04 尝试第82次TCP连接...
+
+2026年05月25日 08:51:06 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:51:06 TCP连接失败，82次尝试，30秒后重试...
+
+2026年05月25日 08:51:36 尝试第83次TCP连接...
+
+2026年05月25日 08:51:38 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:51:38 TCP连接失败，83次尝试，30秒后重试...
+2026年05月25日 08:51:38 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:51:38
+2026年05月25日 08:51:38 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:51:38
+
+2026年05月25日 08:52:08 尝试第84次TCP连接...
+2026年05月25日 08:52:08 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:52:08
+
+2026年05月25日 08:52:10 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:52:10 TCP连接失败，84次尝试，30秒后重试...
+2026年05月25日 08:52:10 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:52:10
+
+2026年05月25日 08:52:10 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:52:10
+
+2026年05月25日 08:52:40 尝试第85次TCP连接...
+
+2026年05月25日 08:52:42 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:52:42 TCP连接失败，85次尝试，30秒后重试...
+
+2026年05月25日 08:53:12 尝试第86次TCP连接...
+
+2026年05月25日 08:53:14 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:53:14 TCP连接失败，86次尝试，30秒后重试...
+
+2026年05月25日 08:53:44 尝试第87次TCP连接...
+2026年05月25日 08:53:44 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:53:44
+
+2026年05月25日 08:53:46 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:53:46 TCP连接失败，87次尝试，30秒后重试...
+2026年05月25日 08:53:46 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:53:46
+
+2026年05月25日 08:54:16 尝试第88次TCP连接...
+
+2026年05月25日 08:54:18 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:54:18 TCP连接失败，88次尝试，30秒后重试...
+
+2026年05月25日 08:54:18 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:54:18
+2026年05月25日 08:54:18 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:54:18
+
+2026年05月25日 08:54:48 尝试第89次TCP连接...
+
+2026年05月25日 08:54:50 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:54:50 TCP连接失败，89次尝试，30秒后重试...
+2026年05月25日 08:54:50 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:54:50
+
+2026年05月25日 08:55:20 尝试第90次TCP连接...
+
+2026年05月25日 08:55:22 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:55:22 TCP连接失败，90次尝试，30秒后重试...
+
+2026年05月25日 08:55:52 尝试第91次TCP连接...
+
+2026年05月25日 08:55:54 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:55:54 TCP连接失败，91次尝试，30秒后重试...
+2026年05月25日 08:55:54 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:55:54
+
+2026年05月25日 08:56:24 尝试第92次TCP连接...
+
+2026年05月25日 08:56:26 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:56:26 TCP连接失败，92次尝试，30秒后重试...
+
+2026年05月25日 08:56:56 尝试第93次TCP连接...
+
+2026年05月25日 08:56:58 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:56:58 TCP连接失败，93次尝试，30秒后重试...
+
+2026年05月25日 08:57:28 尝试第94次TCP连接...
+
+2026年05月25日 08:57:30 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:57:30 TCP连接失败，94次尝试，30秒后重试...
+2026年05月25日 08:57:30 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:57:30
+
+2026年05月25日 08:58:00 尝试第95次TCP连接...
+2026年05月25日 08:58:00 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:58:00
+
+2026年05月25日 08:58:02 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:58:02 TCP连接失败，95次尝试，30秒后重试...
+
+2026年05月25日 08:58:32 尝试第96次TCP连接...
+
+2026年05月25日 08:58:34 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:58:34 TCP连接失败，96次尝试，30秒后重试...
+2026年05月25日 08:58:34 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 08:58:34
+
+2026年05月25日 08:59:04 尝试第97次TCP连接...
+
+2026年05月25日 08:59:06 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:59:06 TCP连接失败，97次尝试，30秒后重试...
+
+2026年05月25日 08:59:36 尝试第98次TCP连接...
+
+2026年05月25日 08:59:38 TCP连接异常: One or more errors occurred.
+2026年05月25日 08:59:38 TCP连接失败，98次尝试，30秒后重试...
+
+2026年05月25日 09:00:08 尝试第99次TCP连接...
+
+2026年05月25日 09:00:10 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:00:10 TCP连接失败，99次尝试，30秒后重试...
+
+2026年05月25日 09:00:41 尝试第100次TCP连接...
+
+2026年05月25日 09:00:43 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:00:43 TCP连接失败，100次尝试，30秒后重试...
+
+2026年05月25日 09:01:13 尝试第101次TCP连接...
+
+2026年05月25日 09:01:15 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:01:15 TCP连接失败，101次尝试，30秒后重试...
+
+2026年05月25日 09:01:45 尝试第102次TCP连接...
+
+2026年05月25日 09:01:47 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:01:47 TCP连接失败，102次尝试，30秒后重试...
+
+2026年05月25日 09:02:17 尝试第103次TCP连接...
+
+2026年05月25日 09:02:19 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:02:19 TCP连接失败，103次尝试，30秒后重试...
+
+2026年05月25日 09:02:49 尝试第104次TCP连接...
+
+2026年05月25日 09:02:51 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:02:51 TCP连接失败，104次尝试，30秒后重试...
+
+2026年05月25日 09:03:21 尝试第105次TCP连接...
+
+2026年05月25日 09:03:23 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:03:23 TCP连接失败，105次尝试，30秒后重试...
+
+2026年05月25日 09:03:53 尝试第106次TCP连接...
+
+2026年05月25日 09:03:55 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:03:55 TCP连接失败，106次尝试，30秒后重试...
+
+2026年05月25日 09:04:25 尝试第107次TCP连接...
+
+2026年05月25日 09:04:27 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:04:27 TCP连接失败，107次尝试，30秒后重试...
+
+2026年05月25日 09:04:57 尝试第108次TCP连接...
+2026年05月25日 09:04:57 监听线程开始运行
+2026年05月25日 09:04:57 监听线程启动成功
+2026年05月25日 09:04:57 TCP连接成功，监听线程已启动
+2026年05月25日 09:04:57 TCP连接成功
+
+2026年05月25日 09:04:57 定时器3已启动 - 弹窗
+2026年05月25日 09:04:57 接收数据：{	"statu":	false,	"File":	"",	"Data":	[]}
+2026年05月25日 09:04:57 接收到服务器 45 字节数据
+
+2026年05月25日 09:04:58 接收到服务器 45 字节数据
+
+2026年05月25日 09:04:59 关机置零
+2026年05月25日 09:04:59 班次1计数清零！
+2026年05月25日 09:04:59 当前运行时间：0 当前停机时间：0
+2026年05月25日 09:04:59 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:00 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:01 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:02 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:03 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:04 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:05 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:06 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:07 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:08 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:09 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:10 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:11 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:12 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:13 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:14 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:15 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:16 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:17 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:18 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:19 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:20 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:21 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:22 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:23 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:24 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:25 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:26 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:27 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:28 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:30 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:31 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:32 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:32 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:34 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:35 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:36 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:37 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:38 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:39 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:40 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:41 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:42 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:43 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:44 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:45 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:46 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:47 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:48 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:49 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:50 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:51 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:52 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:53 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:54 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:55 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:56 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:57 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:58 接收到服务器 45 字节数据
+
+2026年05月25日 09:05:59 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:00 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:01 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:02 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:03 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:04 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:05 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:06 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:07 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:08 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:09 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:10 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:11 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:12 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:13 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:14 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:15 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:16 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:17 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:18 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:19 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:20 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:21 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:22 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:23 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:24 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:25 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:26 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:27 接收到服务器 45 字节数据
+2026年05月25日 09:06:28 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:29 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:30 接收到服务器 45 字节数据
+2026年05月25日 09:06:31 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:32 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:33 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:34 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:35 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:36 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:37 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:38 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:39 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:40 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:41 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:42 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:43 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:44 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:45 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:46 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:47 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:48 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:49 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:50 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:51 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:52 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:53 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:54 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:55 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:56 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:57 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:58 接收到服务器 45 字节数据
+
+2026年05月25日 09:06:59 接收到服务器 45 字节数据
+
+2026年05月25日 09:07:00 接收到服务器 45 字节数据
+2026年05月25日 09:07:00 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:07:00
+
+2026年05月25日 09:07:01 接收到服务器 45 字节数据
+
+2026年05月25日 09:07:02 接收到服务器 45 字节数据
+
+2026年05月25日 09:07:03 接收到服务器 45 字节数据
+
+2026年05月25日 09:07:04 接收到服务器 45 字节数据
+2026年05月25日 09:07:04 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:07:04
+
+2026年05月25日 09:07:05 接收到服务器 45 字节数据
+
+2026年05月25日 09:07:06 接收到服务器 45 字节数据
+
+2026年05月25日 09:07:10 [09:07:10] 网络错误: ConnectionReset - 远程主机强迫关闭了一个现有的连接。
+2026年05月25日 09:07:10 TCP连接丢失: 连接验证失败
+2026年05月25日 09:07:10 触发自动重连...
+2026年05月25日 09:07:10 监听线程结束
+2026年05月25日 09:07:10 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:07:10
+2026年05月25日 09:07:10 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:07:10
+2026年05月25日 09:07:10 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:07:10
+
+2026年05月25日 09:07:12 尝试第1次TCP连接...
+
+2026年05月25日 09:07:14 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:07:14 定时器3已停止
+2026年05月25日 09:07:14 TCP连接失败，1次尝试，3秒后重试...
+
+2026年05月25日 09:07:17 尝试第2次TCP连接...
+
+2026年05月25日 09:07:19 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:07:19 TCP连接失败，2次尝试，3秒后重试...
+
+2026年05月25日 09:07:22 尝试第3次TCP连接...
+
+2026年05月25日 09:07:24 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:07:24 TCP连接失败，3次尝试，3秒后重试...
+
+2026年05月25日 09:07:27 尝试第4次TCP连接...
+
+2026年05月25日 09:07:29 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:07:29 TCP连接失败，4次尝试，3秒后重试...
+
+2026年05月25日 09:07:32 尝试第5次TCP连接...
+
+2026年05月25日 09:07:34 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:07:34 TCP连接失败，5次尝试，3秒后重试...
+
+2026年05月25日 09:07:37 尝试第6次TCP连接...
+
+2026年05月25日 09:07:39 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:07:39 TCP连接失败，6次尝试，5秒后重试...
+
+2026年05月25日 09:07:44 尝试第7次TCP连接...
+
+2026年05月25日 09:07:46 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:07:46 TCP连接失败，7次尝试，5秒后重试...
+
+2026年05月25日 09:07:51 尝试第8次TCP连接...
+
+2026年05月25日 09:07:54 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:07:54 TCP连接失败，8次尝试，5秒后重试...
+
+2026年05月25日 09:07:59 尝试第9次TCP连接...
+
+2026年05月25日 09:08:01 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:08:01 TCP连接失败，9次尝试，5秒后重试...
+
+2026年05月25日 09:08:06 尝试第10次TCP连接...
+
+2026年05月25日 09:08:08 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:08:08 TCP连接失败，10次尝试，5秒后重试...
+
+2026年05月25日 09:08:13 尝试第11次TCP连接...
+
+2026年05月25日 09:08:15 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:08:15 TCP连接失败，11次尝试，5秒后重试...
+2026年05月25日 09:08:15 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:08:15
+2026年05月25日 09:08:15 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:08:15
+
+2026年05月25日 09:08:20 尝试第12次TCP连接...
+
+2026年05月25日 09:08:22 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:08:22 TCP连接失败，12次尝试，5秒后重试...
+
+2026年05月25日 09:08:27 尝试第13次TCP连接...
+
+2026年05月25日 09:08:29 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:08:29 TCP连接失败，13次尝试，5秒后重试...
+
+2026年05月25日 09:08:34 尝试第14次TCP连接...
+
+2026年05月25日 09:08:36 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:08:36 TCP连接失败，14次尝试，5秒后重试...
+
+2026年05月25日 09:08:41 尝试第15次TCP连接...
+
+2026年05月25日 09:08:43 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:08:43 TCP连接失败，15次尝试，5秒后重试...
+
+2026年05月25日 09:08:48 尝试第16次TCP连接...
+
+2026年05月25日 09:08:50 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:08:50 TCP连接失败，16次尝试，10秒后重试...
+
+2026年05月25日 09:09:00 尝试第17次TCP连接...
+
+2026年05月25日 09:09:02 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:09:02 TCP连接失败，17次尝试，10秒后重试...
+2026年05月25日 09:09:02 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:09:02
+
+2026年05月25日 09:09:12 尝试第18次TCP连接...
+2026年05月25日 09:09:12 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:09:12
+
+2026年05月25日 09:09:14 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:09:14 TCP连接失败，18次尝试，10秒后重试...
+
+2026年05月25日 09:09:24 尝试第19次TCP连接...
+
+2026年05月25日 09:09:26 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:09:26 TCP连接失败，19次尝试，10秒后重试...
+
+2026年05月25日 09:09:36 尝试第20次TCP连接...
+
+2026年05月25日 09:09:38 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:09:38 TCP连接失败，20次尝试，10秒后重试...
+2026年05月25日 09:09:38 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:09:38
+
+2026年05月25日 09:09:48 尝试第21次TCP连接...
+2026年05月25日 09:09:48 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:09:48
+
+2026年05月25日 09:09:50 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:09:50 TCP连接失败，21次尝试，10秒后重试...
+
+2026年05月25日 09:10:00 尝试第22次TCP连接...
+
+2026年05月25日 09:10:02 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:10:02 TCP连接失败，22次尝试，10秒后重试...
+
+2026年05月25日 09:10:12 尝试第23次TCP连接...
+
+2026年05月25日 09:10:14 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:10:14 TCP连接失败，23次尝试，10秒后重试...
+
+2026年05月25日 09:10:24 尝试第24次TCP连接...
+
+2026年05月25日 09:10:26 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:10:26 TCP连接失败，24次尝试，10秒后重试...
+
+2026年05月25日 09:10:36 尝试第25次TCP连接...
+2026年05月25日 09:10:36 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:10:36
+
+2026年05月25日 09:10:38 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:10:38 TCP连接失败，25次尝试，10秒后重试...
+
+2026年05月25日 09:10:48 尝试第26次TCP连接...
+
+2026年05月25日 09:10:50 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:10:50 TCP连接失败，26次尝试，10秒后重试...
+
+2026年05月25日 09:11:00 尝试第27次TCP连接...
+
+2026年05月25日 09:11:02 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:11:02 TCP连接失败，27次尝试，10秒后重试...
+
+2026年05月25日 09:11:12 尝试第28次TCP连接...
+
+2026年05月25日 09:11:14 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:11:14 TCP连接失败，28次尝试，10秒后重试...
+
+2026年05月25日 09:11:24 尝试第29次TCP连接...
+
+2026年05月25日 09:11:26 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:11:26 TCP连接失败，29次尝试，10秒后重试...
+
+2026年05月25日 09:11:36 尝试第30次TCP连接...
+
+2026年05月25日 09:11:38 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:11:38 TCP连接失败，30次尝试，10秒后重试...
+
+2026年05月25日 09:11:48 尝试第31次TCP连接...
+2026年05月25日 09:11:48 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:11:48
+
+2026年05月25日 09:11:50 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:11:50 TCP连接失败，31次尝试，30秒后重试...
+
+2026年05月25日 09:12:17 关机置零
+
+2026年05月25日 09:12:20 尝试第32次TCP连接...
+
+2026年05月25日 09:12:22 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:12:22 TCP连接失败，32次尝试，30秒后重试...
+
+2026年05月25日 09:12:52 尝试第33次TCP连接...
+
+2026年05月25日 09:12:54 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:12:54 TCP连接失败，33次尝试，30秒后重试...
+
+2026年05月25日 09:13:24 尝试第34次TCP连接...
+
+2026年05月25日 09:13:27 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:13:27 TCP连接失败，34次尝试，30秒后重试...
+
+2026年05月25日 09:13:57 尝试第35次TCP连接...
+
+2026年05月25日 09:13:59 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:13:59 TCP连接失败，35次尝试，30秒后重试...
+
+2026年05月25日 09:14:29 尝试第36次TCP连接...
+
+2026年05月25日 09:14:31 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:14:31 TCP连接失败，36次尝试，30秒后重试...
+
+2026年05月25日 09:15:01 尝试第37次TCP连接...
+
+2026年05月25日 09:15:03 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:15:03 TCP连接失败，37次尝试，30秒后重试...
+
+2026年05月25日 09:15:33 尝试第38次TCP连接...
+
+2026年05月25日 09:15:35 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:15:35 TCP连接失败，38次尝试，30秒后重试...
+
+2026年05月25日 09:16:05 尝试第39次TCP连接...
+
+2026年05月25日 09:16:07 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:16:07 TCP连接失败，39次尝试，30秒后重试...
+
+2026年05月25日 09:16:37 尝试第40次TCP连接...
+
+2026年05月25日 09:16:39 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:16:39 TCP连接失败，40次尝试，30秒后重试...
+
+2026年05月25日 09:17:09 尝试第41次TCP连接...
+
+2026年05月25日 09:17:11 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:17:11 TCP连接失败，41次尝试，30秒后重试...
+
+2026年05月25日 09:17:20 关机置零
+
+2026年05月25日 09:17:41 尝试第42次TCP连接...
+
+2026年05月25日 09:17:43 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:17:43 TCP连接失败，42次尝试，30秒后重试...
+
+2026年05月25日 09:18:13 尝试第43次TCP连接...
+
+2026年05月25日 09:18:15 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:18:15 TCP连接失败，43次尝试，30秒后重试...
+2026年05月25日 09:18:15 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:18:15
+
+2026年05月25日 09:18:45 尝试第44次TCP连接...
+
+2026年05月25日 09:18:47 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:18:47 TCP连接失败，44次尝试，30秒后重试...
+
+2026年05月25日 09:19:17 尝试第45次TCP连接...
+
+2026年05月25日 09:19:19 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:19:19 TCP连接失败，45次尝试，30秒后重试...
+
+2026年05月25日 09:19:49 尝试第46次TCP连接...
+
+2026年05月25日 09:19:51 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:19:51 TCP连接失败，46次尝试，30秒后重试...
+
+2026年05月25日 09:20:21 尝试第47次TCP连接...
+
+2026年05月25日 09:20:23 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:20:23 TCP连接失败，47次尝试，30秒后重试...
+
+2026年05月25日 09:20:53 尝试第48次TCP连接...
+
+2026年05月25日 09:20:55 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:20:55 TCP连接失败，48次尝试，30秒后重试...
+
+2026年05月25日 09:21:25 尝试第49次TCP连接...
+
+2026年05月25日 09:21:27 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:21:27 TCP连接失败，49次尝试，30秒后重试...
+
+2026年05月25日 09:21:57 尝试第50次TCP连接...
+
+2026年05月25日 09:21:59 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:21:59 TCP连接失败，50次尝试，30秒后重试...
+
+2026年05月25日 09:22:24 关机置零
+
+2026年05月25日 09:22:29 尝试第51次TCP连接...
+
+2026年05月25日 09:22:31 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:22:31 TCP连接失败，51次尝试，30秒后重试...
+
+2026年05月25日 09:23:01 尝试第52次TCP连接...
+
+2026年05月25日 09:23:03 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:23:03 TCP连接失败，52次尝试，30秒后重试...
+
+2026年05月25日 09:23:33 尝试第53次TCP连接...
+2026年05月25日 09:23:33 监听线程启动成功
+2026年05月25日 09:23:33 监听线程开始运行
+2026年05月25日 09:23:33 TCP连接成功，监听线程已启动
+2026年05月25日 09:23:33 TCP连接成功
+2026年05月25日 09:23:33 【异常信息】Object reference not set to an instance of an object.【异常堆栈】System.NullReferenceException: Object reference not set to an instance of an object.   at System.Windows.Forms.TreeNode.get_Handle()   at System.Windows.Forms.TreeNode.get_RowBounds()   at System.Windows.Forms.TreeView.CustomDraw(Message& m)   at System.Windows.Forms.TreeView.WmNotify(Message& m)   at System.Windows.Forms.TreeView.WndProc(Message& m)   at System.Windows.Forms.NativeWindow.Callback(IntPtr hWnd, Int32 msg, IntPtr wparam, IntPtr lparam)【发生时间】05/25/2026 09:23:33
+2026年05月25日 09:23:34 定时器3已启动 - 弹窗
+2026年05月25日 09:23:34 接收到服务器 45 字节数据
+
+2026年05月25日 09:23:34 接收到服务器 45 字节数据
+
+2026年05月25日 09:23:35 接收到服务器 45 字节数据
+
+2026年05月25日 09:23:38 [09:23:38] 网络错误: ConnectionReset - 远程主机强迫关闭了一个现有的连接。
+2026年05月25日 09:23:38 TCP连接丢失: 连接验证失败
+2026年05月25日 09:23:38 触发自动重连...
+2026年05月25日 09:23:38 监听线程结束
+
+2026年05月25日 09:23:39 尝试第1次TCP连接...
+
+2026年05月25日 09:23:41 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:23:41 定时器3已停止
+2026年05月25日 09:23:41 TCP连接失败，1次尝试，3秒后重试...
+
+2026年05月25日 09:23:44 尝试第2次TCP连接...
+
+2026年05月25日 09:23:46 TCP连接异常: One or more errors occurred.
+2026年05月25日 09:23:46 TCP连接失败，2次尝试，3秒后重试...
+

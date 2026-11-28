@@ -1,0 +1,45 @@
+{
+    "AllDone": 748,
+    "CutTime": 15869,
+    "Date": "2026-10-29",
+    "DoneFileInfo": [
+        {
+            "Count": 256,
+            "Detail": {
+                "L": 64,
+                "L_M": 63,
+                "R": 64,
+                "R_M": 65
+            },
+            "File": "v15G WB 8T A15.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 286,
+            "Detail": {
+                "L": 33,
+                "L_M": 28,
+                "R": 31,
+                "R_M": 26,
+                "l": 40,
+                "l_M": 46,
+                "r": 38,
+                "r_M": 44
+            },
+            "File": "",
+            "Path": ""
+        },
+        {
+            "Count": 206,
+            "Detail": {
+                "L": 52,
+                "L_M": 50,
+                "R": 52,
+                "R_M": 52
+            },
+            "File": "v15G WB 8 A15.vpr",
+            "Path": "D:/740/Temporary Files"
+        }
+    ],
+    "OnTime": 60359
+}

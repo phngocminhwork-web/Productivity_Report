@@ -1,0 +1,61 @@
+{
+    "AllDone": 1210,
+    "CutTime": 22020,
+    "Date": "2026-11-5",
+    "DoneFileInfo": [
+        {
+            "Count": 38,
+            "Detail": {
+                "L": 7,
+                "L_M": 10,
+                "R": 8,
+                "R_M": 13
+            },
+            "File": "v15 WB 7 W15.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 4,
+            "Detail": {
+                "L": 2,
+                "L_M": 2
+            },
+            "File": "",
+            "Path": ""
+        },
+        {
+            "Count": 79,
+            "Detail": {
+                "L": 10,
+                "L_M": 10,
+                "R": 30,
+                "R_M": 29
+            },
+            "File": "v15 W2E 10T W15.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 32,
+            "Detail": {
+                "L": 7,
+                "L_M": 7,
+                "R": 9,
+                "R_M": 9
+            },
+            "File": "v15 W2E 10 W15.vpr",
+            "Path": "D:/740/Temporary Files"
+        },
+        {
+            "Count": 145,
+            "Detail": {
+                "L": 30,
+                "L_M": 45,
+                "R": 28,
+                "R_M": 42
+            },
+            "File": "v15 W2E 8T W15.vpr",
+            "Path": "D:/740/Temporary Files"
+        }
+    ],
+    "OnTime": 5013
+}

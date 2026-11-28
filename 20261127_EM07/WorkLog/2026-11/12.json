@@ -1,0 +1,19 @@
+{
+    "AllDone": 568,
+    "CutTime": -65572,
+    "Date": "2026-11-12",
+    "DoneFileInfo": [
+        {
+            "Count": 244,
+            "Detail": {
+                "L": 60,
+                "L_M": 60,
+                "R": 62,
+                "R_M": 62
+            },
+            "File": "10.vpr",
+            "Path": "D:/MAY CAT VAMP TU DONG GBOS/VAMP MW 880v15 GTX/M2E"
+        }
+    ],
+    "OnTime": -50642
+}

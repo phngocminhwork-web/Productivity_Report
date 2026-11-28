@@ -53,7 +53,7 @@ function table(headers, rows, label = 'Bảng dữ liệu') {
 }
 
 function kpi(index, label, value, note, tone = '') {
-  return `<article class="kpi ${tone}" data-index="${index}"><span class="kpi-label">${esc(label)}</span><b class="kpi-value">${value}</b><span class="kpi-note">${esc(note)}</span></article>`;
+  return `<article class="kpi ${tone}"><span class="kpi-label">${esc(label)}</span><b class="kpi-value">${value}</b><span class="kpi-note">${esc(note)}</span></article>`;
 }
 
 function chartCaption(title, detail = '') {
@@ -72,7 +72,7 @@ function chartMeta(rows, key, digits = 0) {
   if (!values.length) return '';
   const max = Math.max(...values);
   const avg = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return `MAX ${fmt(max, digits)} · TB ${fmt(avg, 1)}`;
+  return `Cao nhất ${fmt(max, digits)}, trung bình ${fmt(avg, 1)}`;
 }
 
 function niceMax(value) {
@@ -88,14 +88,14 @@ function axis(max, width, height, left, right, top, bottom) {
   return [0, 0.25, 0.5, 0.75, 1].map(fraction => {
     const y = top + fraction * plotHeight;
     const value = max * (1 - fraction);
-    return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" stroke="${fraction === 1 ? '#46636e' : '#37515c'}" stroke-dasharray="${fraction === 1 ? 'none' : '3 4'}"/><text x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#9db4bd">${fmt(value)}</text>`;
+    return `<line class="${fraction === 1 ? 'axis' : 'grid'}" x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}"/><text class="axis-label" x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${fmt(value)}</text>`;
   }).join('');
 }
 
 function averageLine(avg, max, width, height, left, right, top, bottom) {
   if (!(max > 0)) return '';
   const y = top + (1 - Math.min(avg, max) / max) * (height - top - bottom);
-  return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" stroke="#ffb020" stroke-dasharray="6 5" opacity=".75"/><text x="${width - right}" y="${(y - 6).toFixed(1)}" text-anchor="end" font-size="10" fill="#ffb020">TB ${fmt(avg)}</text>`;
+  return `<line class="avg-line" x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}"/><text class="avg-label" x="${width - right}" y="${(y - 6).toFixed(1)}" text-anchor="end">TB ${fmt(avg)}</text>`;
 }
 
 function trendChart(daily) {
@@ -114,16 +114,16 @@ function trendChart(daily) {
   const dots = rows.length <= 48 ? rows.map((row, index) => {
     const x = left + index * step;
     const y = top + (1 - values[index] / max) * (height - top - bottom);
-    return `<g><title>${esc(row.date)}: ${fmt(values[index])} chi tiết</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="#0a1217" stroke="#2dd4bf" stroke-width="1.5"/></g>`;
+    return `<g><title>${esc(row.date)}, ${fmt(values[index])} chi tiết</title><circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4"/></g>`;
   }).join('') : '';
   const labelStep = Math.max(1, Math.ceil(rows.length / 10));
   const labels = rows.map((row, index) => {
     if (index % labelStep !== 0 && index !== rows.length - 1) return '';
-    return `<text x="${(left + index * step).toFixed(1)}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#a9bcc4">${esc(row.date.slice(5))}</text>`;
+    return `<text class="axis-label" x="${(left + index * step).toFixed(1)}" y="${height - 8}" text-anchor="middle">${esc(row.date.slice(5))}</text>`;
   }).join('');
   const end = points.split(' ')[rows.length - 1].split(',').map(Number);
   const lastValue = fmt(values[values.length - 1]);
-  return `<div class="chart-scroll" role="region" aria-label="Biểu đồ xu hướng sản lượng, có thể cuộn ngang" tabindex="0"><svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Xu hướng sản lượng theo ngày: ${rows.length} ngày, cao nhất ${fmt(rawMax)}, trung bình ${fmt(avg, 1)}">${grids}${average}<polygon points="${area}" fill="rgba(45,212,191,.1)"/><polyline points="${points}" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linejoin="round"/>${dots}<circle cx="${end[0]}" cy="${end[1]}" r="5" fill="#ffb020" stroke="#0a1217" stroke-width="2"/><text x="${Math.min(end[0], width - right - 8)}" y="${Math.max(end[1] - 12, top + 14)}" text-anchor="end" font-size="12" font-weight="700" fill="#ffb020">${lastValue}</text>${labels}</svg></div>`;
+  return `<div class="chart-scroll" role="region" aria-label="Biểu đồ xu hướng sản lượng, có thể cuộn ngang" tabindex="0"><svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Xu hướng sản lượng theo ngày, ${rows.length} ngày, cao nhất ${fmt(rawMax)}, trung bình ${fmt(avg, 1)}">${grids}${average}<polygon class="trend-area" points="${area}"/><polyline class="trend-line" points="${points}"/>${dots}<circle class="dot-end" cx="${end[0]}" cy="${end[1]}" r="5"/><text class="value-label" x="${Math.min(end[0], width - right - 8)}" y="${Math.max(end[1] - 12, top + 14)}" text-anchor="end">${lastValue}</text>${labels}</svg></div>`;
 }
 
 function barChart(items, valueKey, options = {}) {
@@ -137,7 +137,7 @@ function barChart(items, valueKey, options = {}) {
   const avg = values.reduce((sum, value) => sum + value, 0) / values.length;
   const slot = (width - left - right) / rows.length;
   const barWidth = Math.min(slot * 0.62, 30);
-  const color = options.color || '#2dd4bf';
+  const variant = options.variant || 'cool';
   const grids = axis(max, width, height, left, right, top, bottom);
   const average = averageLine(avg, max, width, height, left, right, top, bottom);
   const labelStep = Math.max(1, Math.ceil(rows.length / 12));
@@ -151,27 +151,25 @@ function barChart(items, valueKey, options = {}) {
     const showLabel = rows.length <= 14 || index % labelStep === 0 || index === rows.length - 1;
     const showValue = rows.length <= 20 || index % labelStep === 0 || index === maxIndex;
     const isMax = index === maxIndex;
-    return `<g><title>${esc(label)}: ${fmt(value)} · ${fmt(value / rawMax * 100, 1)}% đỉnh</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}" fill="${color}" opacity="${isMax ? 1 : 0.86}" stroke="${isMax ? '#ffb020' : 'none'}" stroke-width="${isMax ? 1.5 : 0}"/>${showValue ? `<text x="${(x + barWidth / 2).toFixed(1)}" y="${Math.max(y - 7, top + 12).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${isMax ? '#ffb020' : '#d8e6eb'}">${fmt(value)}</text>` : ''}${showLabel ? `<text x="${(x + barWidth / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#a9bcc4">${esc(label)}</text>` : ''}</g>`;
+    return `<g><title>${esc(label)}, ${fmt(value)}, ${fmt(value / rawMax * 100, 1)}% đỉnh</title><rect class="bar bar--${variant}${isMax ? ' bar--max' : ''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}"/>${showValue ? `<text class="value-label" x="${(x + barWidth / 2).toFixed(1)}" y="${Math.max(y - 7, top + 12).toFixed(1)}" text-anchor="middle">${fmt(value)}</text>` : ''}${showLabel ? `<text class="axis-label" x="${(x + barWidth / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle">${esc(label)}</text>` : ''}</g>`;
   }).join('');
-  return `<div class="chart-scroll" role="region" aria-label="${esc(options.title || 'Biểu đồ cột')}, có thể cuộn ngang" tabindex="0"><svg class="mini-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(options.title || 'Biểu đồ cột')}: ${rows.length} mục, cao nhất ${fmt(rawMax)}, trung bình ${fmt(avg, 1)}">${grids}${average}${bars}</svg></div>`;
+  return `<div class="chart-scroll" role="region" aria-label="${esc(options.title || 'Biểu đồ cột')}, có thể cuộn ngang" tabindex="0"><svg class="mini-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(options.title || 'Biểu đồ cột')}, ${rows.length} mục, cao nhất ${fmt(rawMax)}, trung bình ${fmt(avg, 1)}">${grids}${average}${bars}</svg></div>`;
 }
 
-function donutChart(models) {
+function shareBarChart(models) {
   const rows = models.slice(0, 8);
-  const total = rows.reduce((sum, row) => sum + (Number(row.pieces) || 0), 0);
+  const total = models.reduce((sum, row) => sum + (Number(row.pieces) || 0), 0);
   if (!total) return '<p class="empty">Chưa có dữ liệu mã hàng.</p>';
-  const colors = ['#ffb020', '#2dd4bf', '#7ddc9f', '#6cb4e6', '#ff6f61', '#b79cff', '#e0a3ff', '#7fb3d5'];
-  const center = 75, radius = 54, circumference = 2 * Math.PI * radius;
-  let offset = 0;
   const segments = rows.map((row, index) => {
-    const share = (Number(row.pieces) || 0) / total;
-    const dash = share * circumference;
-    const circle = `<g><title>${esc(row.model)}: ${fmtPct(row.share_pct)} · ${fmt(row.pieces)} chi tiết</title><circle cx="${center}" cy="${center}" r="${radius}" fill="none" stroke="${colors[index % colors.length]}" stroke-width="16" stroke-dasharray="${dash.toFixed(2)} ${(circumference - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${center} ${center})"/></g>`;
-    offset += dash;
-    return circle;
+    const width = (Number(row.pieces) || 0) / total * 100;
+    return `<i class="share-segment share-${index + 1}" style="width:${width.toFixed(2)}%" title="${esc(row.model)}, ${fmtPct(row.share_pct)}, ${fmt(row.pieces)} chi tiết"></i>`;
   }).join('');
-  const legend = rows.map((row, index) => `<div class="legend-row" title="${esc(row.model)}: ${fmt(row.pieces)} chi tiết"><i class="legend-dot" style="background:${colors[index % colors.length]}"></i><span>${esc(row.model)}</span><b>${fmtPct(row.share_pct)} · ${fmt(row.pieces)}</b></div>`).join('');
-  return `<div class="donut-wrap"><svg class="donut" viewBox="0 0 150 150" role="img" aria-label="Cơ cấu ${rows.length} mã hàng; lớn nhất ${esc(rows[0].model)} ${fmtPct(rows[0].share_pct)}"><circle cx="${center}" cy="${center}" r="${radius}" fill="none" stroke="#37515c" stroke-width="16"/>${segments}<text x="${center}" y="72" text-anchor="middle" class="donut-center">${fmt(total)}</text><text x="${center}" y="90" text-anchor="middle" class="donut-caption">CHI TIẾT TOP ${rows.length}</text></svg><div class="donut-legend">${legend}</div></div>`;
+  const shown = rows.reduce((sum, row) => sum + (Number(row.pieces) || 0), 0);
+  const other = Math.max(0, total - shown) / total * 100;
+  const otherSegment = other > 0 ? `<i class="share-segment share-other" style="width:${other.toFixed(2)}%" title="Khác, ${fmtPct(other)}, ${fmt(total - shown)} chi tiết"></i>` : '';
+  const legend = rows.map((row, index) => `<div class="share-row" title="${esc(row.model)}, ${fmt(row.pieces)} chi tiết"><i class="share-${index + 1}"></i><span>${esc(row.model)}</span><b>${fmtPct(row.share_pct)}, ${fmt(row.pieces)}</b></div>`).join('');
+  const otherLegend = other > 0 ? `<div class="share-row"><i class="share-other"></i><span>Khác</span><b>${fmtPct(other)}, ${fmt(total - shown)}</b></div>` : '';
+  return `<div class="share-chart" role="img" aria-label="Cơ cấu ${rows.length} mã hàng, lớn nhất ${esc(rows[0].model)} ${fmtPct(rows[0].share_pct)}"><div class="share-total">${segments}${otherSegment}</div><div class="share-legend">${legend}${otherLegend}</div></div>`;
 }
 
 function hbarChart(items, options = {}) {
@@ -182,8 +180,8 @@ function hbarChart(items, options = {}) {
   const rowsHtml = rows.map(row => {
     const value = Number(row.value) || 0;
     const width = (value / max * 100).toFixed(1);
-    const tip = row.title || `${row.label}: ${fmt(value, digits)} · ${width}% đỉnh`;
-    return `<div class="hbar-row" title="${esc(tip)}"><span>${esc(row.label)}</span><div class="hbar-track"><i style="width:${width}%;background:${options.color || '#ffb020'}"></i></div><b>${fmt(value, digits)}</b></div>`;
+    const tip = row.title || `${row.label}, ${fmt(value, digits)}, ${width}% đỉnh`;
+    return `<div class="hbar-row" title="${esc(tip)}"><span>${esc(row.label)}</span><div class="hbar-track"><i style="width:${width}%"></i></div><b>${fmt(value, digits)}</b></div>`;
   }).join('');
   return `<div class="hbar-chart" role="img" aria-label="${esc(options.title || 'Biểu đồ thanh ngang')}: ${rows.length} mục, cao nhất ${fmt(max, digits)}"><div class="hbar-scale"><span>0</span><span>${fmt(max, digits)}</span></div>${rowsHtml}</div>`;
 }
@@ -191,16 +189,16 @@ function hbarChart(items, options = {}) {
 function dailyPanel(daily) {
   const rows = [...daily].sort((a, b) => b.date.localeCompare(a.date)).map(row => `<tr><td>${esc(row.date)}</td><td>${esc(row.weekday)}</td><td class="num">${esc(row.first)}–${esc(row.last)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td><td class="num">${fmt(row.pairs, 1)}</td><td class="num">${fmt(row.cut_h, 2)}</td><td class="num">${fmtPct(row.cut_util_pct)}</td><td class="num">${fmt(row.pairs_per_cut_h, 1)}</td></tr>`);
   const recent = [...daily].sort((a, b) => a.date.localeCompare(b.date)).slice(-14);
-  const chart = chartCaption('CHI TIẾT / 14 NGÀY GẦN NHẤT', chartMeta(recent, 'pieces')) + barChart(recent, 'pieces', { color: '#6cb4e6', title: 'Chi tiết theo ngày', label: row => row.date.slice(5) });
-  return panel('Dữ liệu ngày', 'FULL PERIOD', chart + table(['Ngày', 'Thứ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Util', 'Pairs/h'], rows, 'Dữ liệu ngày'));
+  const chart = chartCaption('Chi tiết theo ngày, 14 ngày gần nhất', chartMeta(recent, 'pieces')) + barChart(recent, 'pieces', { variant: 'cool', title: 'Chi tiết theo ngày', label: row => row.date.slice(5) });
+  return panel('Dữ liệu ngày', 'Toàn kỳ', chart + table(['Ngày', 'Thứ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Util', 'Pairs/h'], rows, 'Dữ liệu ngày'));
 }
 
 function hourlyPanel(payload) {
   const days = Object.keys(payload.daily_hours || {}).sort().reverse();
-  if (!days.length) return panel('Chi tiết theo giờ', 'HOURLY / MODEL', '<p class="empty">Chưa có dữ liệu theo giờ.</p>');
+  if (!days.length) return panel('Chi tiết theo giờ', 'Theo giờ và mã hàng', '<p class="empty">Chưa có dữ liệu theo giờ.</p>');
   state.hourDay = days.includes(state.hourDay) ? state.hourDay : days[0];
   const picker = `<label><select id="hourDay" class="day-select" aria-label="Chọn ngày">${days.map(day => `<option value="${esc(day)}"${day === state.hourDay ? ' selected' : ''}>${esc(day)}</option>`).join('')}</select></label>`;
-  return panel('Chi tiết theo giờ', 'HOURLY / MODEL', picker + '<div id="hourTable"></div>');
+  return panel('Chi tiết theo giờ', 'Theo giờ và mã hàng', picker + '<div id="hourTable"></div>');
 }
 
 function renderHourTable() {
@@ -213,7 +211,7 @@ function renderHourTable() {
     return `<tr><td class="num">${String(row.hour).padStart(2, '0')}:00</td><td class="num">${esc(row.first)}–${esc(row.last)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td><td class="num">${fmt(row.pairs, 1)}</td><td class="num">${fmt(row.cut_h, 2)}</td><td>${models}</td></tr>`;
   });
   const source = state.data.daily_hours[state.hourDay] || [];
-  const chart = chartCaption(`CHI TIẾT THEO GIỜ · ${state.hourDay}`, chartMeta(source, 'pieces')) + barChart(source, 'pieces', { color: '#ffb020', title: 'Chi tiết theo giờ', label: row => `${String(row.hour).padStart(2, '0')}h` });
+  const chart = chartCaption(`Chi tiết theo giờ, ${state.hourDay}`, chartMeta(source, 'pieces')) + barChart(source, 'pieces', { variant: 'hour', title: 'Chi tiết theo giờ', label: row => `${String(row.hour).padStart(2, '0')}h` });
   target.innerHTML = chart + table(['Giờ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Mã hàng'], rows, 'Chi tiết theo giờ');
 }
 
@@ -221,17 +219,17 @@ function renderGapTable() {
   const target = el('gapTable');
   if (!target || !state.data) return;
   const gaps = (state.data.gaps_by_day || {})[state.hourDay] || [];
-  const rows = gaps.map(row => `<tr><td class="num">${esc(row.start_at)}</td><td class="num">${esc(row.end_at)}</td><td class="num">${formatDuration(row.seconds)}</td><td>${esc(row.prev_model)}</td><td>${esc(row.next_model)}</td><td>${row.changeover ? '<span class="tag change">ĐỔI MÃ</span>' : '<span class="tag">CÙNG MÃ</span>'}</td></tr>`);
+  const rows = gaps.map(row => `<tr><td class="num">${esc(row.start_at)}</td><td class="num">${esc(row.end_at)}</td><td class="num">${formatDuration(row.seconds)}</td><td>${esc(row.prev_model)}</td><td>${esc(row.next_model)}</td><td>${row.changeover ? '<span class="tag change">Đổi mã</span>' : '<span class="tag">Cùng mã</span>'}</td></tr>`);
   const totalSeconds = gaps.reduce((sum, row) => sum + (Number(row.seconds) || 0), 0);
   const changeovers = gaps.filter(row => row.changeover).length;
-  const detail = `${fmt(gaps.length)} GAP · ${formatDuration(totalSeconds)} · ${fmt(changeovers)} ĐỔI MÃ`;
+  const detail = `${fmt(gaps.length)} lần dừng, ${formatDuration(totalSeconds)}, ${fmt(changeovers)} đổi mã`;
   const chartData = gaps.slice(0, 10).map(row => ({
     label: String(row.start_at || '').slice(11, 16),
     value: row.minutes,
-    title: `${row.start_at} → ${row.end_at} · ${formatDuration(row.seconds)}`,
+    title: `${row.start_at} → ${row.end_at}, ${formatDuration(row.seconds)}`,
   }));
   const chart = gaps.length
-    ? chartCaption(`THỜI GIAN DỪNG · ${state.hourDay}`, detail) + hbarChart(chartData, { color: '#ff6f61', title: 'Thời gian dừng' })
+    ? chartCaption(`Dừng máy, ${state.hourDay}`, detail) + hbarChart(chartData, { title: 'Thời gian dừng' })
     : `<p class="empty">Không có lần dừng ≥ 3 phút trong ngày này.</p>`;
   target.innerHTML = chart + (gaps.length ? table(['Bắt đầu', 'Kết thúc', 'Thời lượng', 'Trước', 'Sau', 'Loại'], rows, 'Dừng máy theo ngày') : '');
 }
@@ -243,23 +241,23 @@ function renderDayViews() {
 
 function modelsPanel(models) {
   const rows = models.map(row => `<tr><td><span class="model-track"><i style="width:${Math.min(row.share_pct, 100).toFixed(1)}%"></i></span>${esc(row.model)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td><td class="num">${fmt(row.pairs, 1)}</td><td class="num">${fmtPct(row.share_pct)}</td><td class="num">${fmt(row.cut_h, 1)}</td></tr>`);
-  return panel('Cơ cấu mã hàng', 'MODEL MIX', chartCaption('CƠ CẤU MÃ HÀNG', `${fmt(models.length)} MÃ · TOP 8`) + donutChart(models) + table(['Mã hàng', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Tỷ trọng', 'Cắt h'], rows, 'Cơ cấu mã hàng'));
+  return panel('Cơ cấu mã hàng', 'Theo mã hàng', chartCaption('Cơ cấu mã hàng', `${fmt(models.length)} mã, hiển thị ${Math.min(models.length, 8)} đầu`) + shareBarChart(models) + table(['Mã hàng', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Tỷ trọng', 'Cắt h'], rows, 'Cơ cấu mã hàng'));
 }
 
 function stopPanel() {
-  return panel('Dừng máy', 'THEO NGÀY · ≥ 3 PHÚT', '<div id="gapTable"></div>');
+  return panel('Dừng máy', 'Theo ngày, từ 3 phút', '<div id="gapTable"></div>');
 }
 
 function shiftPanel(shifts) {
   const rows = shifts.map(row => `<tr><td>${esc(row.shift)}</td><td class="num">${fmt(row.active_days)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td><td class="num">${fmt(row.pairs, 1)}</td><td class="num">${fmt(row.cut_h, 1)}</td></tr>`);
-  const chart = chartCaption('CHI TIẾT / CA', chartMeta(shifts, 'pieces')) + barChart(shifts, 'pieces', { color: '#7ddc9f', title: 'Chi tiết theo ca', label: row => row.shift });
-  return panel('Ca sản xuất', 'DAY / NIGHT', chart + table(['Ca', 'Ngày', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h'], rows, 'Ca sản xuất'));
+  const chart = chartCaption('Chi tiết theo ca', chartMeta(shifts, 'pieces')) + barChart(shifts, 'pieces', { variant: 'shift', title: 'Chi tiết theo ca', label: row => row.shift });
+  return panel('Ca sản xuất', 'Ngày và đêm', chart + table(['Ca', 'Ngày', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h'], rows, 'Ca sản xuất'));
 }
 
 function weekPanel(weekly) {
   const rows = weekly.map(row => `<tr><td>${esc(row.week)}</td><td class="num">${fmt(row.active_days)}</td><td class="num">${fmt(row.pieces)}</td><td class="num">${fmt(row.pairs, 1)}</td><td class="num">${fmt(row.cut_h, 1)}</td><td class="num">${fmt(row.pairs_per_cut_h, 1)}</td></tr>`);
-  const chart = chartCaption('CHI TIẾT / TUẦN', chartMeta(weekly, 'pieces')) + barChart(weekly, 'pieces', { color: '#b79cff', title: 'Chi tiết theo tuần', label: row => row.week.slice(-3) });
-  return panel('Xu hướng tuần', 'ISO WEEK', chart + table(['Tuần', 'Ngày', 'Chi tiết', 'Pairs', 'Cắt h', 'Pairs/h'], rows, 'Xu hướng tuần'));
+  const chart = chartCaption('Chi tiết theo tuần', chartMeta(weekly, 'pieces')) + barChart(weekly, 'pieces', { variant: 'week', title: 'Chi tiết theo tuần', label: row => row.week.slice(-3) });
+  return panel('Xu hướng tuần', 'Theo tuần ISO', chart + table(['Tuần', 'Ngày', 'Chi tiết', 'Pairs', 'Cắt h', 'Pairs/h'], rows, 'Xu hướng tuần'));
 }
 
 function renderReport(payload) {
@@ -267,19 +265,19 @@ function renderReport(payload) {
   const machine = payload.machine || {};
   const period = payload.period || {};
   const kpis = payload.kpis || {};
-  el('reportHeading').textContent = `${machine.name || machine.id || ''} / BÁO CÁO NĂNG SUẤT`;
-  el('reportMeta').textContent = `${machine.source || ''} · ${period.first_day || '—'} → ${period.last_day || '—'}`;
-  el('periodBadge').textContent = `${fmt(period.active_days)} NGÀY SẢN XUẤT`;
+  el('reportHeading').textContent = `${machine.name || machine.id || ''} / Báo cáo năng suất cắt`;
+  el('reportMeta').textContent = `${machine.source || ''}, ${period.first_day || '—'} → ${period.last_day || '—'}`;
+  el('periodBadge').textContent = `${fmt(period.active_days)} ngày sản xuất`;
   el('reportRoot').innerHTML = [
     `<div class="kpi-grid">${[
       kpi('01', 'Chi tiết', fmt(kpis.pieces), `${fmt(kpis.cycles)} lượt cắt`, 'gold'),
-      kpi('02', 'Pairs', fmt(kpis.pairs, 1), 'NGƯỠNG ĐÔI > 650'),
-      kpi('03', 'Giờ cắt thuần', `${fmt(kpis.cut_hours, 1)}h`, `WINDOW ${fmt(kpis.window_hours, 1)}h`),
-      kpi('04', 'Cut utilization', fmtPct(kpis.cut_util_pct), `IDLE ${fmt(kpis.idle_hours, 1)}h`, 'green'),
-      kpi('05', 'Pairs / giờ cắt', fmt(kpis.pairs_per_cut_hour, 1), `12H = ${fmt(kpis.pairs_per_12h)}`),
-      kpi('06', 'Số ngày', fmt(period.active_days), `SX 07:10→07:10 · ${fmt(period.calendar_days)} LỊCH`),
+      kpi('02', 'Đôi', fmt(kpis.pairs, 1), 'Ngưỡng đôi > 650'),
+      kpi('03', 'Giờ cắt thuần', `${fmt(kpis.cut_hours, 1)}h`, `Cửa sổ ${fmt(kpis.window_hours, 1)}h`),
+      kpi('04', 'Hiệu suất cắt', fmtPct(kpis.cut_util_pct), `Chờ ${fmt(kpis.idle_hours, 1)}h`, 'green'),
+      kpi('05', 'Đôi mỗi giờ cắt', fmt(kpis.pairs_per_cut_hour, 1), `12h = ${fmt(kpis.pairs_per_12h)}`),
+      kpi('06', 'Ngày sản xuất', fmt(period.active_days), `07:10→07:10, ${fmt(period.calendar_days)} lịch`),
     ].join('')}</div>`,
-    `<div class="board-row wide-lead">${panel('Xu hướng sản lượng', 'DAILY OUTPUT', trendChart(payload.daily || []))}${modelsPanel(payload.models || [])}</div>`,
+    `<div class="board-row wide-lead">${panel('Xu hướng sản lượng', 'Theo ngày', trendChart(payload.daily || []))}${modelsPanel(payload.models || [])}</div>`,
     dailyPanel(payload.daily || []),
     `<div class="board-row wide-lead">${hourlyPanel(payload)}${stopPanel()}</div>`,
     `<div class="board-row even">${shiftPanel(payload.shifts || [])}${weekPanel(payload.weekly || [])}</div>`,
@@ -294,8 +292,8 @@ function renderReport(payload) {
 async function loadMachines() {
   const payload = await fetchJson('/api/machines');
   state.machines = payload.items || [];
-  el('machineSelect').innerHTML = state.machines.map(machine => `<option value="${esc(machine.id)}">${esc(machine.name)} · ${esc(machine.source)}</option>`).join('');
-  el('machineDeck').innerHTML = state.machines.map(machine => `<button class="machine-unit" type="button" data-machine="${esc(machine.id)}" aria-pressed="false"><b>${esc(machine.name)}</b><small>${esc(machine.source)}</small><em>● LIVE / WORKLOG</em></button>`).join('');
+  el('machineSelect').innerHTML = state.machines.map(machine => `<option value="${esc(machine.id)}">${esc(machine.name)}, ${esc(machine.source)}</option>`).join('');
+  el('machineDeck').innerHTML = state.machines.map(machine => `<button class="machine-unit" type="button" data-machine="${esc(machine.id)}" aria-pressed="false"><b>${esc(machine.name)}</b><small>${esc(machine.source)}</small><em>Worklog trực tiếp</em></button>`).join('');
   markActiveMachine();
 }
 

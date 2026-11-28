@@ -6,6 +6,9 @@
   <meta name="description" content="Báo cáo năng suất cắt theo ngày sản xuất, đọc trực tiếp từ WorkLog qua API JSON.">
   <title>Productivity // EM Data</title>
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -18,7 +21,7 @@
       </div>
     </div>
     <div class="topbar-meta">
-      <span class="live-chip"><i></i>API live</span>
+      <span class="live-chip">API live</span>
       <span id="clock">--:--:--</span>
     </div>
   </header>
@@ -34,7 +37,7 @@
         <label>Từ<input id="startDate" type="date"></label>
         <label>Đến<input id="endDate" type="date"></label>
         <button id="applyBtn" class="btn primary" type="button">Apply</button>
-        <button id="printBtn" class="btn ghost" type="button">Print / PDF</button>
+        <button id="printBtn" class="btn" type="button">Print / PDF</button>
       </div>
     </section>
 

@@ -56,6 +56,19 @@ def worklog(tmp_path: Path) -> Path:
     return root
 
 
+def test_load_cycles_accepts_lf_only_worklog(tmp_path: Path):
+    root = tmp_path / "WorkLog"
+    (root / "2026-11").mkdir(parents=True)
+    records = (
+        _record(b"MODEL A", "08:05:00", 5, 81, "334.00")
+        + _record(b"MODEL A", "08:10:00", 4, 60, "300.00")
+    ).replace(b"\r\n", b"\n")
+    (root / "2026-11" / "2026-11-2.dat").write_bytes(records)
+    cycles = load_cycles(root)
+    assert len(cycles) == 2
+    assert sum(cycle.pieces for cycle in cycles) == 9
+
+
 def test_normalize_model_collapses_unnamed_variants():
     assert normalize_model("Ch?a ??t tên") == UNNAMED
     assert normalize_model("Chưa đặt tên") == UNNAMED

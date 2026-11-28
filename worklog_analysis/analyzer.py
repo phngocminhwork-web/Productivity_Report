@@ -187,7 +187,7 @@ def load_cycles(worklog_dir: Path, threshold: int = PAIR_THRESHOLD) -> list[Cycl
             continue
         text = path.read_bytes()
         seq = 0
-        for line in text.split(b"\r\n"):
+        for line in text.splitlines():
             tokens = line.split(b"\t")
             fields: dict[bytes, bytes] = {}
             for index in range(0, len(tokens) - 1):

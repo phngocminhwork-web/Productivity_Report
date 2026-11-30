@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#18181b">
   <meta name="description" content="Báo cáo năng suất cắt theo ngày sản xuất, đọc trực tiếp từ WorkLog qua API JSON.">
   <title>Productivity // EM Data</title>
   <link rel="icon" href="data:,">
+  <script>try{var t=localStorage.getItem('em-productivity-theme');if(t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -17,17 +19,26 @@
       <span class="brand-code">P/R</span>
       <div>
         <strong>Productivity // EM Data</strong>
-        <span>Worklog operations console</span>
+        <span>Cutting operations report</span>
       </div>
     </div>
+    <nav id="topnav" class="topnav" aria-label="Điều hướng báo cáo">
+      <button class="nav-link active" type="button" data-view="overview">Tổng quan</button>
+      <button class="nav-link" type="button" data-view="trend">Xu hướng</button>
+      <button class="nav-link" type="button" data-view="model">Mã hàng</button>
+      <button class="nav-link" type="button" data-view="daily">Dữ liệu ngày</button>
+      <button class="nav-link" type="button" data-view="hourly">Theo giờ</button>
+      <button class="nav-link" type="button" data-view="stop">Dừng máy</button>
+    </nav>
     <div class="topbar-meta">
       <span class="live-chip">API live</span>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Chuyển giao diện tối">Tối</button>
       <span id="clock">--:--:--</span>
     </div>
   </header>
 
   <main class="app-main">
-    <section class="command-deck">
+    <section class="filter-deck" aria-label="Bộ lọc báo cáo">
       <div class="deck-intro">
         <h1>Báo cáo năng suất cắt</h1>
         <p>Ngày sản xuất tính 07:10→07:10. Sản lượng, giờ cắt thuần, cơ cấu mã hàng và dừng máy đọc trực tiếp từ WorkLog qua API JSON.</p>
@@ -36,25 +47,52 @@
         <label>Máy<select id="machineSelect"></select></label>
         <label>Từ<input id="startDate" type="date"></label>
         <label>Đến<input id="endDate" type="date"></label>
-        <button id="applyBtn" class="btn primary" type="button">Apply</button>
-        <button id="printBtn" class="btn" type="button">Print / PDF</button>
+        <button id="applyBtn" class="btn primary" type="button">Áp dụng</button>
+        <button id="printBtn" class="btn" type="button">In / PDF</button>
       </div>
     </section>
 
     <section id="machineDeck" class="machine-deck" aria-label="Chọn máy"></section>
 
-    <section class="data-board">
-      <div class="board-head">
-        <div>
-          <h2 id="reportHeading">Đang chuẩn bị dữ liệu…</h2>
-          <p id="reportMeta">Đang chờ dữ liệu…</p>
+    <div class="workspace">
+      <div class="workspace-main">
+        <section class="report-head">
+          <div>
+            <h2 id="reportHeading">Đang chuẩn bị dữ liệu…</h2>
+            <p id="reportMeta">Đang chờ dữ liệu…</p>
+          </div>
+          <span id="periodBadge" class="period-badge">Đang chờ…</span>
+        </section>
+        <div id="reportRoot" class="report-root" aria-live="polite">
+          <div class="state-box">Đang tải dữ liệu báo cáo…</div>
         </div>
-        <span id="periodBadge" class="period-badge">Đang chờ…</span>
       </div>
-      <div id="reportRoot" class="report-root" aria-live="polite">
-        <div class="state-box">Đang tải dữ liệu báo cáo…</div>
-      </div>
-    </section>
+
+      <aside class="insight-tray" aria-label="Tóm tắt năng suất">
+        <div class="tray-head">
+          <span>Tóm tắt kỳ này</span>
+          <small id="trayPeriod">WorkLog</small>
+        </div>
+        <div id="ringFill" class="ring">
+          <div class="ring-inner">
+            <b id="ringValue">—</b>
+            <span>hiệu suất cắt</span>
+          </div>
+        </div>
+        <p id="ringNote" class="ring-note">Đang chờ dữ liệu…</p>
+        <div class="tray-list">
+          <div class="tray-stat"><span>Chi tiết</span><b id="sidePieces">—</b></div>
+          <div class="tray-stat"><span>Đôi</span><b id="sidePairs">—</b></div>
+          <div class="tray-stat"><span>Lần dừng ≥ 3p · toàn kỳ</span><b id="sideStops">—</b></div>
+          <div class="tray-stat"><span>Giờ chờ</span><b id="sideIdle">—</b></div>
+        </div>
+        <div class="tray-model">
+          <span>Mã hàng lớn nhất</span>
+          <b id="sideModel">—</b>
+          <small id="sideModelPct">—</small>
+        </div>
+      </aside>
+    </div>
   </main>
 
   <footer class="app-footer">

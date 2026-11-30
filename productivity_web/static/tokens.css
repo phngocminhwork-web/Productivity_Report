@@ -1,23 +1,46 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
-  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --text-display-s: 1.44rem; --text-display: 1.75rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-soft: cubic-bezier(0.32, 0.72, 0, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --color-error: #e5484d; --color-success: #0f766e;
+  --container: 1540px; --gutter: 24px; --gap-columns: 18px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(17% 0.008 250); --color-paper-2: oklch(21% 0.009 250); --color-paper-3: oklch(13.5% 0.007 250);
-  --color-ink: oklch(95% 0.005 250); --color-ink-2: oklch(83% 0.008 250); --color-muted: oklch(71% 0.01 250);
-  --color-rule: oklch(31% 0.01 250); --color-rule-2: oklch(42% 0.012 250);
-  --color-accent: oklch(82% 0.15 80); --color-accent-ink: oklch(18% 0.04 75); --color-accent-soft: oklch(29% 0.05 80); --color-focus: oklch(82% 0.15 80);
-  --color-cool: oklch(77% 0.12 245); --color-cool-soft: oklch(29% 0.05 245);
-  --color-ok: oklch(76% 0.15 150); --color-ok-soft: oklch(24.5% 0.03 150); --color-bad: oklch(70% 0.17 25); --color-bad-soft: oklch(24.5% 0.035 25);
-  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display);
-  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
-  --radius-card: 10px; --radius-pill: 6px; --rule-hair: 1px;
-  --shadow-card: none;
-  --tracking-display: -0.03em; --display-weight: 500;
-  --color-print-paper: oklch(98% 0.005 85); --color-print-ink: oklch(20% 0.01 250); --color-print-rule: oklch(82% 0.01 250); --color-print-surface: oklch(94% 0.006 85);
+  --color-paper: #f4f4f5; --color-paper-2: #ffffff; --color-paper-3: #f1f1f3;
+  --color-ink: #18181b; --color-ink-2: #3f3f46; --color-muted: #71717a;
+  --color-rule: #e4e4e7; --color-rule-2: #d4d4d8;
+  --color-accent: #f5a524; --color-accent-ink: #3f2d00; --color-accent-soft: #fff4dc; --color-focus: #0f766e;
+  --color-cool: #0f766e; --color-cool-soft: #f0fdfa;
+  --color-ok: #0f766e; --color-ok-soft: #ecfdf5; --color-bad: #e5484d; --color-bad-soft: #fff1f2;
+  --color-header: #18181b; --color-header-muted: #a1a1aa;
+  --font-display: "Be Vietnam Pro", "DM Sans", system-ui, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "DM Sans", "Be Vietnam Pro", system-ui, sans-serif;
+  --radius-card: 18px; --radius-pill: 10px; --rule-hair: 1px;
+  --tracking-display: -0.01em; --display-weight: 800;
+  --color-on-dark: #ffffff; --color-live: #34d399;
+  --color-cool-border: #ccfbf1; --color-cool-wash: #f0fdfa; --color-cool-hover: #115e59;
+  --color-series-3: #34d399; --color-series-4: #35b6ee;
+  --color-row-alt: #fafafa; --color-warning-border: #f5d38a; --color-warning-ink: #8a5a00;
+  --color-focus-ring: rgba(15,118,110,.35); --color-header-shadow: rgba(24,24,27,.45); --color-toast-shadow: rgba(24,24,27,.5);
+  --shadow-card: 0 0 0 5px rgba(24,24,27,.028), 0 1px 1px rgba(24,24,27,.04), 0 18px 40px -22px rgba(24,24,27,.18);
+  --color-print-paper: #ffffff; --color-print-ink: #18181b; --color-print-rule: #d4d4d8; --color-print-surface: #f4f4f5;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #18181b; --color-paper-2: #27272a; --color-paper-3: #3f3f46;
+  --color-ink: #fafafa; --color-ink-2: #e4e4e7; --color-muted: #a1a1aa;
+  --color-rule: #3f3f46; --color-rule-2: #52525b;
+  --color-accent: #fbbf24; --color-accent-ink: #271500; --color-accent-soft: #422006;
+  --color-focus: #2dd4bf; --color-cool: #2dd4bf; --color-cool-soft: #134e4a;
+  --color-ok: #34d399; --color-ok-soft: #064e3b; --color-bad: #fb7185; --color-bad-soft: #4c0519;
+  --color-header: #09090b; --color-header-muted: #a1a1aa;
+  --color-on-dark: #ffffff; --color-live: #34d399;
+  --color-cool-border: #134e4a; --color-cool-wash: #0f3f3c; --color-cool-hover: #5eead4;
+  --color-series-3: #34d399; --color-series-4: #38bdf8;
+  --color-row-alt: #202024; --color-warning-border: #78350f; --color-warning-ink: #fcd34d;
+  --color-focus-ring: rgba(45,212,191,.35); --color-header-shadow: rgba(0,0,0,.6); --color-toast-shadow: rgba(0,0,0,.55);
+  --shadow-card: 0 0 0 5px rgba(255,255,255,.02), 0 1px 1px rgba(0,0,0,.3), 0 18px 40px -22px rgba(0,0,0,.7);
 }

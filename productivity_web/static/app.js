@@ -1,6 +1,10 @@
-const state = { machines: [], data: null, hourDay: '' };
+const state = { machines: [], data: null, hourDay: '', view: 'overview' };
+const VIEW_HASHES = { overview: 'reportRoot', trend: 'weekPanel', model: 'modelPanel', daily: 'dailyPanel', hourly: 'hourPanel', stop: 'stopPanel' };
+const HASH_VIEWS = { reportRoot: 'overview', trendPanel: 'overview', trend: 'trend', shiftPanel: 'trend', weekPanel: 'trend', model: 'model', modelPanel: 'model', daily: 'daily', dailyPanel: 'daily', hourly: 'hourly', hourPanel: 'hourly', stop: 'stop', stopPanel: 'stop' };
+const viewFromHash = () => HASH_VIEWS[decodeURIComponent(location.hash.slice(1))] || null;
 
 const el = id => document.getElementById(id);
+const setText = (id, value) => { const node = el(id); if (node) node.textContent = value; };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 function fmt(value, digits = 0) {
@@ -43,8 +47,12 @@ function toast(message) {
   toast.timer = setTimeout(() => { node.hidden = true; }, 4000);
 }
 
-function panel(title, note, body) {
-  return `<article class="panel"><div class="panel-head"><h3>${esc(title)}</h3><small>${esc(note)}</small></div><div class="panel-body">${body}</div></article>`;
+function panel(title, note, body, id = '') {
+  return `<article class="panel"${id ? ` id="${esc(id)}"` : ''}><div class="panel-head"><h3>${esc(title)}</h3><small>${esc(note)}</small></div><div class="panel-body">${body}</div></article>`;
+}
+
+function view(name, body) {
+  return `<section class="view" data-view="${esc(name)}"${name === state.view ? '' : ' hidden'}>${body}</section>`;
 }
 
 function table(headers, rows, label = 'Bảng dữ liệu') {
@@ -190,15 +198,15 @@ function dailyPanel(daily) {
   const rows = [...daily].sort((a, b) => b.date.localeCompare(a.date)).map(row => `<tr><td>${esc(row.date)}</td><td>${esc(row.weekday)}</td><td class="num">${esc(row.first)}–${esc(row.last)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td><td class="num">${fmt(row.pairs, 1)}</td><td class="num">${fmt(row.cut_h, 2)}</td><td class="num">${fmtPct(row.cut_util_pct)}</td><td class="num">${fmt(row.pairs_per_cut_h, 1)}</td></tr>`);
   const recent = [...daily].sort((a, b) => a.date.localeCompare(b.date)).slice(-14);
   const chart = chartCaption('Chi tiết theo ngày, 14 ngày gần nhất', chartMeta(recent, 'pieces')) + barChart(recent, 'pieces', { variant: 'cool', title: 'Chi tiết theo ngày', label: row => row.date.slice(5) });
-  return panel('Dữ liệu ngày', 'Toàn kỳ', chart + table(['Ngày', 'Thứ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Util', 'Pairs/h'], rows, 'Dữ liệu ngày'));
+  return panel('Dữ liệu ngày', 'Toàn kỳ', chart + table(['Ngày', 'Thứ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Util', 'Pairs/h'], rows, 'Dữ liệu ngày'), 'dailyPanel');
 }
 
 function hourlyPanel(payload) {
   const days = Object.keys(payload.daily_hours || {}).sort().reverse();
-  if (!days.length) return panel('Chi tiết theo giờ', 'Theo giờ và mã hàng', '<p class="empty">Chưa có dữ liệu theo giờ.</p>');
+  if (!days.length) return panel('Chi tiết theo giờ', 'Theo giờ và mã hàng', '<p class="empty">Chưa có dữ liệu theo giờ.</p>', 'hourPanel');
   state.hourDay = days.includes(state.hourDay) ? state.hourDay : days[0];
   const picker = `<label><select id="hourDay" class="day-select" aria-label="Chọn ngày">${days.map(day => `<option value="${esc(day)}"${day === state.hourDay ? ' selected' : ''}>${esc(day)}</option>`).join('')}</select></label>`;
-  return panel('Chi tiết theo giờ', 'Theo giờ và mã hàng', picker + '<div id="hourTable"></div>');
+  return panel('Chi tiết theo giờ', 'Theo giờ và mã hàng', picker + '<div id="hourTable"></div>', 'hourPanel');
 }
 
 function renderHourTable() {
@@ -239,25 +247,47 @@ function renderDayViews() {
   renderGapTable();
 }
 
+function setView(name) {
+  const views = [...document.querySelectorAll('.view')];
+  if (!views.some(node => node.dataset.view === name)) return;
+  state.view = name;
+  views.forEach(node => { node.hidden = node.dataset.view !== name; });
+  document.querySelectorAll('.nav-link').forEach(node => node.classList.toggle('active', node.dataset.view === name));
+  const hash = `#${VIEW_HASHES[name] || name}`;
+  if (location.hash !== hash) history.replaceState(null, '', hash);
+  window.scrollTo(0, 0);
+}
+
+function setupNav() {
+  const nav = el('topnav');
+  if (!nav || nav.dataset.bound) return setView(state.view);
+  nav.dataset.bound = '1';
+  nav.addEventListener('click', event => {
+    const button = event.target.closest('[data-view]');
+    if (button) setView(button.dataset.view);
+  });
+  setView(state.view);
+}
+
 function modelsPanel(models) {
   const rows = models.map(row => `<tr><td><span class="model-track"><i style="width:${Math.min(row.share_pct, 100).toFixed(1)}%"></i></span>${esc(row.model)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td><td class="num">${fmt(row.pairs, 1)}</td><td class="num">${fmtPct(row.share_pct)}</td><td class="num">${fmt(row.cut_h, 1)}</td></tr>`);
-  return panel('Cơ cấu mã hàng', 'Theo mã hàng', chartCaption('Cơ cấu mã hàng', `${fmt(models.length)} mã, hiển thị ${Math.min(models.length, 8)} đầu`) + shareBarChart(models) + table(['Mã hàng', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Tỷ trọng', 'Cắt h'], rows, 'Cơ cấu mã hàng'));
+  return panel('Cơ cấu mã hàng', 'Theo mã hàng', chartCaption('Cơ cấu mã hàng', `${fmt(models.length)} mã, hiển thị ${Math.min(models.length, 8)} đầu`) + shareBarChart(models) + table(['Mã hàng', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Tỷ trọng', 'Cắt h'], rows, 'Cơ cấu mã hàng'), 'modelPanel');
 }
 
 function stopPanel() {
-  return panel('Dừng máy', 'Theo ngày, từ 3 phút', '<div id="gapTable"></div>');
+  return panel('Dừng máy', 'Theo ngày, từ 3 phút', '<div id="gapTable"></div>', 'stopPanel');
 }
 
 function shiftPanel(shifts) {
   const rows = shifts.map(row => `<tr><td>${esc(row.shift)}</td><td class="num">${fmt(row.active_days)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td><td class="num">${fmt(row.pairs, 1)}</td><td class="num">${fmt(row.cut_h, 1)}</td></tr>`);
   const chart = chartCaption('Chi tiết theo ca', chartMeta(shifts, 'pieces')) + barChart(shifts, 'pieces', { variant: 'shift', title: 'Chi tiết theo ca', label: row => row.shift });
-  return panel('Ca sản xuất', 'Ngày và đêm', chart + table(['Ca', 'Ngày', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h'], rows, 'Ca sản xuất'));
+  return panel('Ca sản xuất', 'Ngày và đêm', chart + table(['Ca', 'Ngày', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h'], rows, 'Ca sản xuất'), 'shiftPanel');
 }
 
 function weekPanel(weekly) {
   const rows = weekly.map(row => `<tr><td>${esc(row.week)}</td><td class="num">${fmt(row.active_days)}</td><td class="num">${fmt(row.pieces)}</td><td class="num">${fmt(row.pairs, 1)}</td><td class="num">${fmt(row.cut_h, 1)}</td><td class="num">${fmt(row.pairs_per_cut_h, 1)}</td></tr>`);
   const chart = chartCaption('Chi tiết theo tuần', chartMeta(weekly, 'pieces')) + barChart(weekly, 'pieces', { variant: 'week', title: 'Chi tiết theo tuần', label: row => row.week.slice(-3) });
-  return panel('Xu hướng tuần', 'Theo tuần ISO', chart + table(['Tuần', 'Ngày', 'Chi tiết', 'Pairs', 'Cắt h', 'Pairs/h'], rows, 'Xu hướng tuần'));
+  return panel('Xu hướng tuần', 'Theo tuần ISO', chart + table(['Tuần', 'Ngày', 'Chi tiết', 'Pairs', 'Cắt h', 'Pairs/h'], rows, 'Xu hướng tuần'), 'weekPanel');
 }
 
 function renderReport(payload) {
@@ -268,21 +298,36 @@ function renderReport(payload) {
   el('reportHeading').textContent = `${machine.name || machine.id || ''} / Báo cáo năng suất cắt`;
   el('reportMeta').textContent = `${machine.source || ''}, ${period.first_day || '—'} → ${period.last_day || '—'}`;
   el('periodBadge').textContent = `${fmt(period.active_days)} ngày sản xuất`;
+  const kpiGrid = `<div class="kpi-grid">${[
+    kpi('01', 'Chi tiết', fmt(kpis.pieces), `${fmt(kpis.cycles)} lượt cắt`, 'gold'),
+    kpi('02', 'Đôi', fmt(kpis.pairs, 1), 'Ngưỡng đôi > 650'),
+    kpi('03', 'Giờ cắt thuần', `${fmt(kpis.cut_hours, 1)}h`, `Cửa sổ ${fmt(kpis.window_hours, 1)}h`),
+    kpi('04', 'Hiệu suất cắt', fmtPct(kpis.cut_util_pct), `Chờ ${fmt(kpis.idle_hours, 1)}h`, 'green'),
+    kpi('05', 'Đôi mỗi giờ cắt', fmt(kpis.pairs_per_cut_hour, 1), `12h = ${fmt(kpis.pairs_per_12h)}`),
+    kpi('06', 'Ngày sản xuất', fmt(period.active_days), `07:10→07:10, ${fmt(period.calendar_days)} lịch`),
+  ].join('')}</div>`;
   el('reportRoot').innerHTML = [
-    `<div class="kpi-grid">${[
-      kpi('01', 'Chi tiết', fmt(kpis.pieces), `${fmt(kpis.cycles)} lượt cắt`, 'gold'),
-      kpi('02', 'Đôi', fmt(kpis.pairs, 1), 'Ngưỡng đôi > 650'),
-      kpi('03', 'Giờ cắt thuần', `${fmt(kpis.cut_hours, 1)}h`, `Cửa sổ ${fmt(kpis.window_hours, 1)}h`),
-      kpi('04', 'Hiệu suất cắt', fmtPct(kpis.cut_util_pct), `Chờ ${fmt(kpis.idle_hours, 1)}h`, 'green'),
-      kpi('05', 'Đôi mỗi giờ cắt', fmt(kpis.pairs_per_cut_hour, 1), `12h = ${fmt(kpis.pairs_per_12h)}`),
-      kpi('06', 'Ngày sản xuất', fmt(period.active_days), `07:10→07:10, ${fmt(period.calendar_days)} lịch`),
-    ].join('')}</div>`,
-    `<div class="board-row wide-lead">${panel('Xu hướng sản lượng', 'Theo ngày', trendChart(payload.daily || []))}${modelsPanel(payload.models || [])}</div>`,
-    dailyPanel(payload.daily || []),
-    `<div class="board-row wide-lead">${hourlyPanel(payload)}${stopPanel()}</div>`,
-    `<div class="board-row even">${shiftPanel(payload.shifts || [])}${weekPanel(payload.weekly || [])}</div>`,
+    kpiGrid,
+    view('overview', panel('Xu hướng sản lượng', 'Theo ngày', trendChart(payload.daily || []), 'trendPanel')),
+    view('trend', `<div class="board-row even">${shiftPanel(payload.shifts || [])}${weekPanel(payload.weekly || [])}</div>`),
+    view('model', modelsPanel(payload.models || [])),
+    view('daily', dailyPanel(payload.daily || [])),
+    view('hourly', hourlyPanel(payload)),
+    view('stop', stopPanel()),
   ].join('');
+  el('ringFill')?.style.setProperty('--ring', `${Math.min(Math.max(Number(kpis.cut_util_pct) || 0, 0), 100)}%`);
+  setText('ringValue', fmtPct(kpis.cut_util_pct));
+  setText('ringNote', `Cắt ${fmt(kpis.cut_hours, 1)}h, cửa sổ ${fmt(kpis.window_hours, 1)}h`);
+  setText('trayPeriod', `${period.first_day || '—'} → ${period.last_day || '—'}`);
+  setText('sidePieces', fmt(kpis.pieces));
+  setText('sidePairs', fmt(kpis.pairs, 1));
+  setText('sideStops', fmt(Object.values(payload.gaps_by_day || {}).reduce((sum, gaps) => sum + gaps.length, 0)));
+  setText('sideIdle', `${fmt(kpis.idle_hours, 1)}h`);
+  const topModel = (payload.models || [])[0] || {};
+  setText('sideModel', topModel.model || '—');
+  setText('sideModelPct', `${fmtPct(topModel.share_pct)}, ${fmt(topModel.pieces)} chi tiết`);
   renderDayViews();
+  setupNav();
   el('hourDay')?.addEventListener('change', event => {
     state.hourDay = event.target.value;
     renderDayViews();
@@ -306,14 +351,21 @@ function markActiveMachine() {
   });
 }
 
+function resetTray(status = '—') {
+  el('ringFill')?.style.setProperty('--ring', '0%');
+  ['ringValue', 'ringNote', 'trayPeriod', 'sidePieces', 'sidePairs', 'sideStops', 'sideIdle', 'sideModel', 'sideModelPct'].forEach(id => setText(id, status));
+}
+
 async function loadReport() {
   markActiveMachine();
+  resetTray('Đang tải…');
   el('reportRoot').innerHTML = '<div class="state-box">Đang tải dữ liệu báo cáo…</div>';
   try {
     const payload = await fetchJson(`/api/report?${query()}`);
     renderReport(payload);
   } catch (error) {
     state.data = null;
+    resetTray('Lỗi');
     el('reportRoot').innerHTML = `<div class="state-box error">Không tải được báo cáo: ${esc(error.message)}</div>`;
     toast(`Lỗi tải báo cáo: ${error.message}`);
   }
@@ -323,7 +375,31 @@ function clock() {
   el('clock').textContent = new Date().toLocaleTimeString('vi-VN', { hour12: false });
 }
 
+const THEME_KEY = 'em-productivity-theme';
+
+function applyTheme(theme) {
+  const next = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#09090b' : '#18181b');
+  const button = el('themeToggle');
+  if (button) {
+    button.textContent = next === 'dark' ? 'Sáng' : 'Tối';
+    button.setAttribute('aria-pressed', String(next === 'dark'));
+    button.setAttribute('aria-label', next === 'dark' ? 'Chuyển giao diện sáng' : 'Chuyển giao diện tối');
+  }
+  try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+}
+
+function initTheme() {
+  let saved = 'light';
+  try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+  applyTheme(saved);
+}
+
 async function boot() {
+  state.view = viewFromHash() || state.view;
+  initTheme();
+  el('themeToggle')?.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
   clock();
   setInterval(clock, 1000);
   el('machineSelect').addEventListener('change', loadReport);

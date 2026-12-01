@@ -144,6 +144,8 @@ tbody tr:nth-child(even) td { background: var(--color-row-alt); }
 tbody tr:nth-child(even) td:first-child { background: var(--color-row-alt); }
 tbody tr:hover td { background: var(--color-cool-soft); }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
+#hourTable table th, #hourTable table td { text-align: center; vertical-align: middle; }
+#hourTable table td.num { text-align: center; }
 .model-track { display: inline-block; width: 56px; height: 4px; margin-right: 8px; border-radius: 999px; background: var(--color-rule); vertical-align: middle; }
 .model-track i { display: block; height: 100%; border-radius: 999px; background: var(--color-cool); }
 .tag { display: inline-block; padding: 3px 8px; border: 1px solid var(--color-rule-2); border-radius: 999px; color: var(--color-muted); font: 600 10px var(--font-display); }

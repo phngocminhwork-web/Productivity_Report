@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#18181b">
-  <meta name="description" content="Báo cáo năng suất cắt theo ngày sản xuất, đọc trực tiếp từ WorkLog qua API JSON.">
+  <meta name="description" content="Báo cáo năng suất theo ngày sản xuất, đọc trực tiếp từ nguồn máy qua API JSON.">
   <title>Productivity // EM Data</title>
   <link rel="icon" href="data:,">
   <script>try{var t=localStorage.getItem('em-productivity-theme');if(t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -19,13 +19,14 @@
       <span class="brand-code">P/R</span>
       <div>
         <strong>Productivity // EM Data</strong>
-        <span>Cutting operations report</span>
+        <span>Productivity operations report</span>
       </div>
     </div>
     <nav id="topnav" class="topnav" aria-label="Điều hướng báo cáo">
       <button class="nav-link active" type="button" data-view="overview">Tổng quan</button>
       <button class="nav-link" type="button" data-view="trend">Xu hướng</button>
-      <button class="nav-link" type="button" data-view="model">Mã hàng</button>
+        <button class="nav-link" type="button" data-view="model">Sản phẩm</button>
+
       <button class="nav-link" type="button" data-view="daily">Dữ liệu ngày</button>
       <button class="nav-link" type="button" data-view="hourly">Theo giờ</button>
       <button class="nav-link" type="button" data-view="stop">Dừng máy</button>
@@ -40,8 +41,8 @@
   <main class="app-main">
     <section class="filter-deck" aria-label="Bộ lọc báo cáo">
       <div class="deck-intro">
-        <h1>Báo cáo năng suất cắt</h1>
-        <p>Ngày sản xuất tính 07:10→07:10. Sản lượng, giờ cắt thuần, cơ cấu mã hàng và dừng máy đọc trực tiếp từ WorkLog qua API JSON.</p>
+        <h1>Báo cáo năng suất</h1>
+        <p>Ngày sản xuất tính 07:10→07:10. Sản lượng, giờ xử lý thực, cơ cấu sản phẩm và dừng máy đọc trực tiếp từ nguồn máy qua API JSON.</p>
       </div>
       <div class="deck-controls">
         <label>Máy<select id="machineSelect"></select></label>

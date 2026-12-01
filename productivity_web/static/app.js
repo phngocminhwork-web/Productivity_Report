@@ -295,15 +295,16 @@ function renderReport(payload) {
   const machine = payload.machine || {};
   const period = payload.period || {};
   const kpis = payload.kpis || {};
-  el('reportHeading').textContent = `${machine.name || machine.id || ''} / Báo cáo năng suất cắt`;
+  const marking = machine.process === 'marking' || machine.cut_type === 'marking' || machine.id === 'AM_03';
+  el('reportHeading').textContent = `${machine.name || machine.id || ''} / ${marking ? 'Báo cáo phun mực' : 'Báo cáo năng suất cắt'}`;
   el('reportMeta').textContent = `${machine.source || ''}, ${period.first_day || '—'} → ${period.last_day || '—'}`;
   el('periodBadge').textContent = `${fmt(period.active_days)} ngày sản xuất`;
   const kpiGrid = `<div class="kpi-grid">${[
-    kpi('01', 'Chi tiết', fmt(kpis.pieces), `${fmt(kpis.cycles)} lượt cắt`, 'gold'),
+    kpi('01', marking ? 'Sản phẩm' : 'Chi tiết', fmt(kpis.pieces), `${fmt(kpis.cycles)} ${marking ? 'lượt phun' : 'lượt cắt'}`, 'gold'),
     kpi('02', 'Đôi', fmt(kpis.pairs, 1), 'Ngưỡng đôi > 650'),
-    kpi('03', 'Giờ cắt thuần', `${fmt(kpis.cut_hours, 1)}h`, `Cửa sổ ${fmt(kpis.window_hours, 1)}h`),
-    kpi('04', 'Hiệu suất cắt', fmtPct(kpis.cut_util_pct), `Chờ ${fmt(kpis.idle_hours, 1)}h`, 'green'),
-    kpi('05', 'Đôi mỗi giờ cắt', fmt(kpis.pairs_per_cut_hour, 1), `12h = ${fmt(kpis.pairs_per_12h)}`),
+    kpi('03', marking ? 'Giờ phun thực' : 'Giờ cắt thuần', `${fmt(kpis.cut_hours, 1)}h`, `Cửa sổ ${fmt(kpis.window_hours, 1)}h`),
+    kpi('04', marking ? 'Hiệu suất phun' : 'Hiệu suất cắt', fmtPct(kpis.cut_util_pct), `Chờ ${fmt(kpis.idle_hours, 1)}h`, 'green'),
+    kpi('05', marking ? 'Sản phẩm/giờ phun' : 'Đôi mỗi giờ cắt', fmt(marking ? kpis.pieces_per_cut_hour : kpis.pairs_per_cut_hour, 1), `12h = ${fmt(kpis.pairs_per_12h)}`),
     kpi('06', 'Ngày sản xuất', fmt(period.active_days), `07:10→07:10, ${fmt(period.calendar_days)} lịch`),
   ].join('')}</div>`;
   el('reportRoot').innerHTML = [
@@ -317,7 +318,7 @@ function renderReport(payload) {
   ].join('');
   el('ringFill')?.style.setProperty('--ring', `${Math.min(Math.max(Number(kpis.cut_util_pct) || 0, 0), 100)}%`);
   setText('ringValue', fmtPct(kpis.cut_util_pct));
-  setText('ringNote', `Cắt ${fmt(kpis.cut_hours, 1)}h, cửa sổ ${fmt(kpis.window_hours, 1)}h`);
+  setText('ringNote', `${marking ? 'Phun' : 'Cắt'} ${fmt(kpis.cut_hours, 1)}h, cửa sổ ${fmt(kpis.window_hours, 1)}h`);
   setText('trayPeriod', `${period.first_day || '—'} → ${period.last_day || '—'}`);
   setText('sidePieces', fmt(kpis.pieces));
   setText('sidePairs', fmt(kpis.pairs, 1));
@@ -325,7 +326,7 @@ function renderReport(payload) {
   setText('sideIdle', `${fmt(kpis.idle_hours, 1)}h`);
   const topModel = (payload.models || [])[0] || {};
   setText('sideModel', topModel.model || '—');
-  setText('sideModelPct', `${fmtPct(topModel.share_pct)}, ${fmt(topModel.pieces)} chi tiết`);
+  setText('sideModelPct', `${fmtPct(topModel.share_pct)}, ${fmt(topModel.pieces)} ${marking ? 'sản phẩm' : 'chi tiết'}`);
   renderDayViews();
   setupNav();
   el('hourDay')?.addEventListener('change', event => {

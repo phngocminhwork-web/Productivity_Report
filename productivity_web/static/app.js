@@ -138,8 +138,17 @@ function zoomControls(label) {
   return `<div class="chart-zoom-controls" role="group" aria-label="${esc(label)}"><button type="button" data-zoom="out" aria-label="Thu nhỏ ${esc(label)}">−</button><button type="button" data-zoom="in" aria-label="Phóng to ${esc(label)}">+</button></div>`;
 }
 
-function barChart(items, valueKey, options = {}) {
-  const rows = items.slice(0, options.limit || 24);
+function labelFor(row, index, mode) {
+  if (mode === 'date') return String(row.date || '').slice(5);
+  if (mode === 'hour') return `${String(row.hour).padStart(2, '0')}h`;
+  if (mode === 'shift') return row.shift;
+  if (mode === 'week') return String(row.week || '').slice(-3);
+  return String(index + 1);
+}
+
+function barChart(items, valueKey, options = {}, zoom = 1) {
+  const limit = Math.min(items.length || 1, Math.max(1, Math.round((options.limit || 24) * zoom)));
+  const rows = options.order === 'recent' ? items.slice(-limit) : items.slice(0, limit);
   if (!rows.length) return '<p class="empty">Chưa có dữ liệu biểu đồ.</p>';
   const width = Math.max(560, rows.length * 52);
   const height = 230, left = 54, right = 20, top = 24, bottom = 44;
@@ -159,14 +168,16 @@ function barChart(items, valueKey, options = {}) {
     const barHeight = (value / max) * (height - top - bottom);
     const x = left + index * slot + (slot - barWidth) / 2;
     const y = height - bottom - barHeight;
-    const label = options.label ? options.label(row, index) : String(index + 1);
+    const label = options.label ? options.label(row, index) : labelFor(row, index, options.labelMode || '');
     const showLabel = rows.length <= 14 || index % labelStep === 0 || index === rows.length - 1;
     const showValue = rows.length <= 20 || index % labelStep === 0 || index === maxIndex;
     const isMax = index === maxIndex;
     return `<g><title>${esc(label)}, ${fmt(value)}, ${fmt(value / rawMax * 100, 1)}% đỉnh</title><rect class="bar bar--${variant}${isMax ? ' bar--max' : ''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}"/>${showValue ? `<text class="value-label" x="${(x + barWidth / 2).toFixed(1)}" y="${Math.max(y - 7, top + 12).toFixed(1)}" text-anchor="middle">${fmt(value)}</text>` : ''}${showLabel ? `<text class="axis-label" x="${(x + barWidth / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle">${esc(label)}</text>` : ''}</g>`;
   }).join('');
   const title = options.title || 'Biểu đồ cột';
-  return `<div class="chart-scroll chart-zoomable" role="region" aria-label="${esc(title)}, có thể cuộn ngang và phóng to" tabindex="0">${zoomControls(title)}<svg class="mini-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}, ${rows.length} mục, cao nhất ${fmt(rawMax)}, trung bình ${fmt(avg, 1)}">${grids}${average}${bars}</svg></div>`;
+  const serializableOptions = { ...options };
+  delete serializableOptions.label;
+  return `<div class="chart-scroll chart-zoomable" data-chart-kind="bar" data-items='${esc(JSON.stringify(items))}' data-value-key="${esc(valueKey)}" data-options='${esc(JSON.stringify(serializableOptions))}' data-zoom="${zoom}" role="region" aria-label="${esc(title)}, có thể cuộn ngang và phóng to" tabindex="0">${zoomControls(title)}<svg class="mini-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}, ${rows.length} mục, cao nhất ${fmt(rawMax)}, trung bình ${fmt(avg, 1)}">${grids}${average}${bars}</svg></div>`;
 }
 
 function shareBarChart(models) {
@@ -208,8 +219,9 @@ function isMarking() {
 function dailyPanel(daily) {
   const marking = isMarking();
   const rows = [...daily].sort((a, b) => b.date.localeCompare(a.date)).map(row => `<tr><td>${esc(row.date)}</td><td>${esc(row.weekday)}</td><td class="num">${esc(row.first)}–${esc(row.last)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs, 1)}</td>`}<td class="num">${fmt(row.cut_h, 2)}</td><td class="num">${fmtPct(row.cut_util_pct)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs_per_cut_h, 1)}</td>`}</tr>`);
-  const recent = [...daily].sort((a, b) => a.date.localeCompare(b.date)).slice(-14);
-  const chart = chartCaption('Chi tiết theo ngày, 14 ngày gần nhất', chartMeta(recent, 'pieces')) + barChart(recent, 'pieces', { variant: 'cool', title: 'Chi tiết theo ngày', label: row => row.date.slice(5) });
+  const sorted = [...daily].sort((a, b) => a.date.localeCompare(b.date));
+  const recent = sorted.slice(-14);
+  const chart = chartCaption('Chi tiết theo ngày', chartMeta(recent, 'pieces')) + barChart(sorted, 'pieces', { variant: 'cool', title: 'Chi tiết theo ngày', label: row => row.date.slice(5), labelMode: 'date', limit: 14, order: 'recent' });
   const headers = marking ? ['Ngày', 'Thứ', 'First–Last', 'Lượt phun', 'Sản phẩm', 'Giờ phun', 'Util'] : ['Ngày', 'Thứ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Util', 'Pairs/h'];
   return panel('Dữ liệu ngày', 'Toàn kỳ', chart + table(headers, rows, 'Dữ liệu ngày'), 'dailyPanel');
 }
@@ -235,7 +247,7 @@ function renderHourTable() {
     return `<tr><td class="num">${String(row.hour).padStart(2, '0')}:00</td><td class="num">${esc(row.first)}–${esc(row.last)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs, 1)}</td>`}<td class="num">${fmt(row.cut_h, 2)}</td><td>${models}</td></tr>`;
   });
   const source = state.data.daily_hours[state.hourDay] || [];
-  const chart = chartCaption(`Chi tiết theo giờ, ${state.hourDay}`, chartMeta(source, 'pieces')) + barChart(source, 'pieces', { variant: 'hour', title: 'Chi tiết theo giờ', label: row => `${String(row.hour).padStart(2, '0')}h` });
+  const chart = chartCaption(`Chi tiết theo giờ, ${state.hourDay}`, chartMeta(source, 'pieces')) + barChart(source, 'pieces', { variant: 'hour', title: 'Chi tiết theo giờ', label: row => `${String(row.hour).padStart(2, '0')}h`, labelMode: 'hour' });
   const headers = marking ? ['Giờ', 'First–Last', 'Lượt phun', 'Sản phẩm', 'Giờ phun', 'Sản phẩm'] : ['Giờ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Mã hàng'];
   target.innerHTML = chart + table(headers, rows, 'Chi tiết theo giờ');
 }
@@ -302,7 +314,7 @@ function stopPanel() {
 function shiftPanel(shifts) {
   const marking = isMarking();
   const rows = shifts.map(row => `<tr><td>${esc(row.shift)}</td><td class="num">${fmt(row.active_days)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs, 1)}</td>`}<td class="num">${fmt(row.cut_h, 1)}</td></tr>`);
-  const chart = chartCaption('Chi tiết theo ca', chartMeta(shifts, 'pieces')) + barChart(shifts, 'pieces', { variant: 'shift', title: 'Chi tiết theo ca', label: row => row.shift });
+  const chart = chartCaption('Chi tiết theo ca', chartMeta(shifts, 'pieces')) + barChart(shifts, 'pieces', { variant: 'shift', title: 'Chi tiết theo ca', label: row => row.shift, labelMode: 'shift' });
   const headers = marking ? ['Ca', 'Ngày', 'Lượt phun', 'Sản phẩm', 'Giờ phun'] : ['Ca', 'Ngày', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h'];
   return panel('Ca sản xuất', 'Ngày và đêm', chart + table(headers, rows, 'Ca sản xuất'), 'shiftPanel');
 }
@@ -310,7 +322,7 @@ function shiftPanel(shifts) {
 function weekPanel(weekly) {
   const marking = isMarking();
   const rows = weekly.map(row => `<tr><td>${esc(row.week)}</td><td class="num">${fmt(row.active_days)}</td><td class="num">${fmt(row.pieces)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs, 1)}</td>`}<td class="num">${fmt(row.cut_h, 1)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs_per_cut_h, 1)}</td>`}</tr>`);
-  const chart = chartCaption('Chi tiết theo tuần', chartMeta(weekly, 'pieces')) + barChart(weekly, 'pieces', { variant: 'week', title: 'Chi tiết theo tuần', label: row => row.week.slice(-3) });
+  const chart = chartCaption('Chi tiết theo tuần', chartMeta(weekly, 'pieces')) + barChart(weekly, 'pieces', { variant: 'week', title: 'Chi tiết theo tuần', label: row => row.week.slice(-3), labelMode: 'week' });
   const headers = marking ? ['Tuần', 'Ngày', 'Sản phẩm', 'Giờ phun'] : ['Tuần', 'Ngày', 'Chi tiết', 'Pairs', 'Cắt h', 'Pairs/h'];
   return panel('Xu hướng tuần', 'Theo tuần ISO', chart + table(headers, rows, 'Xu hướng tuần'), 'weekPanel');
 }
@@ -460,10 +472,18 @@ document.addEventListener('click', event => {
   const button = event.target.closest('[data-zoom]');
   if (!button) return;
   const container = button.closest('.chart-zoomable');
-  const target = container?.querySelector('svg, .share-chart, .hbar-chart');
-  if (!target) return;
-  const current = Number(target.dataset.zoom || 1);
+  if (!container) return;
+  const current = Number(container.dataset.zoom || 1);
   const next = Math.min(4, Math.max(0.5, current + (button.dataset.zoom === 'in' ? 0.25 : -0.25)));
+  if (container.dataset.chartKind === 'bar') {
+    const items = JSON.parse(container.dataset.items || '[]');
+    const options = JSON.parse(container.dataset.options || '{}');
+    container.outerHTML = barChart(items, container.dataset.valueKey, options, next);
+    return;
+  }
+  const target = container.querySelector('svg, .share-chart, .hbar-chart');
+  if (!target) return;
+  container.dataset.zoom = String(next);
   target.dataset.zoom = String(next);
   target.style.transform = `scale(${next})`;
 });

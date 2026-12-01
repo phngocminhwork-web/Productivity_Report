@@ -131,7 +131,11 @@ function trendChart(daily) {
   }).join('');
   const end = points.split(' ')[rows.length - 1].split(',').map(Number);
   const lastValue = fmt(values[values.length - 1]);
-  return `<div class="chart-scroll" role="region" aria-label="Biểu đồ xu hướng sản lượng, có thể cuộn ngang" tabindex="0"><svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Xu hướng sản lượng theo ngày, ${rows.length} ngày, cao nhất ${fmt(rawMax)}, trung bình ${fmt(avg, 1)}">${grids}${average}<polygon class="trend-area" points="${area}"/><polyline class="trend-line" points="${points}"/>${dots}<circle class="dot-end" cx="${end[0]}" cy="${end[1]}" r="5"/><text class="value-label" x="${Math.min(end[0], width - right - 8)}" y="${Math.max(end[1] - 12, top + 14)}" text-anchor="end">${lastValue}</text>${labels}</svg></div>`;
+  return `<div class="chart-scroll chart-zoomable" role="region" aria-label="Biểu đồ xu hướng sản lượng, có thể cuộn ngang và phóng to" tabindex="0">${zoomControls('biểu đồ xu hướng sản lượng')}<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Xu hướng sản lượng theo ngày, ${rows.length} ngày, cao nhất ${fmt(rawMax)}, trung bình ${fmt(avg, 1)}">${grids}${average}<polygon class="trend-area" points="${area}"/><polyline class="trend-line" points="${points}"/>${dots}<circle class="dot-end" cx="${end[0]}" cy="${end[1]}" r="5"/><text class="value-label" x="${Math.min(end[0], width - right - 8)}" y="${Math.max(end[1] - 12, top + 14)}" text-anchor="end">${lastValue}</text>${labels}</svg></div>`;
+}
+
+function zoomControls(label) {
+  return `<div class="chart-zoom-controls" role="group" aria-label="${esc(label)}"><button type="button" data-zoom="out" aria-label="Thu nhỏ ${esc(label)}">−</button><button type="button" data-zoom="in" aria-label="Phóng to ${esc(label)}">+</button></div>`;
 }
 
 function barChart(items, valueKey, options = {}) {
@@ -161,7 +165,8 @@ function barChart(items, valueKey, options = {}) {
     const isMax = index === maxIndex;
     return `<g><title>${esc(label)}, ${fmt(value)}, ${fmt(value / rawMax * 100, 1)}% đỉnh</title><rect class="bar bar--${variant}${isMax ? ' bar--max' : ''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}"/>${showValue ? `<text class="value-label" x="${(x + barWidth / 2).toFixed(1)}" y="${Math.max(y - 7, top + 12).toFixed(1)}" text-anchor="middle">${fmt(value)}</text>` : ''}${showLabel ? `<text class="axis-label" x="${(x + barWidth / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle">${esc(label)}</text>` : ''}</g>`;
   }).join('');
-  return `<div class="chart-scroll" role="region" aria-label="${esc(options.title || 'Biểu đồ cột')}, có thể cuộn ngang" tabindex="0"><svg class="mini-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(options.title || 'Biểu đồ cột')}, ${rows.length} mục, cao nhất ${fmt(rawMax)}, trung bình ${fmt(avg, 1)}">${grids}${average}${bars}</svg></div>`;
+  const title = options.title || 'Biểu đồ cột';
+  return `<div class="chart-scroll chart-zoomable" role="region" aria-label="${esc(title)}, có thể cuộn ngang và phóng to" tabindex="0">${zoomControls(title)}<svg class="mini-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}, ${rows.length} mục, cao nhất ${fmt(rawMax)}, trung bình ${fmt(avg, 1)}">${grids}${average}${bars}</svg></div>`;
 }
 
 function shareBarChart(models) {
@@ -177,7 +182,7 @@ function shareBarChart(models) {
   const otherSegment = other > 0 ? `<i class="share-segment share-other" style="width:${other.toFixed(2)}%" title="Khác, ${fmtPct(other)}, ${fmt(total - shown)} chi tiết"></i>` : '';
   const legend = rows.map((row, index) => `<div class="share-row" title="${esc(row.model)}, ${fmt(row.pieces)} chi tiết"><i class="share-${index + 1}"></i><span>${esc(row.model)}</span><b>${fmtPct(row.share_pct)}, ${fmt(row.pieces)}</b></div>`).join('');
   const otherLegend = other > 0 ? `<div class="share-row"><i class="share-other"></i><span>Khác</span><b>${fmtPct(other)}, ${fmt(total - shown)}</b></div>` : '';
-  return `<div class="share-chart" role="img" aria-label="Cơ cấu ${rows.length} mã hàng, lớn nhất ${esc(rows[0].model)} ${fmtPct(rows[0].share_pct)}"><div class="share-total">${segments}${otherSegment}</div><div class="share-legend">${legend}${otherLegend}</div></div>`;
+  return `<div class="chart-scroll chart-zoomable" role="region" aria-label="Cơ cấu mã hàng, có thể phóng to" tabindex="0">${zoomControls('cơ cấu mã hàng')}<div class="share-chart" role="img" aria-label="Cơ cấu ${rows.length} mã hàng, lớn nhất ${esc(rows[0].model)} ${fmtPct(rows[0].share_pct)}"><div class="share-total">${segments}${otherSegment}</div><div class="share-legend">${legend}${otherLegend}</div></div></div>`;
 }
 
 function hbarChart(items, options = {}) {
@@ -191,7 +196,8 @@ function hbarChart(items, options = {}) {
     const tip = row.title || `${row.label}, ${fmt(value, digits)}, ${width}% đỉnh`;
     return `<div class="hbar-row" title="${esc(tip)}"><span>${esc(row.label)}</span><div class="hbar-track"><i style="width:${width}%"></i></div><b>${fmt(value, digits)}</b></div>`;
   }).join('');
-  return `<div class="hbar-chart" role="img" aria-label="${esc(options.title || 'Biểu đồ thanh ngang')}: ${rows.length} mục, cao nhất ${fmt(max, digits)}"><div class="hbar-scale"><span>0</span><span>${fmt(max, digits)}</span></div>${rowsHtml}</div>`;
+  const title = options.title || 'Biểu đồ thanh ngang';
+  return `<div class="chart-scroll chart-zoomable" role="region" aria-label="${esc(title)}, có thể phóng to" tabindex="0">${zoomControls(title)}<div class="hbar-chart" role="img" aria-label="${esc(title)}: ${rows.length} mục, cao nhất ${fmt(max, digits)}"><div class="hbar-scale"><span>0</span><span>${fmt(max, digits)}</span></div>${rowsHtml}</div></div>`;
 }
 
 function isMarking() {
@@ -449,3 +455,15 @@ async function boot() {
 }
 
 boot();
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-zoom]');
+  if (!button) return;
+  const container = button.closest('.chart-zoomable');
+  const target = container?.querySelector('svg, .share-chart, .hbar-chart');
+  if (!target) return;
+  const current = Number(target.dataset.zoom || 1);
+  const next = Math.min(4, Math.max(0.5, current + (button.dataset.zoom === 'in' ? 0.25 : -0.25)));
+  target.dataset.zoom = String(next);
+  target.style.transform = `scale(${next})`;
+});

@@ -12,8 +12,32 @@ def test_root_renders_new_productivity_site(client):
 def test_machines_endpoint_lists_only_connected_machines(client, worklog):
     payload = client.get("/api/machines").json()
     assert payload["connected"] == 1
-    assert payload["items"][0]["id"] == "EM_06"
-    assert payload["items"][0]["source"] == "20261127_EM06"
+    em06 = next(item for item in payload["items"] if item["id"] == "EM_06")
+    assert em06["source"] == "20261127_EM06"
+    assert em06["status"] == "live"
+    assert em06["group"] == "Cắt"
+
+
+def test_machines_endpoint_lists_all_machine_groups(client, worklog):
+    payload = client.get("/api/machines").json()
+    ids = [item["id"] for item in payload["items"]]
+    assert ids == (
+        [f"EM_{index:02d}" for index in range(1, 11)]
+        + [f"AM_{index:02d}" for index in range(1, 4)]
+        + [f"LP_{index:02d}" for index in range(1, 6)]
+    )
+    assert {item["group"] for item in payload["items"]} == {"Cắt", "Auto Marking", "Laser Punching"}
+
+
+def test_report_endpoint_returns_empty_payload_for_machine_without_worklog(client, worklog):
+    response = client.get("/api/report", params={"machine": "AM01"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["machine"]["id"] == "AM_01"
+    assert payload["machine"]["source"] == "AM_01"
+    assert payload["kpis"]["pieces"] == 0
+    assert payload["daily"] == []
+    assert payload["gaps_by_day"] == {}
 
 
 def test_report_endpoint_returns_structured_json(client, worklog):

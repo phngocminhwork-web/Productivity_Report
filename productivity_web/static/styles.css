@@ -36,14 +36,19 @@ input:focus, select:focus { outline: 2px solid var(--color-focus-ring); }
 .btn.primary { border-color: var(--color-cool); background: var(--color-cool); color: var(--color-on-dark); }
 .btn.primary:hover { background: var(--color-cool-hover); }
 
-.machine-deck { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+.machine-deck { display: grid; gap: 10px; margin: 14px 0 18px; }
+.machine-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.machine-group-label { min-width: 96px; color: var(--color-muted); font: 700 10px var(--font-display); text-transform: uppercase; letter-spacing: .06em; }
+.machine-group-items { display: flex; flex-wrap: wrap; gap: 8px; }
 .machine-unit { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 12px; border: 1px solid var(--color-rule); border-radius: 999px; background: var(--color-paper-2); color: var(--color-ink); text-align: left; transition: transform .3s var(--ease-soft), background-color .3s var(--ease-soft), border-color .3s var(--ease-soft); }
-.machine-unit::before { content: ""; width: 8px; height: 8px; flex: 0 0 auto; border-radius: 2px; background: var(--color-rule-2); }
+.machine-unit::before { content: ""; width: 8px; height: 8px; flex: 0 0 auto; border-radius: 2px; background: var(--color-cool); }
+.machine-unit.muted { opacity: .72; }
+.machine-unit.muted::before { background: var(--color-rule-2); }
 .machine-unit b { font: 700 12px var(--font-display); }
 .machine-unit small { color: var(--color-muted); font: 500 11px var(--font-outlier); }
 .machine-unit em { display: none; }
 .machine-unit:hover { border-color: var(--color-cool); }
-.machine-unit.active { border: 2px solid var(--color-cool); background: var(--color-cool-soft); padding: 6px 11px; }
+.machine-unit.active { border: 2px solid var(--color-cool); background: var(--color-cool-soft); padding: 6px 11px; opacity: 1; }
 .machine-unit.active::before { background: var(--color-cool); }
 
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
@@ -186,6 +191,7 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
   .deck-controls { grid-template-columns: 1fr 1fr; }
   .deck-controls label { grid-column: 1 / -1; }
   .deck-controls .btn { grid-column: span 1; }
+  .machine-group-label { min-width: 0; width: 100%; }
   .report-head { align-items: flex-start; flex-direction: column; }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chart-caption { flex-wrap: wrap; gap: 4px; }

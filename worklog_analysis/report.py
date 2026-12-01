@@ -66,6 +66,57 @@ def _num(value: float | None, digits: int = 1) -> float | None:
     return round(value, digits) if value is not None else None
 
 
+def empty_report_data(machine: str = MACHINE) -> dict:
+    return {
+        "machine": {"id": machine, "pair_threshold": 650},
+        "period": {
+            "start": None,
+            "end": None,
+            "first_day": None,
+            "last_day": None,
+            "calendar_days": 0,
+            "active_days": 0,
+            "missing_days": [],
+        },
+        "kpis": {
+            "cycles": 0,
+            "pieces": 0,
+            "pairs": 0.0,
+            "cut_hours": 0.0,
+            "window_hours": 0.0,
+            "idle_hours": 0.0,
+            "cut_util_pct": 0.0,
+            "pieces_per_cut_hour": 0.0,
+            "pairs_per_cut_hour": 0.0,
+            "pairs_per_12h": 0,
+            "pieces_per_active_day": 0.0,
+            "pairs_per_active_day": 0.0,
+            "median_cycle_s": None,
+            "p90_cycle_s": None,
+            "feed_m": 0.0,
+            "mm_per_piece": 0.0,
+            "unnamed_pct": 0.0,
+            "distinct_models": 0,
+        },
+        "daily": [],
+        "daily_hours": {},
+        "models": [],
+        "shifts": [],
+        "weekly": [],
+        "gap_buckets": [],
+        "changeovers": {
+            "changeover_count": 0,
+            "changeover_hours": 0.0,
+            "median_changeover_s": None,
+            "same_model_count": 0,
+            "same_model_hours": 0.0,
+            "median_same_model_s": None,
+        },
+        "top_gaps": [],
+        "gaps_by_day": {},
+    }
+
+
 def build_report_data(
     worklog_dir: Path,
     machine: str = MACHINE,

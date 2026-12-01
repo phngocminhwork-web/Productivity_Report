@@ -337,8 +337,15 @@ function renderReport(payload) {
 async function loadMachines() {
   const payload = await fetchJson('/api/machines');
   state.machines = payload.items || [];
-  el('machineSelect').innerHTML = state.machines.map(machine => `<option value="${esc(machine.id)}">${esc(machine.name)}, ${esc(machine.source)}</option>`).join('');
-  el('machineDeck').innerHTML = state.machines.map(machine => `<button class="machine-unit" type="button" data-machine="${esc(machine.id)}" aria-pressed="false"><b>${esc(machine.name)}</b><small>${esc(machine.source)}</small><em>Worklog trực tiếp</em></button>`).join('');
+  const groups = new Map();
+  state.machines.forEach(machine => {
+    const group = machine.group || 'Máy';
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(machine);
+  });
+  el('machineSelect').innerHTML = [...groups].map(([group, machines]) => `<optgroup label="${esc(group)}">${machines.map(machine => `<option value="${esc(machine.id)}">${esc(machine.name)}, ${esc(machine.source)}</option>`).join('')}</optgroup>`).join('');
+  el('machineDeck').innerHTML = [...groups].map(([group, machines]) => `<div class="machine-group"><span class="machine-group-label">${esc(group)}</span><div class="machine-group-items">${machines.map(machine => `<button class="machine-unit${machine.status === 'empty' ? ' muted' : ''}" type="button" data-machine="${esc(machine.id)}" aria-pressed="false" title="${machine.status === 'empty' ? 'Chưa có WorkLog' : 'Worklog trực tiếp'}"><b>${esc(machine.name)}</b><small>${esc(machine.source)}</small><em>${machine.status === 'empty' ? 'Chưa có dữ liệu' : 'Worklog trực tiếp'}</em></button>`).join('')}</div></div>`).join('');
+  el('machineSelect').value = 'EM_06';
   markActiveMachine();
 }
 

@@ -15,13 +15,21 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parents[1]
 MACHINE_GROUPS = {"EM": "Cắt", "AM": "Auto Marking", "LP": "Laser Punching"}
-AUTOMARKING_REPORT_PATH = BASE_DIR / "data" / "auto_marking_b03.json"
+AUTOMARKING_REPORT_PATHS = {
+    "AM_01": BASE_DIR / "data" / "auto_marking_a01.json",
+    "AM_02": BASE_DIR / "data" / "auto_marking_a02.json",
+    "AM_03": BASE_DIR / "data" / "auto_marking_b03.json",
+}
 MACHINE_FOLDERS = {
     **{
         f"EM_{index:02d}": "20261127_EM06" if index == 6 else "20261127_EM07" if index == 7 else f"EM_{index:02d}"
         for index in range(1, 11)
     },
-    **{f"AM_{index:02d}": f"AM_{index:02d}" for index in range(1, 4)},
+    **{
+        "AM_01": "Auto_Marking _A01",
+        "AM_02": "Auo_Marking _A02",
+        "AM_03": "Auto_Marking_B03",
+    },
     **{f"LP_{index:02d}": f"LP_{index:02d}" for index in range(1, 6)},
 }
 
@@ -55,8 +63,8 @@ def parse_date(value: str | None, label: str):
         raise HTTPException(status_code=400, detail=f"{label} không đúng định dạng YYYY-MM-DD") from exc
 
 
-def load_automarking_report() -> dict:
-    return json.loads(AUTOMARKING_REPORT_PATH.read_text(encoding="utf-8"))
+def load_automarking_report(machine_id: str) -> dict:
+    return json.loads(AUTOMARKING_REPORT_PATHS[machine_id].read_text(encoding="utf-8"))
 
 
 def create_app(data_root: Path | None = None) -> FastAPI:
@@ -84,9 +92,9 @@ def create_app(data_root: Path | None = None) -> FastAPI:
         for machine_id, folder_name in MACHINE_FOLDERS.items():
             live = (root / folder_name / "WorkLog").is_dir()
             source = folder_name
-            if machine_id == "AM_03":
-                live = AUTOMARKING_REPORT_PATH.is_file()
-                source = "Auto_Marking_B03/ErrLog"
+            if machine_id in AUTOMARKING_REPORT_PATHS:
+                live = AUTOMARKING_REPORT_PATHS[machine_id].is_file()
+                source = f"{folder_name}/ErrLog"
             connected += int(live)
             items.append({
                 "id": machine_id,
@@ -106,9 +114,9 @@ def create_app(data_root: Path | None = None) -> FastAPI:
         if start_date and end_date and start_date > end_date:
             raise HTTPException(status_code=400, detail="Từ ngày phải trước hoặc bằng Đến ngày")
         worklog_dir, folder_name = worklog_for(machine_id)
-        source = "Auto_Marking_B03/ErrLog" if machine_id == "AM_03" else folder_name
-        if machine_id == "AM_03":
-            payload = load_automarking_report()
+        source = f"{folder_name}/ErrLog" if machine_id in AUTOMARKING_REPORT_PATHS else folder_name
+        if machine_id in AUTOMARKING_REPORT_PATHS:
+            payload = load_automarking_report(machine_id)
         elif worklog_dir.is_dir():
             try:
                 payload = build_report_data(

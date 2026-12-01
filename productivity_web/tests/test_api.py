@@ -11,7 +11,7 @@ def test_root_renders_new_productivity_site(client):
 
 def test_machines_endpoint_lists_only_connected_machines(client, worklog):
     payload = client.get("/api/machines").json()
-    assert payload["connected"] == 2
+    assert payload["connected"] == 4
     em06 = next(item for item in payload["items"] if item["id"] == "EM_06")
     assert em06["source"] == "20261127_EM06"
     assert em06["status"] == "live"
@@ -30,11 +30,11 @@ def test_machines_endpoint_lists_all_machine_groups(client, worklog):
 
 
 def test_report_endpoint_returns_empty_payload_for_machine_without_worklog(client, worklog):
-    response = client.get("/api/report", params={"machine": "AM01"})
+    response = client.get("/api/report", params={"machine": "LP01"})
     assert response.status_code == 200
     payload = response.json()
-    assert payload["machine"]["id"] == "AM_01"
-    assert payload["machine"]["source"] == "AM_01"
+    assert payload["machine"]["id"] == "LP_01"
+    assert payload["machine"]["source"] == "LP_01"
     assert payload["kpis"]["pieces"] == 0
     assert payload["daily"] == []
     assert payload["gaps_by_day"] == {}
@@ -57,6 +57,30 @@ def test_report_endpoint_returns_auto_marking_data(client, worklog):
     assert gap["seconds"] >= 180
     assert gap["minutes"] >= 3
     assert {"start_at", "end_at", "prev_model", "next_model", "changeover"}.issubset(gap)
+
+
+def test_report_endpoint_returns_auto_marking_01_data(client, worklog):
+    payload = client.get("/api/report", params={"machine": "AM01"}).json()
+    assert payload["machine"]["id"] == "AM_01"
+    assert payload["machine"]["name"] == "Auto Marking 01"
+    assert payload["machine"]["source"] == "Auto_Marking _A01/ErrLog"
+    assert payload["machine"]["process"] == "marking"
+    assert payload["kpis"]["pieces"] > 0
+    assert payload["kpis"]["pairs"] == 0.0
+    assert payload["daily_hours"]
+    assert payload["gaps_by_day"]
+
+
+def test_report_endpoint_returns_auto_marking_02_data(client, worklog):
+    payload = client.get("/api/report", params={"machine": "AM02"}).json()
+    assert payload["machine"]["id"] == "AM_02"
+    assert payload["machine"]["name"] == "Auto Marking 02"
+    assert payload["machine"]["source"] == "Auo_Marking _A02/ErrLog"
+    assert payload["machine"]["process"] == "marking"
+    assert payload["kpis"]["pieces"] > 0
+    assert payload["kpis"]["pairs"] == 0.0
+    assert payload["daily_hours"]
+    assert payload["gaps_by_day"]
 
 
 def test_report_endpoint_returns_structured_json(client, worklog):

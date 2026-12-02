@@ -107,6 +107,14 @@ def test_report_endpoint_returns_structured_json(client, worklog):
     assert "cycles" not in payload
 
 
+def test_shift_csv_download(client, tmp_path):
+    (tmp_path / "bao_cao_ca.csv").write_text("may,ngay,ca\nEM_06,2026-11-02,Ca 1\n", encoding="utf-8-sig")
+    response = client.get("/bao_cao_ca.csv")
+    assert response.status_code == 200
+    assert response.text.lstrip("\ufeff").startswith("may,ngay,ca")
+    assert "EM_06,2026-11-02,Ca 1" in response.text
+
+
 def test_report_endpoint_rejects_unknown_machine(client):
     response = client.get("/api/report", params={"machine": "EM_99"})
     assert response.status_code == 400

@@ -1,4 +1,4 @@
-const state = { machines: [], data: null, hourDay: '', view: 'overview' };
+const state = { machines: [], data: null, hourDay: '', view: 'overview', workingShifts: [] };
 const VIEW_HASHES = { overview: 'reportRoot', trend: 'weekPanel', model: 'modelPanel', daily: 'dailyPanel', hourly: 'hourPanel', stop: 'stopPanel' };
 const HASH_VIEWS = { reportRoot: 'overview', trendPanel: 'overview', trend: 'trend', shiftPanel: 'trend', weekPanel: 'trend', model: 'model', modelPanel: 'model', daily: 'daily', dailyPanel: 'daily', hourly: 'hourly', hourPanel: 'hourly', stop: 'stop', stopPanel: 'stop' };
 const viewFromHash = () => HASH_VIEWS[decodeURIComponent(location.hash.slice(1))] || null;
@@ -233,7 +233,13 @@ function hourlyPanel(payload) {
   if (!days.length) return panel('Chi tiết theo giờ', hourlyNote, '<p class="empty">Chưa có dữ liệu theo giờ.</p>', 'hourPanel');
   state.hourDay = days.includes(state.hourDay) ? state.hourDay : days[0];
   const picker = `<label><select id="hourDay" class="day-select" aria-label="Chọn ngày">${days.map(day => `<option value="${esc(day)}"${day === state.hourDay ? ' selected' : ''}>${esc(day)}</option>`).join('')}</select></label>`;
-  return panel('Chi tiết theo giờ', hourlyNote, picker + '<div id="hourTable"></div>', 'hourPanel');
+  return panel('Chi tiết theo giờ', hourlyNote + ' · Ca 1 07:00–14:00 · Ca 2 14:00–22:00 · Ca 3 22:00–07:00', picker + '<div id="hourTable"></div>', 'hourPanel');
+}
+
+function workingShiftName(hour) {
+  if (hour >= 7 && hour < 14) return 'Ca 1';
+  if (hour >= 14 && hour < 22) return 'Ca 2';
+  return 'Ca 3';
 }
 
 function renderHourTable() {
@@ -244,11 +250,11 @@ function renderHourTable() {
     const models = row.models.length
       ? row.models.map(model => `${esc(model.model)} (${fmt(model.pieces)})`).join('<br>')
       : '—';
-    return `<tr><td class="num">${String(row.hour).padStart(2, '0')}:00</td><td class="num">${esc(row.first)}–${esc(row.last)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs, 1)}</td>`}<td class="num">${fmt(row.cut_h, 2)}</td><td>${models}</td></tr>`;
+    return `<tr><td>${esc(workingShiftName(row.hour))}</td><td class="num">${String(row.hour).padStart(2, '0')}:00</td><td class="num">${esc(row.first)}–${esc(row.last)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs, 1)}</td>`}<td class="num">${fmt(row.cut_h, 2)}</td><td>${models}</td></tr>`;
   });
   const source = state.data.daily_hours[state.hourDay] || [];
   const chart = chartCaption(`Chi tiết theo giờ, ${state.hourDay}`, chartMeta(source, 'pieces')) + barChart(source, 'pieces', { variant: 'hour', title: 'Chi tiết theo giờ', label: row => `${String(row.hour).padStart(2, '0')}h`, labelMode: 'hour' });
-  const headers = marking ? ['Giờ', 'First–Last', 'Lượt phun', 'Sản phẩm', 'Giờ phun', 'Sản phẩm'] : ['Giờ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Mã hàng'];
+  const headers = marking ? ['Ca', 'Giờ', 'First–Last', 'Lượt phun', 'Sản phẩm', 'Giờ phun', 'Sản phẩm'] : ['Ca', 'Giờ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Mã hàng'];
   target.innerHTML = chart + table(headers, rows, 'Chi tiết theo giờ');
 }
 
@@ -311,6 +317,30 @@ function stopPanel() {
   return panel('Dừng máy', 'Theo ngày, từ 3 phút', '<div id="gapTable"></div>', 'stopPanel');
 }
 
+function parseCsv(text) {
+  const lines = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',');
+  return lines.slice(1).map(line => {
+    const values = line.split(',');
+    return Object.fromEntries(headers.map((header, index) => [header, values[index] || '']));
+  });
+}
+
+function workingShiftPanel(payload) {
+  const machine = payload.machine || {};
+  const period = payload.period || {};
+  const start = period.start || period.first_day || '';
+  const end = period.end || period.last_day || '';
+  const rows = state.workingShifts.filter(row =>
+    row.may === (machine.id || el('machineSelect').value)
+    && (!start || row.ngay >= start)
+    && (!end || row.ngay <= end)
+  ).map(row => `<tr><td>${esc(row.ngay)}</td><td>${esc(row.ca)}</td><td class="num">${fmt(row.thoi_gian_may_chay, 3)}h</td><td class="num">${fmt(row.thoi_gian_may_dung, 3)}h</td><td class="num">${fmt(row.san_luong_thuc_te)}</td></tr>`);
+  const body = table(['Ngày', 'Ca', 'Thời gian máy chạy', 'Thời gian máy dừng', 'Sản lượng thực tế'], rows, 'Phân tích theo ca làm việc');
+  return panel('Phân tích theo ca làm việc', 'Ca 1 07:00–14:00 · Ca 2 14:00–22:00 · Ca 3 22:00–07:00', body, 'workingShiftPanel');
+}
+
 function shiftPanel(shifts) {
   const marking = isMarking();
   const rows = shifts.map(row => `<tr><td>${esc(row.shift)}</td><td class="num">${fmt(row.active_days)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs, 1)}</td>`}<td class="num">${fmt(row.cut_h, 1)}</td></tr>`);
@@ -350,7 +380,7 @@ function renderReport(payload) {
     view('trend', `<div class="board-row even">${shiftPanel(payload.shifts || [])}${weekPanel(payload.weekly || [])}</div>`),
     view('model', modelsPanel(payload.models || [])),
     view('daily', dailyPanel(payload.daily || [])),
-    view('hourly', hourlyPanel(payload)),
+    view('hourly', hourlyPanel(payload) + workingShiftPanel(payload)),
     view('stop', stopPanel()),
   ].join('');
   el('ringFill')?.style.setProperty('--ring', `${Math.min(Math.max(Number(kpis.cut_util_pct) || 0, 0), 100)}%`);
@@ -408,6 +438,12 @@ async function loadReport() {
   el('reportRoot').innerHTML = '<div class="state-box">Đang tải dữ liệu báo cáo…</div>';
   try {
     const payload = await fetchJson(`/api/report?${query()}`);
+    try {
+      const response = await fetch('/bao_cao_ca.csv');
+      state.workingShifts = response.ok ? parseCsv(await response.text()) : [];
+    } catch (_) {
+      state.workingShifts = [];
+    }
     renderReport(payload);
   } catch (error) {
     state.data = null;

@@ -14,6 +14,8 @@
 - Ngưỡng đôi là `>650`; divisor theo tổng chi tiết của ngày sản xuất.
 - Panel Dừng máy dùng chung `state.hourDay` từ “Chi tiết theo giờ”, lọc gap `>= 3 phút`, hiển thị `start_at → end_at · duration`.
 - Không thêm tính năng ngoài phạm vi yêu cầu; ưu tiên tận dụng helper/API có sẵn.
+- Khi xuất dữ liệu theo ca, dùng các cột `may`, `ngay`, `ca`, `thoi_gian_may_chay`, `thoi_gian_may_dung`, `san_luong_thuc_te`; `san_luong_thuc_te` là `WorkCount`, không thay bằng `pairs`.
+- Ca 1 từ 07:00–14:00; Ca 2 từ 14:00–22:00; Ca 3 từ 22:00–07:00 hôm sau; `ngay` của ca 3 là ngày bắt đầu ca, không thay đổi ngày sản xuất `07:10 → 07:10`.
 
 ## Lệnh verify
 - Python: `& "C:\Users\LEAN20\Documents\EM_Data\productivity_app\.venv\Scripts\python.exe" -m pytest worklog_analysis/tests productivity_web/tests -q`

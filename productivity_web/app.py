@@ -85,6 +85,10 @@ def create_app(data_root: Path | None = None) -> FastAPI:
     def health():
         return {"status": "ok", "data_root": str(root)}
 
+    @app.get("/bao_cao_ca.csv")
+    def shift_csv():
+        return FileResponse(root / "bao_cao_ca.csv", media_type="text/csv; charset=utf-8", filename="bao_cao_ca.csv")
+
     @app.get("/api/machines")
     def machines():
         items = []

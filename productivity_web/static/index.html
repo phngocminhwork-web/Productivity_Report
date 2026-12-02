@@ -26,13 +26,11 @@
       <button class="nav-link active" type="button" data-view="overview">Tổng quan</button>
       <button class="nav-link" type="button" data-view="trend">Xu hướng</button>
         <button class="nav-link" type="button" data-view="model">Sản phẩm</button>
-
-      <button class="nav-link" type="button" data-view="daily">Dữ liệu ngày</button>
-      <button class="nav-link" type="button" data-view="hourly">Theo giờ</button>
+      <button class="nav-link" type="button" data-view="daily">Ngày &amp; giờ</button>
       <button class="nav-link" type="button" data-view="stop">Dừng máy</button>
     </nav>
     <div class="topbar-meta">
-      <span class="live-chip">API live</span>
+      <span id="apiChip" class="live-chip">API chờ…</span>
       <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Chuyển giao diện tối">Tối</button>
       <span id="clock">--:--:--</span>
     </div>
@@ -48,6 +46,11 @@
         <label>Máy<select id="machineSelect"></select></label>
         <label>Từ<input id="startDate" type="date"></label>
         <label>Đến<input id="endDate" type="date"></label>
+        <label>Phạm vi<select id="windowSelect">
+          <option value="full">3 ca</option>
+          <option value="two_shifts">2 ca</option>
+          <option value="admin">Hành chính 07:10–16:10</option>
+        </select></label>
         <button id="applyBtn" class="btn primary" type="button">Áp dụng</button>
         <button id="printBtn" class="btn" type="button">In / PDF</button>
       </div>

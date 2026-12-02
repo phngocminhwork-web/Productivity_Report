@@ -13,7 +13,7 @@ from worklog_analysis.report import build_report_data, empty_report_data
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
-DEFAULT_DATA_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_DATA_ROOT = Path.cwd()
 MACHINE_GROUPS = {"EM": "Cắt", "AM": "Auto Marking", "LP": "Laser Punching"}
 AUTOMARKING_REPORT_PATHS = {
     "AM_01": BASE_DIR / "data" / "auto_marking_a01.json",
@@ -111,12 +111,14 @@ def create_app(data_root: Path | None = None) -> FastAPI:
         return {"items": items, "connected": connected}
 
     @app.get("/api/report")
-    def report(machine: str = "EM_06", start: str | None = None, end: str | None = None):
+    def report(machine: str = "EM_06", start: str | None = None, end: str | None = None, window: str | None = None):
         machine_id = normalize_machine(machine)
         start_date = parse_date(start, "Từ ngày")
         end_date = parse_date(end, "Đến ngày")
         if start_date and end_date and start_date > end_date:
             raise HTTPException(status_code=400, detail="Từ ngày phải trước hoặc bằng Đến ngày")
+        if window and window not in ("full", "two_shifts", "admin"):
+            raise HTTPException(status_code=400, detail="Phạm vi không hợp lệ")
         worklog_dir, folder_name = worklog_for(machine_id)
         source = f"{folder_name}/ErrLog" if machine_id in AUTOMARKING_REPORT_PATHS else folder_name
         if machine_id in AUTOMARKING_REPORT_PATHS:
@@ -128,11 +130,12 @@ def create_app(data_root: Path | None = None) -> FastAPI:
                     machine=machine_id,
                     start_date=start if start_date else None,
                     end_date=end if end_date else None,
+                    window=window,
                 )
             except (FileNotFoundError, ValueError) as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
         else:
-            payload = empty_report_data(machine_id)
+            payload = empty_report_data(machine_id, window=window)
         payload["machine"].update({"name": machine_name(machine_id), "source": source})
         return payload
 

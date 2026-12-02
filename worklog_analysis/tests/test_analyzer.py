@@ -7,6 +7,7 @@ import pytest
 from worklog_analysis.analyzer import (
     DAY_SHIFT,
     NIGHT_SHIFT,
+    THREE_SHIFTS,
     UNNAMED,
     analyze,
     build_daily,
@@ -308,3 +309,72 @@ def test_production_day_and_hour_boundaries():
     assert production_day("2026-11-04", 7 * 3600 + 10 * 60) == "2026-11-04"
     assert production_hour(7 * 3600 + 9 * 60) == 23
     assert production_hour(7 * 3600 + 10 * 60) == 0
+
+
+def test_report_windows_filter_by_clock(tmp_path: Path):
+    root = tmp_path / "WorkLog"
+    (root / "2026-11").mkdir(parents=True)
+    (root / "2026-11" / "2026-11-2.dat").write_bytes(
+        _record(b"A", "08:00:00", 1, 10, "334.00")
+        + _record(b"B", "17:00:00", 2, 10, "334.00")
+        + _record(b"C", "20:00:00", 4, 10, "334.00")
+    )
+    assert analyze(root)["summary"]["pieces"] == 7
+    assert analyze(root, window="admin")["summary"]["pieces"] == 1
+    two_shifts = analyze(root, window="two_shifts")
+    assert two_shifts["summary"]["window"] == "two_shifts"
+    assert two_shifts["summary"]["pieces"] == 7
+    assert {row["shift"]: row["pieces"] for row in two_shifts["shifts"]} == {
+        DAY_SHIFT: 3,
+        NIGHT_SHIFT: 4,
+    }
+
+
+def test_report_windows_keep_production_day_pair_divisor(tmp_path: Path):
+    root = tmp_path / "WorkLog"
+    (root / "2026-11").mkdir(parents=True)
+    (root / "2026-11" / "2026-11-2.dat").write_bytes(
+        _record(b"A", "08:00:00", 800, 60, "334.00")
+        + _record(b"B", "20:00:00", 600, 60, "334.00")
+    )
+    admin = analyze(root, window="admin")
+    assert admin["summary"]["window"] == "admin"
+    assert admin["summary"]["pieces"] == 800
+    assert admin["summary"]["pairs"] == 200.0
+    assert admin["days"]["2026-11-02"].pairs == 200.0
+    assert admin["weekly"][0]["pairs"] == 200.0
+
+
+def test_three_shifts_use_0600_1400_2200_boundaries(tmp_path: Path):
+    assert shift_label(5 * 3600 + 59 * 60 + 59, THREE_SHIFTS) == "Ca 3 22:00-06:00"
+    assert shift_label(6 * 3600, THREE_SHIFTS) == "Ca 1 06:00-14:00"
+    assert shift_label(13 * 3600 + 59 * 60 + 59, THREE_SHIFTS) == "Ca 1 06:00-14:00"
+    assert shift_label(14 * 3600, THREE_SHIFTS) == "Ca 2 14:00-22:00"
+    assert shift_label(21 * 3600 + 59 * 60 + 59, THREE_SHIFTS) == "Ca 2 14:00-22:00"
+    assert shift_label(22 * 3600, THREE_SHIFTS) == "Ca 3 22:00-06:00"
+
+    root = tmp_path / "WorkLog"
+    (root / "2026-11").mkdir(parents=True)
+    (root / "2026-11" / "2026-11-2.dat").write_bytes(
+        _record(b"S1", "08:00:00", 10, 60, "334.00")
+        + _record(b"S2", "15:00:00", 20, 60, "334.00")
+        + _record(b"S3", "23:00:00", 30, 60, "334.00")
+    )
+    (root / "2026-11" / "2026-11-3.dat").write_bytes(
+        _record(b"S3_AM", "05:30:00", 5, 60, "334.00")
+        + _record(b"S1_EARLY", "06:30:00", 7, 60, "334.00")
+    )
+    rows = {row["shift"]: row for row in analyze(root)["three_shifts"]}
+    assert list(rows) == ["Ca 1 06:00-14:00", "Ca 2 14:00-22:00", "Ca 3 22:00-06:00"]
+    assert rows["Ca 1 06:00-14:00"]["pieces"] == 17
+    assert rows["Ca 2 14:00-22:00"]["pieces"] == 20
+    assert rows["Ca 3 22:00-06:00"]["pieces"] == 35
+
+    daily_3 = analyze(root)["daily_three_shifts"]["2026-11-02"]
+    assert [row["shift"] for row in daily_3] == [
+        "Ca 1 06:00-14:00",
+        "Ca 2 14:00-22:00",
+        "Ca 3 22:00-06:00",
+    ]
+    assert [row["pieces"] for row in daily_3] == [17, 20, 35]
+    assert daily_3[0]["window_s"] == 120.0

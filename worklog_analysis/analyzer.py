@@ -20,6 +20,14 @@ SHIFTS = (
     (DAY_SHIFT, DAY_START, NIGHT_START),
     (NIGHT_SHIFT, NIGHT_START, DAY_START),
 )
+THREE_SHIFTS = (
+    ("Ca 1 06:00-14:00", 6 * 3600, 14 * 3600),
+    ("Ca 2 14:00-22:00", 14 * 3600, 22 * 3600),
+    ("Ca 3 22:00-06:00", 22 * 3600, 6 * 3600),
+)
+ADMIN_END = 16 * 3600 + 10 * 60
+REPORT_WINDOWS = {"admin": (DAY_START, ADMIN_END)}
+VALID_WINDOWS = ("full", "two_shifts", "admin")
 GAP_BUCKETS = (
     ("<1 min (handling)", 0, 60),
     ("1-3 min (load/wait)", 60, 180),
@@ -260,11 +268,16 @@ class Gap:
         return self.prev_model != self.next_model
 
 
+class NoWorklogRecordsError(ValueError):
+    pass
+
+
 @dataclass
 class DayStats:
     day: str
     cycles: int = 0
     pieces: float = 0.0
+    pairs_total: float = 0.0
     cut_s: float = 0.0
     feed_mm: float = 0.0
     window_s: float = 0.0
@@ -285,7 +298,7 @@ class DayStats:
 
     @property
     def pairs(self) -> float:
-        return to_pairs(self.pieces, self.pair_threshold)
+        return self.pairs_total if self.pairs_total or not self.pieces else to_pairs(self.pieces, self.pair_threshold)
 
     @property
     def pairs_per_cut_hour(self) -> float | None:
@@ -339,6 +352,7 @@ def build_daily(cycles: list[Cycle], threshold: int = PAIR_THRESHOLD) -> dict[st
         for cycle in items:
             stats.cycles += 1
             stats.pieces += cycle.pieces
+            stats.pairs_total += cycle.pairs
             stats.cut_s += cycle.effective_cut_s
             stats.feed_mm += cycle.feed_mm
             if cycle.effective_cut_s > 0:
@@ -448,9 +462,9 @@ def build_daily_hourly(cycles: list[Cycle]) -> dict[str, list[dict]]:
     return result
 
 
-def shift_label(second: int) -> str:
+def shift_label(second: int, shifts=SHIFTS) -> str:
     clock = second % 86400
-    for label, start, end in SHIFTS:
+    for label, start, end in shifts:
         if start <= end:
             if start <= clock < end:
                 return label
@@ -463,17 +477,17 @@ def shift_day(cycle: Cycle) -> str:
     return cycle.day
 
 
-def build_shifts(cycles: list[Cycle]) -> list[dict]:
-    buckets = {label: {"shift": label, "cycles": 0, "pieces": 0.0, "pairs": 0.0, "cut_s": 0.0, "days": set()} for label, _, _ in SHIFTS}
+def build_shifts(cycles: list[Cycle], shifts=SHIFTS) -> list[dict]:
+    buckets = {label: {"shift": label, "cycles": 0, "pieces": 0.0, "pairs": 0.0, "cut_s": 0.0, "days": set()} for label, _, _ in shifts}
     for cycle in cycles:
-        bucket = buckets[shift_label(cycle.second)]
+        bucket = buckets[shift_label(cycle.second, shifts)]
         bucket["cycles"] += 1
         bucket["pieces"] += cycle.pieces
         bucket["pairs"] += cycle.pairs
         bucket["cut_s"] += cycle.effective_cut_s
         bucket["days"].add(shift_day(cycle))
     rows = []
-    for label, _, _ in SHIFTS:
+    for label, _, _ in shifts:
         bucket = buckets[label]
         active_days = len(bucket["days"])
         rows.append(
@@ -491,6 +505,56 @@ def build_shifts(cycles: list[Cycle]) -> list[dict]:
             }
         )
     return rows
+
+
+def _shift_window_s(items: list[Cycle], day: str, label: str) -> float:
+    if label.startswith("Ca 1"):
+        segments = (
+            [c for c in items if c.file_day == day],
+            [c for c in items if c.file_day != day],
+        )
+        return sum(
+            max(max(c.end_abs for c in seg) - min(c.start_abs for c in seg), 0.0)
+            for seg in segments
+            if seg
+        )
+    return max(max(c.end_abs for c in items) - min(c.start_abs for c in items), 0.0)
+
+
+def build_daily_shifts(cycles: list[Cycle], shifts=SHIFTS) -> dict[str, list[dict]]:
+    by_day: dict[str, list[Cycle]] = defaultdict(list)
+    for cycle in cycles:
+        by_day[cycle.day].append(cycle)
+    result: dict[str, list[dict]] = {}
+    for day, items in sorted(by_day.items()):
+        grouped: dict[str, list[Cycle]] = defaultdict(list)
+        for cycle in items:
+            grouped[shift_label(cycle.second, shifts)].append(cycle)
+        rows = []
+        for label, _, _ in shifts:
+            shift_items = sorted(grouped.get(label, []), key=lambda cycle: cycle.sort_key)
+            if not shift_items:
+                continue
+            pieces = sum(cycle.pieces for cycle in shift_items)
+            pairs = sum(cycle.pairs for cycle in shift_items)
+            cut_s = sum(cycle.effective_cut_s for cycle in shift_items)
+            window_s = _shift_window_s(shift_items, day, label)
+            rows.append(
+                {
+                    "shift": label,
+                    "first": _stamp(shift_items[0]),
+                    "last": _stamp(shift_items[-1]),
+                    "cycles": len(shift_items),
+                    "pieces": pieces,
+                    "pairs": pairs,
+                    "cut_s": cut_s,
+                    "window_s": window_s,
+                    "cut_utilization": cut_s / window_s if window_s else None,
+                    "pairs_per_cut_hour": pairs / (cut_s / 3600) if cut_s else None,
+                }
+            )
+        result[day] = rows
+    return result
 
 
 def build_models(cycles: list[Cycle]) -> list[dict]:
@@ -660,6 +724,7 @@ def analyze(
     threshold: int = PAIR_THRESHOLD,
     start_date: str | None = None,
     end_date: str | None = None,
+    window: str | None = None,
 ) -> dict:
     start = _filter_day(start_date)
     end = _filter_day(end_date)
@@ -668,13 +733,19 @@ def analyze(
         for cycle in load_cycles(worklog_dir, threshold)
         if (not start or cycle.day >= start) and (not end or cycle.day <= end)
     ]
+    if window and window not in VALID_WINDOWS:
+        raise ValueError(f"unknown report window: {window}")
+    if window in REPORT_WINDOWS:
+        window_start, window_end = REPORT_WINDOWS[window]
+        cycles = [cycle for cycle in cycles if window_start <= cycle.second < window_end]
     if not cycles:
-        raise ValueError(f"no worklog records found under {worklog_dir} for {start or 'all'} -> {end or 'latest'}")
+        raise NoWorklogRecordsError(f"no worklog records found under {worklog_dir} for {start or 'all'} -> {end or 'latest'}")
     days = build_daily(cycles, threshold)
     summary = build_summary(cycles, days)
     summary["pair_threshold"] = threshold
     summary["start_date"] = start
     summary["end_date"] = end
+    summary["window"] = window or "full"
     summary["worklog"] = str(worklog_dir)
     return {
         "cycles": cycles,
@@ -682,6 +753,9 @@ def analyze(
         "hourly": build_hourly(cycles),
         "daily_hours": build_daily_hourly(cycles),
         "shifts": build_shifts(cycles),
+        "three_shifts": build_shifts(cycles, THREE_SHIFTS),
+        "daily_shifts": build_daily_shifts(cycles),
+        "daily_three_shifts": build_daily_shifts(cycles, THREE_SHIFTS),
         "models": build_models(cycles),
         "gap_buckets": build_gap_buckets(days),
         "changeovers": build_changeovers(days),

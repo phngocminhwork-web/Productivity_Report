@@ -12,6 +12,7 @@ from openpyxl.utils import get_column_letter
 from .analyzer import (
     CHANGEOVER_MAX_S,
     DayStats,
+    NoWorklogRecordsError,
     analyze,
     machine_date_range,
     pair_threshold,
@@ -66,12 +67,49 @@ def _num(value: float | None, digits: int = 1) -> float | None:
     return round(value, digits) if value is not None else None
 
 
-def empty_report_data(machine: str = MACHINE) -> dict:
+def _shift_payload(rows: list[dict]) -> list[dict]:
+    return [
+        {
+            "shift": row["shift"],
+            "active_days": row["active_days"],
+            "cycles": row["cycles"],
+            "pieces": round(row["pieces"]),
+            "pairs": round(row["pairs"], 1),
+            "cut_h": round(row["cut_s"] / 3600, 1),
+            "pcs_per_day": _num(row["pieces_per_active_day"]),
+            "pairs_per_day": _num(row["pairs_per_active_day"]),
+        }
+        for row in rows
+    ]
+
+
+def _daily_shift_payload(rows_by_day: dict[str, list[dict]]) -> dict[str, list[dict]]:
     return {
-        "machine": {"id": machine, "pair_threshold": 650},
+        day: [
+            {
+                "shift": row["shift"],
+                "first": row["first"],
+                "last": row["last"],
+                "cycles": row["cycles"],
+                "pieces": round(row["pieces"]),
+                "pairs": round(row["pairs"], 1),
+                "cut_h": round(row["cut_s"] / 3600, 2),
+                "cut_util_pct": _num((row["cut_utilization"] or 0) * 100),
+                "pairs_per_cut_h": _num(row["pairs_per_cut_hour"]),
+            }
+            for row in rows
+        ]
+        for day, rows in rows_by_day.items()
+    }
+
+
+def empty_report_data(machine: str = MACHINE, window: str | None = None) -> dict:
+    return {
+        "machine": {"id": machine, "pair_threshold": pair_threshold(machine)},
         "period": {
             "start": None,
             "end": None,
+            "window": window or "full",
             "first_day": None,
             "last_day": None,
             "calendar_days": 0,
@@ -102,6 +140,9 @@ def empty_report_data(machine: str = MACHINE) -> dict:
         "daily_hours": {},
         "models": [],
         "shifts": [],
+        "shifts_3": [],
+        "daily_shifts": {},
+        "daily_shifts_3": {},
         "weekly": [],
         "gap_buckets": [],
         "changeovers": {
@@ -122,16 +163,26 @@ def build_report_data(
     machine: str = MACHINE,
     start_date: str | None = None,
     end_date: str | None = None,
+    window: str | None = None,
 ) -> dict:
     default_start, default_end = machine_date_range(machine)
-    data = _enrich(
-        analyze(
-            worklog_dir,
-            pair_threshold(machine),
-            start_date or default_start,
-            end_date or default_end,
+    effective_start = start_date or default_start
+    effective_end = end_date or default_end
+    try:
+        data = _enrich(
+            analyze(
+                worklog_dir,
+                pair_threshold(machine),
+                effective_start,
+                effective_end,
+                window=window,
+            )
         )
-    )
+    except NoWorklogRecordsError:
+        payload = empty_report_data(machine, window=window)
+        payload["period"]["start"] = effective_start
+        payload["period"]["end"] = effective_end
+        return payload
     summary = data["summary"]
     daily = []
     for stats in data["days"].values():
@@ -185,11 +236,27 @@ def build_report_data(
             "changeover": gap.changeover,
         }
 
+    def shift_payload(rows: list[dict]) -> list[dict]:
+        return [
+            {
+                "shift": row["shift"],
+                "active_days": row["active_days"],
+                "cycles": row["cycles"],
+                "pieces": round(row["pieces"]),
+                "pairs": round(row["pairs"], 1),
+                "cut_h": round(row["cut_s"] / 3600, 1),
+                "pcs_per_day": _num(row["pieces_per_active_day"]),
+                "pairs_per_day": _num(row["pairs_per_active_day"]),
+            }
+            for row in rows
+        ]
+
     return {
         "machine": {"id": machine, "pair_threshold": summary["pair_threshold"]},
         "period": {
             "start": summary.get("start_date"),
             "end": summary.get("end_date"),
+            "window": summary.get("window", "full"),
             "first_day": summary["first_day"],
             "last_day": summary["last_day"],
             "calendar_days": summary["calendar_days"],
@@ -229,19 +296,10 @@ def build_report_data(
             }
             for row in data["models"]
         ],
-        "shifts": [
-            {
-                "shift": row["shift"],
-                "active_days": row["active_days"],
-                "cycles": row["cycles"],
-                "pieces": round(row["pieces"]),
-                "pairs": round(row["pairs"], 1),
-                "cut_h": round(row["cut_s"] / 3600, 1),
-                "pcs_per_day": _num(row["pieces_per_active_day"]),
-                "pairs_per_day": _num(row["pairs_per_active_day"]),
-            }
-            for row in data["shifts"]
-        ],
+        "shifts": _shift_payload(data["shifts"]),
+        "shifts_3": _shift_payload(data["three_shifts"]),
+        "daily_shifts": _daily_shift_payload(data["daily_shifts"]),
+        "daily_shifts_3": _daily_shift_payload(data["daily_three_shifts"]),
         "weekly": [
             {
                 "week": row["week"],

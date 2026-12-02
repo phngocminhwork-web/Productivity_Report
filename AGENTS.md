@@ -15,10 +15,12 @@
 - Panel Dừng máy dùng chung `state.hourDay` từ “Chi tiết theo giờ”, lọc gap `>= 3 phút`, hiển thị `start_at → end_at · duration`.
 - Không thêm tính năng ngoài phạm vi yêu cầu; ưu tiên tận dụng helper/API có sẵn.
 - Khi xuất dữ liệu theo ca, dùng các cột `may`, `ngay`, `ca`, `thoi_gian_may_chay`, `thoi_gian_may_dung`, `san_luong_thuc_te`; `san_luong_thuc_te` là `WorkCount`, không thay bằng `pairs`.
-- Ca 1 từ 07:00–14:00; Ca 2 từ 14:00–22:00; Ca 3 từ 22:00–07:00 hôm sau; `ngay` của ca 3 là ngày bắt đầu ca, không thay đổi ngày sản xuất `07:10 → 07:10`.
+- Xuất dữ liệu theo ca (`bao_cao_ca.csv`): Ca 1 từ 07:00–14:00; Ca 2 từ 14:00–22:00; Ca 3 từ 22:00–07:00 hôm sau; `ngay` của ca 3 là ngày bắt đầu ca, không thay đổi ngày sản xuất `07:10 → 07:10`.
+- Filter Phạm vi (`window`): `full` (`3 ca`, mặc định), `two_shifts` (`2 ca`: `Ngày 07:10–19:10`, `Đêm 19:10–07:10`), `admin` (`Hành chính 07:10–16:10`); lọc theo `RecordTime`, giữ nguyên divisor đôi theo tổng chi tiết của cả ngày sản xuất, và trả payload rỗng (`200 OK`) khi phạm vi hợp lệ không có record.
+- Khi chọn filter `3 ca` (`full`), giao diện web thể hiện theo 3 ca (`shifts_3`): `Ca 1 06:00–14:00`, `Ca 2 14:00–22:00`, `Ca 3 22:00–06:00`; khi chọn `2 ca` (`two_shifts`), thể hiện theo 2 ca `Ngày 07:10–19:10` / `Đêm 19:10–07:10` (giữ nguyên `SHIFTS` Ngày/Đêm cho báo cáo HTML/Excel tĩnh).
 
 ## Lệnh verify
-- Python: `& "C:\Users\LEAN20\Documents\EM_Data\productivity_app\.venv\Scripts\python.exe" -m pytest worklog_analysis/tests productivity_web/tests -q`
+- Python: `& ".\.venv\Scripts\python.exe" -m pytest worklog_analysis/tests productivity_web/tests -q`
 - JS syntax: `node --check productivity_web\static\app.js`
 - Browser QA: `node "C:\Users\LEAN20\.claude\skills\browser-automation\browser.mjs" "http://127.0.0.1:8765/" --wait ".kpi" --script "C:\Users\LEAN20\AppData\Local\Temp\opencode\qa_productivity_web.mjs"`
 - Hallmark lint: `node "C:\Users\LEAN20\.agents\skills\hallmark\scripts\sloplint.mjs" productivity_web\static --genre modern-minimal --scope app --render --url "http://127.0.0.1:8765/" --kept`
@@ -32,4 +34,5 @@
 - `pytest` xanh, `node --check` OK.
 - Browser QA: 0 console error, 0 failed request, desktop/mobile không overflow.
 - Đổi ngày ở “Chi tiết theo giờ” phải đổi cả bảng Dừng máy.
+- Đổi “Phạm vi” (`3 ca` / `2 ca` / `Hành chính`) tự động cập nhật dữ liệu đúng khung giờ; khi chọn `3 ca` hiển thị theo `Ca 1 06:00–14:00`, `Ca 2 14:00–22:00`, `Ca 3 22:00–06:00`; khi chọn `2 ca` hiển thị theo `Ngày 07:10–19:10` / `Đêm 19:10–07:10`.
 - Giữ `.hallmark/compare.html` khi chạy Hallmark redesign; không xóa artifact so sánh.

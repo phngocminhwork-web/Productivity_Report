@@ -6,6 +6,10 @@ def test_root_renders_new_productivity_site(client):
     assert response.status_code == 200
     assert "Productivity // EM Data" in response.text
     assert 'id="reportRoot"' in response.text
+    assert 'data-view="daily">Ngày &amp; giờ<' in response.text
+    assert 'data-view="hourly"' not in response.text
+    assert 'value="two_shifts">2 ca<' in response.text
+    assert 'value="overtime"' not in response.text
     assert "iframe" not in response.text
 
 
@@ -122,4 +126,59 @@ def test_report_endpoint_rejects_unknown_machine(client):
 
 def test_report_endpoint_rejects_bad_date(client):
     response = client.get("/api/report", params={"machine": "EM_06", "start": "02-11-2026"})
+    assert response.status_code == 400
+
+
+def test_report_endpoint_honors_window(client, worklog):
+    full = client.get("/api/report", params={"machine": "EM06", "window": "full"}).json()
+    two_shifts = client.get("/api/report", params={"machine": "EM06", "window": "two_shifts"}).json()
+    admin = client.get("/api/report", params={"machine": "EM06", "window": "admin"}).json()
+    assert full["period"]["window"] == "full"
+    assert two_shifts["period"]["window"] == "two_shifts"
+    assert admin["period"]["window"] == "admin"
+    assert full["kpis"]["pieces"] == 14
+    assert two_shifts["kpis"]["pieces"] == 14
+    assert admin["kpis"]["pieces"] == 10
+    assert [row["hour"] for row in admin["daily_hours"]["2026-11-02"]] == [7]
+    assert admin["gaps_by_day"] == {}
+    assert {row["shift"]: row["pieces"] for row in two_shifts["shifts"]} == {
+        "Ngày 07:10-19:10": 10,
+        "Đêm 19:10-07:10": 4,
+    }
+    assert {row["shift"]: row["pieces"] for row in two_shifts["daily_shifts"]["2026-11-02"]} == {
+        "Ngày 07:10-19:10": 10,
+        "Đêm 19:10-07:10": 4,
+    }
+    assert {row["shift"]: row["pieces"] for row in full["daily_shifts_3"]["2026-11-02"]} == {
+        "Ca 1 06:00-14:00": 10,
+        "Ca 3 22:00-06:00": 4,
+    }
+    shifts_3 = {row["shift"]: row["pieces"] for row in full["shifts_3"]}
+    assert shifts_3 == {
+        "Ca 1 06:00-14:00": 10,
+        "Ca 2 14:00-22:00": 0,
+        "Ca 3 22:00-06:00": 4,
+    }
+
+
+def test_report_endpoint_returns_empty_payload_when_window_has_no_records(client, tmp_path):
+    folder = tmp_path / "20261127_EM06" / "WorkLog" / "2026-11"
+    folder.mkdir(parents=True)
+    night_only = (
+        b"Detail\t" + b'{"data":[["R",4]]}'
+        + b"\tFeedLength\t334\tFileName\tMODEL B"
+        + b"\tRecordTime\t21:00:00\tWorkCount\t4"
+        + b"\tWorkMode\t1\tWorkTime\t60\t\t\r\n"
+    )
+    (folder / "2026-11-2.dat").write_bytes(night_only)
+    response = client.get("/api/report", params={"machine": "EM06", "window": "admin"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["period"]["window"] == "admin"
+    assert payload["kpis"]["pieces"] == 0
+    assert payload["daily"] == []
+
+
+def test_report_endpoint_rejects_unknown_window(client):
+    response = client.get("/api/report", params={"machine": "EM06", "window": "bad"})
     assert response.status_code == 400

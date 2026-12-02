@@ -112,6 +112,7 @@ def test_report_endpoint_returns_structured_json(client, worklog):
 
 
 def test_shift_csv_download(client, tmp_path):
+    assert client.get("/bao_cao_ca.csv").status_code == 404
     (tmp_path / "bao_cao_ca.csv").write_text("may,ngay,ca\nEM_06,2026-11-02,Ca 1\n", encoding="utf-8-sig")
     response = client.get("/bao_cao_ca.csv")
     assert response.status_code == 200

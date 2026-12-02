@@ -19,6 +19,8 @@ button:disabled, input:disabled, select:disabled, button[aria-disabled="true"] {
 .topbar-meta { display: flex; align-items: center; gap: var(--space-sm); flex: 0 0 auto; color: var(--color-header-muted); font: 600 11px var(--font-outlier); }
 .live-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; color: var(--color-cool); font: 600 10px var(--font-display); white-space: nowrap; }
 .live-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-live); }
+.live-chip.error { color: var(--color-bad); border-color: var(--color-bad); }
+.live-chip.error::before { background: var(--color-bad); }
 .theme-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: none; color: var(--color-on-dark); font: 600 10px var(--font-display); white-space: nowrap; transition: border-color var(--dur-short) var(--ease-soft), color var(--dur-short) var(--ease-soft); }
 .theme-toggle:hover { border-color: var(--color-cool); color: var(--color-cool); }
 .theme-toggle::before { content: ""; width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }

@@ -47,6 +47,12 @@ function toast(message) {
   toast.timer = setTimeout(() => { node.hidden = true; }, 4000);
 }
 
+function apiStatus(ok) {
+  const chip = el('apiChip');
+  chip.textContent = ok ? 'API live' : 'API lỗi';
+  chip.classList.toggle('error', !ok);
+}
+
 function panel(title, note, body, id = '') {
   return `<article class="panel"${id ? ` id="${esc(id)}"` : ''}><div class="panel-head"><h3>${esc(title)}</h3><small>${esc(note)}</small></div><div class="panel-body">${body}</div></article>`;
 }
@@ -186,13 +192,13 @@ function shareBarChart(models) {
   if (!total) return '<p class="empty">Chưa có dữ liệu mã hàng.</p>';
   const segments = rows.map((row, index) => {
     const width = (Number(row.pieces) || 0) / total * 100;
-    return `<i class="share-segment share-${index + 1}" style="width:${width.toFixed(2)}%" title="${esc(row.model)}, ${fmtPct(row.share_pct)}, ${fmt(row.pieces)} chi tiết"></i>`;
+    return `<i class="share-segment share-${index + 1}" aria-hidden="true" style="width:${width.toFixed(2)}%" title="${esc(row.model)}, ${fmtPct(row.share_pct)}, ${fmt(row.pieces)} chi tiết"></i>`;
   }).join('');
   const shown = rows.reduce((sum, row) => sum + (Number(row.pieces) || 0), 0);
   const other = Math.max(0, total - shown) / total * 100;
-  const otherSegment = other > 0 ? `<i class="share-segment share-other" style="width:${other.toFixed(2)}%" title="Khác, ${fmtPct(other)}, ${fmt(total - shown)} chi tiết"></i>` : '';
-  const legend = rows.map((row, index) => `<div class="share-row" title="${esc(row.model)}, ${fmt(row.pieces)} chi tiết"><i class="share-${index + 1}"></i><span>${esc(row.model)}</span><b>${fmtPct(row.share_pct)}, ${fmt(row.pieces)}</b></div>`).join('');
-  const otherLegend = other > 0 ? `<div class="share-row"><i class="share-other"></i><span>Khác</span><b>${fmtPct(other)}, ${fmt(total - shown)}</b></div>` : '';
+  const otherSegment = other > 0 ? `<i class="share-segment share-other" aria-hidden="true" style="width:${other.toFixed(2)}%" title="Khác, ${fmtPct(other)}, ${fmt(total - shown)} chi tiết"></i>` : '';
+  const legend = rows.map((row, index) => `<div class="share-row" title="${esc(row.model)}, ${fmt(row.pieces)} chi tiết"><i class="share-${index + 1}" aria-hidden="true"></i><span>${esc(row.model)}</span><b>${fmtPct(row.share_pct)}, ${fmt(row.pieces)}</b></div>`).join('');
+  const otherLegend = other > 0 ? `<div class="share-row"><i class="share-other" aria-hidden="true"></i><span>Khác</span><b>${fmtPct(other)}, ${fmt(total - shown)}</b></div>` : '';
   return `<div class="chart-scroll chart-zoomable" role="region" aria-label="Cơ cấu mã hàng, có thể phóng to" tabindex="0">${zoomControls('cơ cấu mã hàng')}<div class="share-chart" role="img" aria-label="Cơ cấu ${rows.length} mã hàng, lớn nhất ${esc(rows[0].model)} ${fmtPct(rows[0].share_pct)}"><div class="share-total">${segments}${otherSegment}</div><div class="share-legend">${legend}${otherLegend}</div></div></div>`;
 }
 
@@ -205,7 +211,7 @@ function hbarChart(items, options = {}) {
     const value = Number(row.value) || 0;
     const width = (value / max * 100).toFixed(1);
     const tip = row.title || `${row.label}, ${fmt(value, digits)}, ${width}% đỉnh`;
-    return `<div class="hbar-row" title="${esc(tip)}"><span>${esc(row.label)}</span><div class="hbar-track"><i style="width:${width}%"></i></div><b>${fmt(value, digits)}</b></div>`;
+    return `<div class="hbar-row" title="${esc(tip)}"><span>${esc(row.label)}</span><div class="hbar-track"><i aria-hidden="true" style="width:${width}%"></i></div><b>${fmt(value, digits)}</b></div>`;
   }).join('');
   const title = options.title || 'Biểu đồ thanh ngang';
   return `<div class="chart-scroll chart-zoomable" role="region" aria-label="${esc(title)}, có thể phóng to" tabindex="0">${zoomControls(title)}<div class="hbar-chart" role="img" aria-label="${esc(title)}: ${rows.length} mục, cao nhất ${fmt(max, digits)}"><div class="hbar-scale"><span>0</span><span>${fmt(max, digits)}</span></div>${rowsHtml}</div></div>`;
@@ -307,7 +313,7 @@ function setupNav() {
 
 function modelsPanel(models) {
   const marking = isMarking();
-  const rows = models.map(row => `<tr><td><span class="model-track"><i style="width:${Math.min(row.share_pct, 100).toFixed(1)}%"></i></span>${esc(row.model)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs, 1)}</td>`}<td class="num">${fmtPct(row.share_pct)}</td><td class="num">${fmt(row.cut_h, 1)}</td></tr>`);
+  const rows = models.map(row => `<tr><td><span class="model-track"><i aria-hidden="true" style="width:${Math.min(row.share_pct, 100).toFixed(1)}%"></i></span>${esc(row.model)}</td><td class="num">${fmt(row.cycles)}</td><td class="num">${fmt(row.pieces)}</td>${marking ? '' : `<td class="num">${fmt(row.pairs, 1)}</td>`}<td class="num">${fmtPct(row.share_pct)}</td><td class="num">${fmt(row.cut_h, 1)}</td></tr>`);
   const modelLabel = marking ? 'Sản phẩm' : 'Mã hàng';
   const headers = marking ? [modelLabel, 'Lượt phun', 'Sản phẩm', 'Tỷ trọng', 'Giờ phun'] : [modelLabel, 'Lượt cắt', 'Chi tiết', 'Pairs', 'Tỷ trọng', 'Cắt h'];
   return panel(marking ? 'Cơ cấu sản phẩm' : 'Cơ cấu mã hàng', marking ? 'Theo sản phẩm' : 'Theo mã hàng', chartCaption(marking ? 'Cơ cấu sản phẩm' : 'Cơ cấu mã hàng', `${fmt(models.length)} ${marking ? 'sản phẩm' : 'mã'}, hiển thị ${Math.min(models.length, 8)} đầu`) + shareBarChart(models) + table(headers, rows, marking ? 'Cơ cấu sản phẩm' : 'Cơ cấu mã hàng'), 'modelPanel');
@@ -445,9 +451,11 @@ async function loadReport() {
       state.workingShifts = [];
     }
     renderReport(payload);
+    apiStatus(true);
   } catch (error) {
     state.data = null;
     resetTray('Lỗi');
+    apiStatus(false);
     el('reportRoot').innerHTML = `<div class="state-box error">Không tải được báo cáo: ${esc(error.message)}</div>`;
     toast(`Lỗi tải báo cáo: ${error.message}`);
   }
@@ -497,6 +505,7 @@ async function boot() {
     await loadMachines();
     await loadReport();
   } catch (error) {
+    apiStatus(false);
     el('reportRoot').innerHTML = `<div class="state-box error">Không khởi tạo được console: ${esc(error.message)}</div>`;
     toast(error.message);
   }

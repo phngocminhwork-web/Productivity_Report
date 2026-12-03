@@ -183,3 +183,29 @@ def test_report_endpoint_returns_empty_payload_when_window_has_no_records(client
 def test_report_endpoint_rejects_unknown_window(client):
     response = client.get("/api/report", params={"machine": "EM06", "window": "bad"})
     assert response.status_code == 400
+
+
+def test_auto_marking_includes_latest_days_and_supports_filters(client):
+    full = client.get("/api/report", params={"machine": "AM01"}).json()
+    assert full["period"]["last_day"] == "2026-12-03"
+    assert len(full["shifts_3"]) == 3
+    assert "2026-12-02" in full["daily_shifts_3"]
+    assert "2026-12-03" in full["daily_shifts"]
+
+    filtered = client.get(
+        "/api/report",
+        params={"machine": "AM01", "start": "2026-12-02", "end": "2026-12-03", "window": "admin"},
+    )
+    assert filtered.status_code == 200
+    f_payload = filtered.json()
+    assert f_payload["period"]["window"] == "admin"
+    assert [row["date"] for row in f_payload["daily"]] == ["2026-12-02", "2026-12-03"]
+    assert f_payload["kpis"]["pieces"] == 597
+
+    empty = client.get(
+        "/api/report",
+        params={"machine": "AM01", "start": "2020-01-01", "end": "2020-01-02"},
+    )
+    assert empty.status_code == 200
+    assert empty.json()["kpis"]["pieces"] == 0
+    assert empty.json()["daily"] == []

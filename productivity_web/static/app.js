@@ -1,4 +1,4 @@
-const state = { machines: [], data: null, hourDay: '', view: 'overview', workingShifts: [], collapsedDays: new Set() };
+const state = { machines: [], data: null, hourDay: '', gapScope: 'day', view: 'overview', workingShifts: [], collapsedDays: new Set() };
 const WINDOW_META = {
   full: { label: '3 ca', range: '07:10→07:10' },
   two_shifts: { label: '2 ca', range: '07:10–19:10 · 19:10–07:10' },
@@ -218,14 +218,15 @@ function hbarChart(items, options = {}) {
   if (!rows.length) return '<p class="empty">Chưa có dữ liệu biểu đồ.</p>';
   const max = Math.max(...rows.map(row => Number(row.value) || 0), 1);
   const digits = options.digits || 0;
+  const suffix = options.unit ? ` ${esc(options.unit)}` : '';
   const rowsHtml = rows.map(row => {
     const value = Number(row.value) || 0;
     const width = (value / max * 100).toFixed(1);
-    const tip = row.title || `${row.label}, ${fmt(value, digits)}, ${width}% đỉnh`;
-    return `<div class="hbar-row" title="${esc(tip)}"><span>${esc(row.label)}</span><div class="hbar-track"><i aria-hidden="true" style="width:${width}%"></i></div><b>${fmt(value, digits)}</b></div>`;
+    const tip = row.title || `${row.label}, ${fmt(value, digits)}${suffix}, ${width}% đỉnh`;
+    return `<div class="hbar-row" title="${esc(tip)}"><span>${esc(row.label)}</span><div class="hbar-track"><i aria-hidden="true" style="width:${width}%"></i></div><b>${fmt(value, digits)}${suffix}</b></div>`;
   }).join('');
   const title = options.title || 'Biểu đồ thanh ngang';
-  return `<div class="chart-scroll chart-zoomable" role="region" aria-label="${esc(title)}, có thể phóng to" tabindex="0">${zoomControls(title)}<div class="hbar-chart" role="img" aria-label="${esc(title)}: ${rows.length} mục, cao nhất ${fmt(max, digits)}"><div class="hbar-scale"><span>0</span><span>${fmt(max, digits)}</span></div>${rowsHtml}</div></div>`;
+  return `<div class="chart-scroll chart-zoomable" role="region" aria-label="${esc(title)}, có thể phóng to" tabindex="0">${zoomControls(title)}<div class="hbar-chart" role="img" aria-label="${esc(title)}: ${rows.length} mục, cao nhất ${fmt(max, digits)}${suffix}"><div class="hbar-scale"><span>0</span><span>${fmt(max, digits)}${suffix}</span></div>${rowsHtml}</div></div>`;
 }
 
 function isMarking() {
@@ -248,9 +249,11 @@ function shiftRangeNote(payload = state.data) {
 }
 
 function selectHourDay(day) {
-  if (!day || state.hourDay === day) return;
+  if (!day || (state.hourDay === day && state.gapScope === 'day')) return;
+  state.gapScope = 'day';
   state.hourDay = day;
   if (el('hourDay')) el('hourDay').value = day;
+  if (el('stopDay')) el('stopDay').value = day;
   document.querySelectorAll('#dailyPanel tr.daily-row[data-day]').forEach(row => {
     row.classList.toggle('is-selected', row.dataset.day === day);
   });
@@ -375,19 +378,27 @@ function renderGapTable() {
   const target = el('gapTable');
   const marking = isMarking();
   if (!target || !state.data) return;
-  const gaps = (state.data.gaps_by_day || {})[state.hourDay] || [];
+  const period = state.data.period || {};
+  const useRange = state.gapScope === 'range';
+  const gaps = useRange
+    ? Object.values(state.data.gaps_by_day || {}).flat().sort((a, b) => String(b.start_at || '').localeCompare(String(a.start_at || '')))
+    : ((state.data.gaps_by_day || {})[state.hourDay] || []);
   const rows = gaps.map(row => `<tr><td class="num">${esc(row.start_at)}</td><td class="num">${esc(row.end_at)}</td><td class="num">${formatDuration(row.seconds)}</td><td>${esc(row.prev_model)}</td><td>${esc(row.next_model)}</td><td>${row.changeover ? `<span class="tag change">${marking ? 'Đổi sản phẩm' : 'Đổi mã'}</span>` : `<span class="tag">${marking ? 'Cùng sản phẩm' : 'Cùng mã'}</span>`}</td></tr>`);
   const totalSeconds = gaps.reduce((sum, row) => sum + (Number(row.seconds) || 0), 0);
   const changeovers = gaps.filter(row => row.changeover).length;
   const detail = marking ? `${fmt(gaps.length)} lần dừng, ${formatDuration(totalSeconds)}` : `${fmt(gaps.length)} lần dừng, ${formatDuration(totalSeconds)}, ${fmt(changeovers)} đổi mã`;
-  const chartData = gaps.slice(0, 10).map(row => ({
-    label: String(row.start_at || '').slice(11, 16),
+  const chartSource = useRange ? [...gaps].sort((a, b) => (Number(b.seconds) || 0) - (Number(a.seconds) || 0)) : gaps;
+  const chartData = chartSource.slice(0, 10).map(row => ({
+    label: String(row.start_at || '').slice(useRange ? 5 : 11, 16),
     value: row.minutes,
     title: `${row.start_at} → ${row.end_at}, ${formatDuration(row.seconds)}`,
   }));
+  const scopeLabel = useRange && period.first_day !== period.last_day
+    ? `${period.first_day || '—'} → ${period.last_day || '—'}`
+    : (useRange ? (period.first_day || state.hourDay) : state.hourDay);
   const chart = gaps.length
-    ? chartCaption(`Dừng máy, ${state.hourDay}`, detail) + hbarChart(chartData, { title: 'Thời gian dừng' })
-    : `<p class="empty">Không có lần dừng ≥ 3 phút trong ngày này.</p>`;
+    ? chartCaption(`Dừng máy, ${scopeLabel}`, detail) + hbarChart(chartData, { title: 'Thời gian dừng', unit: 'phút' })
+    : `<p class="empty">${useRange ? 'Không có lần dừng ≥ 3 phút trong khoảng ngày đã lọc.' : 'Không có lần dừng ≥ 3 phút trong ngày này.'}</p>`;
   target.innerHTML = chart + (gaps.length ? table(['Bắt đầu', 'Kết thúc', 'Thời lượng', 'Trước', 'Sau', 'Loại'], rows, 'Dừng máy theo ngày') : '');
 }
 
@@ -426,8 +437,13 @@ function modelsPanel(models) {
   return panel(marking ? 'Cơ cấu sản phẩm' : 'Cơ cấu mã hàng', marking ? 'Theo sản phẩm' : 'Theo mã hàng', chartCaption(marking ? 'Cơ cấu sản phẩm' : 'Cơ cấu mã hàng', `${fmt(models.length)} ${marking ? 'sản phẩm' : 'mã'}, hiển thị ${Math.min(models.length, 8)} đầu`) + shareBarChart(models) + table(headers, rows, marking ? 'Cơ cấu sản phẩm' : 'Cơ cấu mã hàng'), 'modelPanel');
 }
 
-function stopPanel() {
-  return panel('Dừng máy', 'Theo ngày, từ 3 phút', '<div id="gapTable"></div>', 'stopPanel');
+function stopPanel(payload) {
+  const days = Object.keys(payload?.daily_hours || {}).sort().reverse();
+  const selected = state.gapScope === 'range' ? '' : state.hourDay;
+  const picker = days.length
+    ? `<div class="section-bar"><h4>Lọc theo ngày</h4><label><select id="stopDay" class="day-select" aria-label="Chọn ngày dừng máy"><option value=""${selected === '' ? ' selected' : ''}>Tất cả ngày (${days.length})</option>${days.map(day => `<option value="${esc(day)}"${day === selected ? ' selected' : ''}>${esc(day)}</option>`).join('')}</select></label></div>`
+    : '';
+  return panel('Dừng máy', 'Theo ngày, từ 3 phút', `${picker}<div id="gapTable"></div>`, 'stopPanel');
 }
 
 function parseCsv(text) {
@@ -507,7 +523,7 @@ function renderReport(payload) {
     view('trend', `<div class="board-row even">${shiftPanel(shiftRows, { note: shiftNote })}${weekPanel(payload.weekly || [])}</div>`),
     view('model', modelsPanel(payload.models || [])),
     view('daily', `<div class="board-row">${dailyPanel(payload)}${workingShiftPanel(payload)}</div>`),
-    view('stop', stopPanel()),
+    view('stop', stopPanel(payload)),
   ].join('');
   el('ringFill')?.style.setProperty('--ring', `${Math.min(Math.max(Number(kpis.cut_util_pct) || 0, 0), 100)}%`);
   setText('ringValue', fmtPct(kpis.cut_util_pct));
@@ -524,6 +540,14 @@ function renderReport(payload) {
   renderDayViews();
   setupNav();
   el('hourDay')?.addEventListener('change', event => selectHourDay(event.target.value));
+  el('stopDay')?.addEventListener('change', event => {
+    if (!event.target.value) {
+      state.gapScope = 'range';
+      renderGapTable();
+      return;
+    }
+    selectHourDay(event.target.value);
+  });
   el('dailyPanel')?.addEventListener('click', event => {
     const toggle = event.target.closest('[data-toggle-day]');
     if (toggle) {
@@ -545,7 +569,7 @@ async function loadMachines() {
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(machine);
   });
-  el('machineSelect').innerHTML = [...groups].map(([group, machines]) => `<optgroup label="${esc(group)}">${machines.map(machine => `<option value="${esc(machine.id)}">${esc(machine.name)}, ${esc(machine.source)}</option>`).join('')}</optgroup>`).join('');
+  el('machineSelect').innerHTML = [...groups].map(([group, machines]) => `<optgroup label="${esc(group)}">${machines.map(machine => `<option value="${esc(machine.id)}">${esc(machine.name)}</option>`).join('')}</optgroup>`).join('');
   el('machineDeck').innerHTML = [...groups].map(([group, machines]) => `<div class="machine-group"><span class="machine-group-label">${esc(group)}</span><div class="machine-group-items">${machines.map(machine => `<button class="machine-unit${machine.status === 'empty' ? ' muted' : ''}" type="button" data-machine="${esc(machine.id)}" aria-pressed="false" title="${machine.status === 'empty' ? 'Chưa có WorkLog' : 'Worklog trực tiếp'}"><b>${esc(machine.name)}</b><small>${esc(machine.source)}</small><em>${machine.status === 'empty' ? 'Chưa có dữ liệu' : 'Worklog trực tiếp'}</em></button>`).join('')}</div></div>`).join('');
   el('machineSelect').value = 'EM_06';
   markActiveMachine();
@@ -566,6 +590,7 @@ function resetTray(status = '—') {
 }
 
 async function loadReport() {
+  state.gapScope = 'range';
   markActiveMachine();
   resetTray('Đang tải…');
   el('reportRoot').innerHTML = '<div class="state-box">Đang tải dữ liệu báo cáo…</div>';
@@ -621,6 +646,8 @@ async function boot() {
   setInterval(clock, 1000);
   el('machineSelect').addEventListener('change', loadReport);
   el('windowSelect').addEventListener('change', loadReport);
+  el('startDate').addEventListener('change', loadReport);
+  el('endDate').addEventListener('change', loadReport);
   el('applyBtn').addEventListener('click', loadReport);
   el('printBtn').addEventListener('click', () => window.print());
   el('machineDeck').addEventListener('click', event => {

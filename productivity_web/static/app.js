@@ -388,11 +388,18 @@ function renderGapTable() {
   const changeovers = gaps.filter(row => row.changeover).length;
   const detail = marking ? `${fmt(gaps.length)} lần dừng, ${formatDuration(totalSeconds)}` : `${fmt(gaps.length)} lần dừng, ${formatDuration(totalSeconds)}, ${fmt(changeovers)} đổi mã`;
   const chartSource = useRange ? [...gaps].sort((a, b) => (Number(b.seconds) || 0) - (Number(a.seconds) || 0)) : gaps;
-  const chartData = chartSource.slice(0, 10).map(row => ({
-    label: String(row.start_at || '').slice(useRange ? 5 : 11, 16),
-    value: row.minutes,
-    title: `${row.start_at} → ${row.end_at}, ${formatDuration(row.seconds)}`,
-  }));
+  const chartData = chartSource.slice(0, 10).map(row => {
+    const startStr = String(row.start_at || '');
+    const endStr = String(row.end_at || '');
+    const sameDay = startStr.slice(0, 10) === endStr.slice(0, 10);
+    const startLabel = useRange ? startStr.slice(5, 16) : startStr.slice(11, 16);
+    const endLabel = (useRange && !sameDay) ? endStr.slice(5, 16) : endStr.slice(11, 16);
+    return {
+      label: `${startLabel} → ${endLabel}`,
+      value: row.minutes,
+      title: `${row.start_at} → ${row.end_at}, ${formatDuration(row.seconds)}`,
+    };
+  });
   const scopeLabel = useRange && period.first_day !== period.last_day
     ? `${period.first_day || '—'} → ${period.last_day || '—'}`
     : (useRange ? (period.first_day || state.hourDay) : state.hourDay);

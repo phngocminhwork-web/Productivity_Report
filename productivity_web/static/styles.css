@@ -141,7 +141,7 @@ input:focus, select:focus { outline: 2px solid var(--color-focus-ring); }
 
 .hbar-chart { display: grid; gap: 8px; margin-bottom: var(--space-md); }
 .hbar-scale { display: flex; justify-content: space-between; color: var(--color-muted); font: 500 11px var(--font-outlier); }
-.hbar-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) 56px; gap: var(--space-xs); align-items: center; font: 500 11px var(--font-display); }
+.hbar-row { display: grid; grid-template-columns: 156px minmax(0, 1fr) 64px; gap: var(--space-xs); align-items: center; font: 500 11px var(--font-display); }
 .hbar-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-muted); }
 .hbar-track { height: 12px; border-radius: 999px; background: var(--color-paper-3); overflow: hidden; }
 .hbar-track i { display: block; height: 100%; border-radius: 999px; background: var(--color-bad); }
@@ -227,7 +227,7 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
   .chart-caption { flex-wrap: wrap; gap: 4px; }
   .chart-scroll .chart { min-width: 560px; }
   .chart-scroll .mini-chart { min-width: 520px; }
-  .share-row, .hbar-row { grid-template-columns: 88px minmax(0, 1fr) 48px; }
+  .share-row, .hbar-row { grid-template-columns: 108px minmax(0, 1fr) 56px; }
   .insight-tray { display: block; padding: 18px; }
   .app-footer { flex-direction: column; padding: 0 8px 20px; }
 }

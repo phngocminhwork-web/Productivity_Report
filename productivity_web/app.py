@@ -259,7 +259,7 @@ def create_app(data_root: Path | None = None) -> FastAPI:
         items = []
         connected = 0
         for machine_id, folder_name in MACHINE_FOLDERS.items():
-            live = (root / folder_name / "WorkLog").is_dir()
+            live = (root / folder_name / "WorkLog").is_dir() or (root / f"{machine_id}.db").is_file()
             source = folder_name
             if machine_id in AUTOMARKING_REPORT_PATHS:
                 live = AUTOMARKING_REPORT_PATHS[machine_id].is_file()
@@ -288,7 +288,8 @@ def create_app(data_root: Path | None = None) -> FastAPI:
         source = f"{folder_name}/ErrLog" if machine_id in AUTOMARKING_REPORT_PATHS else folder_name
         if machine_id in AUTOMARKING_REPORT_PATHS:
             payload = load_automarking_report(machine_id, start_date=start_date, end_date=end_date, window=window)
-        elif worklog_dir.is_dir():
+        elif worklog_dir.is_dir() or (root / f"{machine_id}.db").is_file():
+            db_path = root / f"{machine_id}.db"
             try:
                 payload = build_report_data(
                     worklog_dir,
@@ -296,6 +297,7 @@ def create_app(data_root: Path | None = None) -> FastAPI:
                     start_date=start if start_date else None,
                     end_date=end if end_date else None,
                     window=window,
+                    db_path=db_path if db_path.is_file() else None,
                 )
             except (FileNotFoundError, ValueError) as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from exc

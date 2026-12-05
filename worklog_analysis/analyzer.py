@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
@@ -245,6 +246,51 @@ def load_cycles(worklog_dir: Path, threshold: int = PAIR_THRESHOLD) -> list[Cycl
                     flags=tuple(flags),
                 )
             )
+    day_pieces: dict[str, float] = defaultdict(float)
+    for cycle in cycles:
+        day_pieces[cycle.day] += cycle.pieces
+    divisors = {day: pair_divisor(pieces, threshold) for day, pieces in day_pieces.items()}
+    return [replace(cycle, pairs=cycle.pieces / divisors[cycle.day]) for cycle in cycles]
+
+
+def load_cycles_db(db_path: Path, threshold: int = PAIR_THRESHOLD, machine: str | None = None) -> list[Cycle]:
+    query = "SELECT * FROM cycles"
+    params: tuple = ()
+    if machine:
+        query += " WHERE machine = ? ORDER BY file_day, seq"
+        params = (machine_key(machine),)
+    else:
+        query += " ORDER BY file_day, seq"
+    with sqlite3.connect(db_path) as con:
+        con.row_factory = sqlite3.Row
+        rows = con.execute(query, params).fetchall()
+    cycles = []
+    for row in rows:
+        try:
+            parts = tuple((str(item[0]), int(item[1])) for item in json.loads(row["parts"] or "[]"))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            parts = ()
+        try:
+            flags = tuple(json.loads(row["flags"] or "[]"))
+        except (TypeError, json.JSONDecodeError):
+            flags = ()
+        cycles.append(
+            Cycle(
+                day=row["day"],
+                file_day=row["file_day"],
+                seq=row["seq"],
+                time=row["record_time"],
+                second=row["record_second"],
+                model_raw=row["model_raw"],
+                model=row["model"],
+                mode=row["mode"],
+                pieces=row["pieces"],
+                cut_s=row["cut_s"],
+                feed_mm=row["feed_mm"],
+                parts=parts,
+                flags=flags,
+            )
+        )
     day_pieces: dict[str, float] = defaultdict(float)
     for cycle in cycles:
         day_pieces[cycle.day] += cycle.pieces
@@ -725,12 +771,15 @@ def analyze(
     start_date: str | None = None,
     end_date: str | None = None,
     window: str | None = None,
+    db_path: Path | None = None,
+    machine: str | None = None,
 ) -> dict:
     start = _filter_day(start_date)
     end = _filter_day(end_date)
+    source = load_cycles_db(db_path, threshold, machine) if db_path else load_cycles(worklog_dir, threshold)
     cycles = [
         cycle
-        for cycle in load_cycles(worklog_dir, threshold)
+        for cycle in source
         if (not start or cycle.day >= start) and (not end or cycle.day <= end)
     ]
     if window and window not in VALID_WINDOWS:
@@ -739,14 +788,14 @@ def analyze(
         window_start, window_end = REPORT_WINDOWS[window]
         cycles = [cycle for cycle in cycles if window_start <= cycle.second < window_end]
     if not cycles:
-        raise NoWorklogRecordsError(f"no worklog records found under {worklog_dir} for {start or 'all'} -> {end or 'latest'}")
+        raise NoWorklogRecordsError(f"no worklog records found under {db_path or worklog_dir} for {start or 'all'} -> {end or 'latest'}")
     days = build_daily(cycles, threshold)
     summary = build_summary(cycles, days)
     summary["pair_threshold"] = threshold
     summary["start_date"] = start
     summary["end_date"] = end
     summary["window"] = window or "full"
-    summary["worklog"] = str(worklog_dir)
+    summary["worklog"] = str(db_path or worklog_dir)
     return {
         "cycles": cycles,
         "days": days,

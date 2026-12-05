@@ -1,3 +1,5 @@
+import sqlite3
+
 from productivity_web.app import create_app
 
 
@@ -109,6 +111,30 @@ def test_report_endpoint_returns_structured_json(client, worklog):
     assert gap["minutes"] == round(gap["seconds"] / 60)
     assert {"prev_model", "next_model", "changeover"}.issubset(gap)
     assert "cycles" not in payload
+
+
+def test_report_endpoint_prefers_db_when_available(client, tmp_path):
+    db_path = tmp_path / "EM_06.db"
+    with sqlite3.connect(db_path) as con:
+        con.execute(
+            """CREATE TABLE cycles (
+                machine, day, file_day, seq, record_time, record_second,
+                model_raw, model, mode, pieces, cut_s, feed_mm, parts, flags, pairs
+            )"""
+        )
+        con.execute(
+            "INSERT INTO cycles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                "EM_06", "2026-12-05", "2026-12-05", 1, "07:15:00", 26100,
+                "MODEL A", "MODEL A", "1", 5, 60, 334, "[]", "[]", 0,
+            ),
+        )
+    payload = client.get(
+        "/api/report",
+        params={"machine": "EM_06", "start": "2026-12-05", "end": "2026-12-05"},
+    ).json()
+    assert payload["kpis"]["pieces"] == 5
+    assert payload["daily"][0]["date"] == "2026-12-05"
 
 
 def test_shift_csv_download(client, tmp_path):

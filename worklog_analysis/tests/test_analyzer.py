@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from datetime import date
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from worklog_analysis.analyzer import (
     build_gap_buckets,
     gaps_by_day,
     load_cycles,
+    load_cycles_db,
     machine_date_range,
     normalize_model,
     pair_divisor,
@@ -68,6 +70,32 @@ def test_load_cycles_accepts_lf_only_worklog(tmp_path: Path):
     cycles = load_cycles(root)
     assert len(cycles) == 2
     assert sum(cycle.pieces for cycle in cycles) == 9
+
+
+def test_load_cycles_db_matches_dat_and_recomputes_pairs(worklog: Path, tmp_path: Path):
+    db_path = tmp_path / "EM_06.db"
+    with sqlite3.connect(db_path) as con:
+        con.execute(
+            """CREATE TABLE cycles (
+                machine, day, file_day, seq, record_time, record_second,
+                model_raw, model, mode, pieces, cut_s, feed_mm, parts, flags, pairs
+            )"""
+        )
+        for cycle in load_cycles(worklog):
+            con.execute(
+                "INSERT INTO cycles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    "EM_06", cycle.day, cycle.file_day, cycle.seq, cycle.time, cycle.second,
+                    cycle.model_raw, cycle.model, cycle.mode, cycle.pieces, cycle.cut_s,
+                    cycle.feed_mm, json.dumps(cycle.parts), json.dumps(cycle.flags), 0,
+                ),
+            )
+    from_db = load_cycles_db(db_path, 650, "EM_06")
+    from_dat = load_cycles(worklog)
+    assert [(c.day, c.seq, c.pieces, c.effective_cut_s, c.flags) for c in from_db] == [
+        (c.day, c.seq, c.pieces, c.effective_cut_s, c.flags) for c in from_dat
+    ]
+    assert sum(c.pairs for c in from_db) == pytest.approx(sum(c.pairs for c in from_dat))
 
 
 def test_normalize_model_collapses_unnamed_variants():

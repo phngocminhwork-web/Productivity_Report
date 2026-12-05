@@ -164,6 +164,7 @@ def build_report_data(
     start_date: str | None = None,
     end_date: str | None = None,
     window: str | None = None,
+    db_path: Path | None = None,
 ) -> dict:
     default_start, default_end = machine_date_range(machine)
     effective_start = start_date or default_start
@@ -176,6 +177,8 @@ def build_report_data(
                 effective_start,
                 effective_end,
                 window=window,
+                db_path=db_path,
+                machine=machine,
             )
         )
     except NoWorklogRecordsError:

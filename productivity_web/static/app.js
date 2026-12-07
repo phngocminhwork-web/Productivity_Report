@@ -1,4 +1,4 @@
-const state = { machines: [], data: null, hourDay: '', gapScope: 'day', view: 'overview', workingShifts: [], collapsedDays: new Set() };
+const state = { machines: [], data: null, hourDay: '', gapScope: 'day', view: 'overview', workingShifts: [], collapsedDays: new Set(), autoRefresh: true };
 const WINDOW_META = {
   full: { label: '3 ca', range: '07:10→07:10' },
   two_shifts: { label: '2 ca', range: '07:10–19:10 · 19:10–07:10' },
@@ -53,10 +53,21 @@ function toast(message) {
   toast.timer = setTimeout(() => { node.hidden = true; }, 4000);
 }
 
-function apiStatus(ok) {
+function apiStatus(ok, payload = null) {
   const chip = el('apiChip');
-  chip.textContent = ok ? 'API live' : 'API lỗi';
-  chip.classList.toggle('error', !ok);
+  if (!ok) {
+    chip.textContent = 'API lỗi';
+    chip.classList.add('error');
+    return;
+  }
+  if (payload?.factory_offline) {
+    chip.textContent = 'Máy chủ offline (dự phòng)';
+    chip.classList.add('error');
+    return;
+  }
+  const syncTime = payload?.synced_at ? ` · ${payload.synced_at.slice(11, 16)}` : '';
+  chip.textContent = `API live${syncTime}`;
+  chip.classList.remove('error');
 }
 
 function panel(title, note, body, id = '') {
@@ -596,11 +607,14 @@ function resetTray(status = '—') {
   ['ringValue', 'ringNote', 'trayPeriod', 'sidePieces', 'sidePairs', 'sideStops', 'sideIdle', 'sideModel', 'sideModelPct'].forEach(id => setText(id, status));
 }
 
-async function loadReport() {
-  state.gapScope = 'range';
-  markActiveMachine();
-  resetTray('Đang tải…');
-  el('reportRoot').innerHTML = '<div class="state-box">Đang tải dữ liệu báo cáo…</div>';
+async function loadReport(options = {}) {
+  const silent = Boolean(options?.silent);
+  if (!silent) {
+    state.gapScope = 'range';
+    markActiveMachine();
+    resetTray('Đang tải…');
+    el('reportRoot').innerHTML = '<div class="state-box">Đang tải dữ liệu báo cáo…</div>';
+  }
   try {
     const payload = await fetchJson(`/api/report?${query()}`);
     try {
@@ -610,14 +624,36 @@ async function loadReport() {
       state.workingShifts = [];
     }
     renderReport(payload);
-    apiStatus(true);
+    apiStatus(true, payload);
   } catch (error) {
+    if (silent) {
+      apiStatus(false);
+      return;
+    }
     state.data = null;
     resetTray('Lỗi');
     apiStatus(false);
     el('reportRoot').innerHTML = `<div class="state-box error">Không tải được báo cáo: ${esc(error.message)}</div>`;
     toast(`Lỗi tải báo cáo: ${error.message}`);
   }
+}
+
+const AUTO_REFRESH_KEY = 'em-productivity-auto-refresh';
+
+function applyAutoRefresh(enabled) {
+  state.autoRefresh = Boolean(enabled);
+  const button = el('autoRefreshToggle');
+  if (button) {
+    button.textContent = state.autoRefresh ? 'Tự động 60s' : 'Tắt tự động';
+    button.setAttribute('aria-pressed', String(state.autoRefresh));
+  }
+  try { localStorage.setItem(AUTO_REFRESH_KEY, state.autoRefresh ? 'on' : 'off'); } catch (_) {}
+}
+
+function initAutoRefresh() {
+  let saved = true;
+  try { saved = localStorage.getItem(AUTO_REFRESH_KEY) !== 'off'; } catch (_) {}
+  applyAutoRefresh(saved);
 }
 
 function clock() {
@@ -648,9 +684,12 @@ function initTheme() {
 async function boot() {
   state.view = viewFromHash() || state.view;
   initTheme();
+  initAutoRefresh();
   el('themeToggle')?.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+  el('autoRefreshToggle')?.addEventListener('click', () => applyAutoRefresh(!state.autoRefresh));
   clock();
   setInterval(clock, 1000);
+  setInterval(() => { if (state.autoRefresh && !document.hidden) loadReport({ silent: true }); }, 60000);
   el('machineSelect').addEventListener('change', loadReport);
   el('windowSelect').addEventListener('change', loadReport);
   el('startDate').addEventListener('change', loadReport);

@@ -381,7 +381,7 @@ def create_app(data_root: Path | None = None) -> FastAPI:
 
     def proxy_get(path: str, params: dict[str, str] | None = None, timeout: float | None = None) -> bytes:
         query = f"?{urllib.parse.urlencode(params)}" if params else ""
-        req = urllib.request.Request(f"{factory_url}{path}{query}")
+        req = urllib.request.Request(f"{factory_url}{path}{query}", headers={"User-Agent": "Mozilla/5.0"})
         if factory_key:
             req.add_header("X-API-Key", factory_key)
         with urllib.request.urlopen(req, timeout=timeout or factory_timeout) as resp:

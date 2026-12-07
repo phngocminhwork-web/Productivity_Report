@@ -4,6 +4,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 60,
+      "includeFiles": "productivity_frontend/out/**",
       "excludeFiles": "{productivity_app/**,productivity_frontend/node_modules/**,productivity_frontend/.next/**,productivity_frontend/src/**,productivity_frontend/e2e/**,**/__pycache__/**,.hallmark/**,**/.hallmark/**,**/reports/**,**/tests/**,**/test_*.py,20261127_*/**/*.csv,**/*.txt,**/*.dll,**/*.pyd,EM06.db,Laser_Punching_01.db,Server_Data/**}"
     }
   }

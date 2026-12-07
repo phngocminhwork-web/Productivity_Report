@@ -261,9 +261,15 @@ def load_cycles_db(db_path: Path, threshold: int = PAIR_THRESHOLD, machine: str 
         params = (machine_key(machine),)
     else:
         query += " ORDER BY file_day, seq"
-    with sqlite3.connect(db_path) as con:
+    try:
+        con = sqlite3.connect(f"{Path(db_path).as_uri()}?mode=ro", uri=True, timeout=5.0)
+    except sqlite3.OperationalError:
+        con = sqlite3.connect(db_path, timeout=5.0)
+    try:
         con.row_factory = sqlite3.Row
         rows = con.execute(query, params).fetchall()
+    finally:
+        con.close()
     cycles = []
     for row in rows:
         try:

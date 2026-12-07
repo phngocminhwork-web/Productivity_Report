@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+import hmac
 import json
 import os
-from datetime import datetime
+import sqlite3
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from worklog_analysis.report import build_report_data, empty_report_data
@@ -97,16 +102,98 @@ def _agg_marking_shifts(daily_hours: dict, defs: list[tuple[str, object]]) -> tu
     return summary, by_day
 
 
+WEEKDAYS = ("T2", "T3", "T4", "T5", "T6", "T7", "CN")
+
+
+def _connect_ro(db_path: Path) -> sqlite3.Connection:
+    try:
+        return sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True, timeout=2.0)
+    except sqlite3.OperationalError:
+        return sqlite3.connect(db_path, timeout=2.0)
+
+
+def _load_automarking_from_db(machine_id: str, db_path: Path) -> dict:
+    con = _connect_ro(db_path)
+    try:
+        daily_rows = con.execute(
+            "SELECT report_date, cut_s, on_s, output_qty FROM fact_daily WHERE output_qty > 0 ORDER BY report_date"
+        ).fetchall()
+        hourly_rows = con.execute(
+            "SELECT report_date, hour, output_qty FROM fact_hourly WHERE output_qty > 0 ORDER BY report_date, hour"
+        ).fetchall()
+    finally:
+        con.close()
+
+    hours_by_day: dict[str, list[tuple[int, float]]] = {}
+    for day, hour, qty in hourly_rows:
+        hours_by_day.setdefault(day, []).append((int(hour), float(qty)))
+
+    daily = []
+    daily_hours = {}
+    for day, cut_s, on_s, output_qty in daily_rows:
+        hours = hours_by_day.get(day, [])
+        first_h = hours[0][0] if hours else 0
+        last_h = hours[-1][0] if hours else 23
+        pieces = int(round(output_qty))
+        cut_h = round(cut_s / 3600, 2)
+        window_h = round(on_s / 3600, 2)
+        daily.append({
+            "date": day,
+            "weekday": WEEKDAYS[date.fromisoformat(day).weekday()],
+            "first": f"{first_h:02d}:00:00",
+            "last": f"{last_h:02d}:59:59",
+            "cycles": pieces,
+            "pieces": pieces,
+            "pairs": 0.0,
+            "cut_h": cut_h,
+            "window_h": window_h,
+            "cut_util_pct": round(cut_s / on_s * 100, 1) if on_s else 0.0,
+            "pcs_per_cut_h": round(pieces / (cut_s / 3600), 1) if cut_s else None,
+            "pairs_per_cut_h": 0.0,
+            "idle_over_5min_h": round(max(on_s - cut_s, 0) / 3600, 2),
+            "biggest_gap_min": 0.0,
+        })
+        day_qty = sum(q for _, q in hours) or output_qty or 1
+        daily_hours[day] = [
+            {
+                "hour": h,
+                "cycles": int(round(q)),
+                "pieces": int(round(q)),
+                "pairs": 0.0,
+                "cut_h": round(cut_h * (q / day_qty), 2),
+                "first": f"{h:02d}:00:00",
+                "last": f"{h:02d}:59:59",
+                "models": [{"model": "Mark", "cycles": int(round(q)), "pieces": int(round(q))}],
+            }
+            for h, q in hours
+        ]
+
+    payload = empty_report_data(machine_id)
+    payload["machine"].update({"group": "Auto Marking", "status": "live", "process": "marking"})
+    payload["kpis"]["distinct_models"] = 1 if daily else 0
+    payload["daily"] = daily
+    payload["daily_hours"] = daily_hours
+    json_path = AUTOMARKING_REPORT_PATHS.get(machine_id)
+    if json_path and json_path.is_file():
+        cached = json.loads(json_path.read_text(encoding="utf-8"))
+        payload["gaps_by_day"] = cached.get("gaps_by_day", {})
+    return payload
+
+
 def load_automarking_report(
     machine_id: str,
     start_date=None,
     end_date=None,
     window: str | None = None,
+    db_path: Path | None = None,
 ) -> dict:
-    payload = json.loads(AUTOMARKING_REPORT_PATHS[machine_id].read_text(encoding="utf-8"))
     win = window or "full"
-    if not start_date and not end_date and win == "full":
-        return payload
+    if db_path is not None:
+        payload = _load_automarking_from_db(machine_id, db_path)
+    else:
+        payload = json.loads(AUTOMARKING_REPORT_PATHS[machine_id].read_text(encoding="utf-8"))
+        if not start_date and not end_date and win == "full":
+            return payload
 
     start_s = start_date.isoformat() if start_date else None
     end_s = end_date.isoformat() if end_date else None
@@ -229,8 +316,54 @@ def load_automarking_report(
     return payload
 
 
+def _has_table(db_path: Path, table_name: str = "cycles") -> bool:
+    con = _connect_ro(db_path)
+    try:
+        row = con.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table_name,)
+        ).fetchone()
+        return row is not None
+    except sqlite3.DatabaseError:
+        return False
+    finally:
+        con.close()
+
+
+def _find_db(root: Path, machine_id: str) -> Path | None:
+    for name in (f"{machine_id}.db", f"{machine_id.replace('_', '')}.db"):
+        candidate = root / name
+        if candidate.is_file() and _has_table(candidate, "cycles"):
+            return candidate
+    return None
+
+
+def _find_marking_db(root: Path, machine_id: str) -> Path | None:
+    for name in (f"{machine_name(machine_id)}.db", f"{machine_id}.db", f"{machine_id.replace('_', '')}.db"):
+        candidate = root / name
+        if candidate.is_file() and _has_table(candidate, "fact_daily"):
+            return candidate
+    return None
+
+
+def _latest_synced_at(root: Path) -> str | None:
+    mtimes: list[float] = []
+    for machine_id in MACHINE_FOLDERS:
+        db_path = _find_db(root, machine_id) or _find_marking_db(root, machine_id)
+        if db_path:
+            mtimes.append(db_path.stat().st_mtime)
+    for path in AUTOMARKING_REPORT_PATHS.values():
+        if path.is_file():
+            mtimes.append(path.stat().st_mtime)
+    if not mtimes:
+        return None
+    return datetime.fromtimestamp(max(mtimes), tz=timezone.utc).astimezone().isoformat(timespec="seconds")
+
+
 def create_app(data_root: Path | None = None) -> FastAPI:
     root = Path(data_root or os.environ.get("EM_DATA_ROOT", DEFAULT_DATA_ROOT)).resolve()
+    factory_url = os.environ.get("FACTORY_API_URL", "").strip().rstrip("/")
+    factory_key = os.environ.get("FACTORY_API_KEY", "").strip()
+    factory_timeout = float(os.environ.get("FACTORY_API_TIMEOUT", "10"))
     app = FastAPI(title="Productivity Report", docs_url=None, redoc_url=None)
     app.state.data_root = root
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -239,30 +372,78 @@ def create_app(data_root: Path | None = None) -> FastAPI:
         folder_name = MACHINE_FOLDERS[machine]
         return root / folder_name / "WorkLog", folder_name
 
+    def require_api_key(request: Request) -> None:
+        if factory_url or not factory_key:
+            return
+        provided = request.headers.get("x-api-key", "")
+        if not hmac.compare_digest(provided, factory_key):
+            raise HTTPException(status_code=401, detail="Unauthorized")
+
+    def proxy_get(path: str, params: dict[str, str] | None = None, timeout: float | None = None) -> bytes:
+        query = f"?{urllib.parse.urlencode(params)}" if params else ""
+        req = urllib.request.Request(f"{factory_url}{path}{query}")
+        if factory_key:
+            req.add_header("X-API-Key", factory_key)
+        with urllib.request.urlopen(req, timeout=timeout or factory_timeout) as resp:
+            return resp.read()
+
     @app.get("/")
     def index():
         return FileResponse(STATIC_DIR / "index.html")
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "data_root": str(root)}
+        if factory_url:
+            try:
+                remote = json.loads(proxy_get("/api/health", timeout=min(factory_timeout, 3.0)))
+                return {
+                    "status": "ok",
+                    "mode": "proxy",
+                    "factory_online": True,
+                    "synced_at": remote.get("synced_at"),
+                }
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+                return {
+                    "status": "ok",
+                    "mode": "proxy",
+                    "factory_online": False,
+                    "synced_at": _latest_synced_at(root),
+                }
+        return {"status": "ok", "mode": "local", "data_root": str(root), "synced_at": _latest_synced_at(root)}
 
     @app.get("/bao_cao_ca.csv")
-    def shift_csv():
+    def shift_csv(request: Request):
+        require_api_key(request)
+        if factory_url:
+            try:
+                raw = proxy_get("/bao_cao_ca.csv")
+                return Response(
+                    content=raw,
+                    media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="bao_cao_ca.csv"'},
+                )
+            except (urllib.error.URLError, TimeoutError, OSError):
+                pass
         csv_path = root / "bao_cao_ca.csv"
         if not csv_path.is_file():
             raise HTTPException(status_code=404, detail="Không tìm thấy bao_cao_ca.csv")
         return FileResponse(csv_path, media_type="text/csv; charset=utf-8", filename="bao_cao_ca.csv")
 
     @app.get("/api/machines")
-    def machines():
+    def machines(request: Request):
+        require_api_key(request)
+        if factory_url:
+            try:
+                return json.loads(proxy_get("/api/machines"))
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+                pass
         items = []
         connected = 0
         for machine_id, folder_name in MACHINE_FOLDERS.items():
-            live = (root / folder_name / "WorkLog").is_dir() or (root / f"{machine_id}.db").is_file()
+            live = (root / folder_name / "WorkLog").is_dir() or _find_db(root, machine_id) is not None
             source = folder_name
             if machine_id in AUTOMARKING_REPORT_PATHS:
-                live = AUTOMARKING_REPORT_PATHS[machine_id].is_file()
+                live = _find_marking_db(root, machine_id) is not None or AUTOMARKING_REPORT_PATHS[machine_id].is_file()
                 source = f"{folder_name}/ErrLog"
             connected += int(live)
             items.append({
@@ -273,10 +454,20 @@ def create_app(data_root: Path | None = None) -> FastAPI:
                 "group": MACHINE_GROUPS[machine_id.split("_")[0]],
                 "process": "marking" if machine_id.split("_")[0] == "AM" else "cutting",
             })
-        return {"items": items, "connected": connected}
+        result = {"items": items, "connected": connected}
+        if factory_url:
+            result["factory_offline"] = True
+        return result
 
     @app.get("/api/report")
-    def report(machine: str = "EM_06", start: str | None = None, end: str | None = None, window: str | None = None):
+    def report(
+        request: Request,
+        machine: str = "EM_06",
+        start: str | None = None,
+        end: str | None = None,
+        window: str | None = None,
+    ):
+        require_api_key(request)
         machine_id = normalize_machine(machine)
         start_date = parse_date(start, "Từ ngày")
         end_date = parse_date(end, "Đến ngày")
@@ -284,12 +475,33 @@ def create_app(data_root: Path | None = None) -> FastAPI:
             raise HTTPException(status_code=400, detail="Từ ngày phải trước hoặc bằng Đến ngày")
         if window and window not in ("full", "two_shifts", "admin"):
             raise HTTPException(status_code=400, detail="Phạm vi không hợp lệ")
+        if factory_url:
+            params = {"machine": machine_id}
+            if start:
+                params["start"] = start
+            if end:
+                params["end"] = end
+            if window:
+                params["window"] = window
+            try:
+                return json.loads(proxy_get("/api/report", params=params))
+            except urllib.error.HTTPError as exc:
+                if 400 <= exc.code < 500:
+                    raise HTTPException(status_code=exc.code, detail=exc.reason) from exc
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+                pass
         worklog_dir, folder_name = worklog_for(machine_id)
         source = f"{folder_name}/ErrLog" if machine_id in AUTOMARKING_REPORT_PATHS else folder_name
+        db_path = _find_db(root, machine_id)
         if machine_id in AUTOMARKING_REPORT_PATHS:
-            payload = load_automarking_report(machine_id, start_date=start_date, end_date=end_date, window=window)
-        elif worklog_dir.is_dir() or (root / f"{machine_id}.db").is_file():
-            db_path = root / f"{machine_id}.db"
+            payload = load_automarking_report(
+                machine_id,
+                start_date=start_date,
+                end_date=end_date,
+                window=window,
+                db_path=_find_marking_db(root, machine_id),
+            )
+        elif worklog_dir.is_dir() or db_path is not None:
             try:
                 payload = build_report_data(
                     worklog_dir,
@@ -297,13 +509,16 @@ def create_app(data_root: Path | None = None) -> FastAPI:
                     start_date=start if start_date else None,
                     end_date=end if end_date else None,
                     window=window,
-                    db_path=db_path if db_path.is_file() else None,
+                    db_path=db_path,
                 )
             except (FileNotFoundError, ValueError) as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
         else:
             payload = empty_report_data(machine_id, window=window)
         payload["machine"].update({"name": machine_name(machine_id), "source": source})
+        if factory_url:
+            payload["factory_offline"] = True
+        payload["synced_at"] = _latest_synced_at(root)
         return payload
 
     return app

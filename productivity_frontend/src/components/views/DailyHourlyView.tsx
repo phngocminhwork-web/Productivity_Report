@@ -1,0 +1,505 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import type { ColumnDef } from "@tanstack/react-table";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
+import {
+  fmt,
+  fmtPct,
+  isMarkingMachine,
+  shiftRangeNote,
+  usesThreeShifts,
+  usesTwoShifts,
+  workingShiftName,
+} from "@/lib/formatters";
+import type {
+  DailyHourRow,
+  DailyRow,
+  DailyShiftRow,
+  ReportPayload,
+  WorkingShiftRow,
+} from "@/lib/schemas";
+import { cn } from "@/lib/utils";
+
+interface DailyHourlyViewProps {
+  data: ReportPayload;
+  workingShifts: WorkingShiftRow[];
+  hourDay: string;
+  onSelectDay: (day: string) => void;
+}
+
+function shiftColor(shiftName: string): string {
+  if (shiftName === "Ca 1" || shiftName === "Ca ngày") return "#1e40af";
+  if (shiftName === "Ca 2") return "#3b82f6";
+  return "#0f172a";
+}
+
+export function DailyHourlyView({
+  data,
+  workingShifts,
+  hourDay,
+  onSelectDay,
+}: DailyHourlyViewProps) {
+  const marking = isMarkingMachine(data);
+  const [collapsedDays, setCollapsedDays] = useState<Set<string>>(() => new Set());
+
+  const days = useMemo(
+    () => Object.keys(data.daily_hours || {}).sort().reverse(),
+    [data.daily_hours],
+  );
+  const activeDay = days.includes(hourDay) ? hourDay : (days[0] ?? "");
+
+  const recentDaily = useMemo(
+    () =>
+      [...data.daily]
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-14)
+        .map((r) => ({ ...r, shortDate: r.date.slice(5) })),
+    [data.daily],
+  );
+
+  const sortedDailyDesc = useMemo(
+    () => [...data.daily].sort((a, b) => b.date.localeCompare(a.date)),
+    [data.daily],
+  );
+
+  const dailyShiftMap = useMemo<Record<string, DailyShiftRow[]>>(() => {
+    if (usesThreeShifts(data)) return data.daily_shifts_3 || {};
+    if (usesTwoShifts(data)) return data.daily_shifts || {};
+    return {};
+  }, [data]);
+
+  const toggleCollapse = (day: string) => {
+    setCollapsedDays((prev) => {
+      const next = new Set(prev);
+      if (next.has(day)) next.delete(day);
+      else next.add(day);
+      return next;
+    });
+  };
+
+  const dailyColumns = useMemo<ColumnDef<DailyRow, unknown>[]>(() => {
+    const cols: ColumnDef<DailyRow, unknown>[] = [
+      {
+        accessorKey: "date",
+        header: "Ngày",
+        cell: ({ row }) => {
+          const shifts = dailyShiftMap[row.original.date] || [];
+          const expanded = !collapsedDays.has(row.original.date);
+          return (
+            <div className="flex items-center gap-1.5 font-mono">
+              {shifts.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleCollapse(row.original.date);
+                  }}
+                  aria-expanded={expanded}
+                  aria-label={`Ẩn/hiện ca ngày ${row.original.date}`}
+                  className="rounded p-0.5 text-[#475569] hover:bg-[#e9eef6] cursor-pointer"
+                >
+                  {expanded ? (
+                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              ) : (
+                <span className="inline-block w-4" />
+              )}
+              <span>{row.original.date}</span>
+            </div>
+          );
+        },
+      },
+      { accessorKey: "weekday", header: "Thứ" },
+      {
+        id: "range",
+        header: "First–Last",
+        meta: { align: "right" },
+        cell: ({ row }) => `${row.original.first}–${row.original.last}`,
+      },
+      {
+        accessorKey: "cycles",
+        header: marking ? "Lượt phun" : "Lượt cắt",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmt(getValue<number>()),
+      },
+      {
+        accessorKey: "pieces",
+        header: marking ? "Sản phẩm" : "Chi tiết",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmt(getValue<number>()),
+      },
+    ];
+    if (!marking) {
+      cols.push({
+        accessorKey: "pairs",
+        header: "Pairs",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmt(getValue<number>(), 1),
+      });
+    }
+    cols.push(
+      {
+        accessorKey: "cut_h",
+        header: marking ? "Giờ phun" : "Cắt h",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmt(getValue<number>(), 2),
+      },
+      {
+        accessorKey: "cut_util_pct",
+        header: "Util",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmtPct(getValue<number | null>()),
+      },
+    );
+    if (!marking) {
+      cols.push({
+        accessorKey: "pairs_per_cut_h",
+        header: "Pairs/h",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmt(getValue<number | null | undefined>(), 1),
+      });
+    }
+    return cols;
+  }, [collapsedDays, dailyShiftMap, marking]);
+
+  const hourlyRows = useMemo(
+    () =>
+      (data.daily_hours[activeDay] || []).map((row) => {
+        const shiftName = workingShiftName(row.hour, data);
+        return {
+          ...row,
+          hourLabel: `${String(row.hour).padStart(2, "0")}h`,
+          shiftName,
+          fill: shiftColor(shiftName),
+        };
+      }),
+    [activeDay, data],
+  );
+
+  const hourlyAvg = useMemo(() => {
+    if (!hourlyRows.length) return 0;
+    return hourlyRows.reduce((s, r) => s + r.pieces, 0) / hourlyRows.length;
+  }, [hourlyRows]);
+
+  const hourlyColumns = useMemo<
+    ColumnDef<DailyHourRow & { shiftName: string }, unknown>[]
+  >(() => {
+    const cols: ColumnDef<DailyHourRow & { shiftName: string }, unknown>[] = [
+      { accessorKey: "shiftName", header: "Ca" },
+      {
+        accessorKey: "hour",
+        header: "Giờ",
+        meta: { align: "right" },
+        cell: ({ getValue }) => `${String(getValue<number>()).padStart(2, "0")}:00`,
+      },
+      {
+        id: "range",
+        header: "First–Last",
+        meta: { align: "right" },
+        cell: ({ row }) => `${row.original.first}–${row.original.last}`,
+      },
+      {
+        accessorKey: "cycles",
+        header: marking ? "Lượt phun" : "Lượt cắt",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmt(getValue<number>()),
+      },
+      {
+        accessorKey: "pieces",
+        header: marking ? "Sản phẩm" : "Chi tiết",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmt(getValue<number>()),
+      },
+    ];
+    if (!marking) {
+      cols.push({
+        accessorKey: "pairs",
+        header: "Pairs",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmt(getValue<number>(), 1),
+      });
+    }
+    cols.push(
+      {
+        accessorKey: "cut_h",
+        header: marking ? "Giờ phun" : "Cắt h",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmt(getValue<number>(), 2),
+      },
+      {
+        id: "models",
+        header: marking ? "Sản phẩm" : "Mã hàng",
+        cell: ({ row }) =>
+          row.original.models.length > 0 ? (
+            <div className="space-y-0.5 whitespace-normal">
+              {row.original.models.map((m) => (
+                <div key={m.model} className="text-xs">
+                  {m.model} ({fmt(m.pieces)})
+                </div>
+              ))}
+            </div>
+          ) : (
+            "—"
+          ),
+      },
+    );
+    return cols;
+  }, [marking]);
+
+  const filteredWorkingShifts = useMemo(() => {
+    const machineId = data.machine.id;
+    const start = data.period.start || data.period.first_day || "";
+    const end = data.period.end || data.period.last_day || "";
+    return workingShifts.filter(
+      (r) =>
+        r.may === machineId &&
+        (!start || r.ngay >= start) &&
+        (!end || r.ngay <= end),
+    );
+  }, [data.machine.id, data.period, workingShifts]);
+
+  const workingShiftColumns = useMemo<ColumnDef<WorkingShiftRow, unknown>[]>(
+    () => [
+      { accessorKey: "ngay", header: "Ngày" },
+      { accessorKey: "ca", header: "Ca" },
+      {
+        accessorKey: "thoi_gian_may_chay",
+        header: "Thời gian máy chạy",
+        meta: { align: "right" },
+        cell: ({ getValue }) => `${fmt(getValue<string>(), 3)}h`,
+      },
+      {
+        accessorKey: "thoi_gian_may_dung",
+        header: "Thời gian máy dừng",
+        meta: { align: "right" },
+        cell: ({ getValue }) => `${fmt(getValue<string>(), 3)}h`,
+      },
+      {
+        accessorKey: "san_luong_thuc_te",
+        header: "Sản lượng thực tế",
+        meta: { align: "right" },
+        cell: ({ getValue }) => fmt(getValue<string>()),
+      },
+    ],
+    [],
+  );
+
+  const legendItems = usesTwoShifts(data)
+    ? [
+        { color: "#1e40af", label: "Ca ngày 07:10–19:10" },
+        { color: "#0f172a", label: "Ca đêm 19:10–07:10" },
+      ]
+    : usesThreeShifts(data)
+      ? [
+          { color: "#1e40af", label: "Ca 1 06:00–14:00" },
+          { color: "#3b82f6", label: "Ca 2 14:00–22:00" },
+          { color: "#0f172a", label: "Ca 3 22:00–06:00" },
+        ]
+      : [
+          { color: "#1e40af", label: "Ca 1 07:00–14:00" },
+          { color: "#3b82f6", label: "Ca 2 14:00–22:00" },
+          { color: "#0f172a", label: "Ca 3 22:00–07:00" },
+        ];
+
+  return (
+    <div className="space-y-4">
+      <Card id="dailyPanel">
+        <CardHeader>
+          <CardTitle>Dữ liệu ngày & giờ</CardTitle>
+          <CardDescription>Toàn kỳ · {shiftRangeNote(data)}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {recentDaily.length > 0 ? (
+            <div className="h-52 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={recentDaily} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                  <XAxis dataKey="shortDate" tick={{ fontSize: 11, fill: "#475569" }} />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: "#475569" }}
+                    tickFormatter={(v: number) => fmt(v)}
+                  />
+                  <Tooltip
+                    labelFormatter={(_, payload) =>
+                      payload?.[0]?.payload?.date ? `Ngày ${payload[0].payload.date}` : ""
+                    }
+                    formatter={(value) => [
+                      fmt(Number(value)),
+                      marking ? "Sản phẩm" : "Chi tiết",
+                    ]}
+                    contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
+                  />
+                  <Bar dataKey="pieces" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : null}
+
+          <DataTable
+            columns={dailyColumns}
+            data={sortedDailyDesc}
+            ariaLabel="Dữ liệu ngày"
+            onRowClick={(row) => onSelectDay(row.date)}
+            getRowClassName={(row) =>
+              cn(row.date === activeDay && "bg-[#eff6ff] font-medium")
+            }
+            renderSubRows={(row) => {
+              const shifts = dailyShiftMap[row.date] || [];
+              if (!shifts.length || collapsedDays.has(row.date)) return null;
+              return shifts.map((s) => (
+                <tr
+                  key={`${row.date}-${s.shift}`}
+                  className="bg-[#f8fafc] text-xs text-[#475569]"
+                >
+                  <td className="whitespace-nowrap px-3 py-1.5 pl-8">↳ {s.shift}</td>
+                  <td className="px-3 py-1.5" />
+                  <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
+                    {s.first || "—"}–{s.last || "—"}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
+                    {fmt(s.cycles)}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
+                    {fmt(s.pieces)}
+                  </td>
+                  {!marking ? (
+                    <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
+                      {fmt(s.pairs, 1)}
+                    </td>
+                  ) : null}
+                  <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
+                    {fmt(s.cut_h, 2)}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
+                    {fmtPct(s.cut_util_pct ?? null)}
+                  </td>
+                  {!marking ? (
+                    <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
+                      {fmt(s.pairs_per_cut_h, 1)}
+                    </td>
+                  ) : null}
+                </tr>
+              ));
+            }}
+          />
+
+          <section id="hourPanel" className="space-y-3 border-t border-[#e2e8f0] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-sm font-semibold text-[#0f172a]">
+                Chi tiết theo giờ · {marking ? "Theo giờ và sản phẩm" : "Theo giờ và mã hàng"}
+              </h4>
+              {days.length > 0 ? (
+                <select
+                  id="hourDay"
+                  aria-label="Chọn ngày"
+                  value={activeDay}
+                  onChange={(e) => onSelectDay(e.target.value)}
+                  className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2.5 text-xs font-mono text-[#0f172a] focus:border-[#1e40af] focus:outline-none"
+                >
+                  {days.map((day) => (
+                    <option key={day} value={day}>
+                      {day}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+            </div>
+
+            {hourlyRows.length > 0 ? (
+              <>
+                <div className="flex flex-wrap gap-4 text-xs text-[#475569]">
+                  {legendItems.map((item) => (
+                    <span key={item.label} className="inline-flex items-center gap-1.5">
+                      <span
+                        className="h-2.5 w-2.5 rounded-xs"
+                        style={{ backgroundColor: item.color }}
+                        aria-hidden="true"
+                      />
+                      {item.label}
+                    </span>
+                  ))}
+                </div>
+                <div className="h-52 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={hourlyRows} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                      <XAxis dataKey="hourLabel" tick={{ fontSize: 11, fill: "#475569" }} />
+                      <YAxis
+                        tick={{ fontSize: 11, fill: "#475569" }}
+                        tickFormatter={(v: number) => fmt(v)}
+                      />
+                      <Tooltip
+                        labelFormatter={(_, payload) => {
+                          const p = payload?.[0]?.payload;
+                          return p ? `${p.hourLabel} · ${p.shiftName}` : "";
+                        }}
+                        formatter={(value) => [
+                          fmt(Number(value)),
+                          marking ? "Sản phẩm" : "Chi tiết",
+                        ]}
+                        contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
+                      />
+                      <ReferenceLine
+                        y={hourlyAvg}
+                        stroke="#d97706"
+                        strokeDasharray="4 4"
+                      />
+                      <Bar dataKey="pieces" radius={[4, 4, 0, 0]} maxBarSize={32}>
+                        {hourlyRows.map((entry) => (
+                          <Cell key={entry.hourLabel} fill={entry.fill} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </>
+            ) : (
+              <p className="py-4 text-center text-xs text-[#475569]">
+                Chưa có dữ liệu theo giờ.
+              </p>
+            )}
+
+            <DataTable
+              columns={hourlyColumns}
+              data={hourlyRows}
+              ariaLabel="Chi tiết theo giờ"
+            />
+          </section>
+        </CardContent>
+      </Card>
+
+      <Card id="workingShiftPanel">
+        <CardHeader>
+          <CardTitle>Phân tích theo ca làm việc</CardTitle>
+          <CardDescription>
+            Ca 1 07:00–14:00 · Ca 2 14:00–22:00 · Ca 3 22:00–07:00
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DataTable
+            columns={workingShiftColumns}
+            data={filteredWorkingShifts}
+            ariaLabel="Phân tích theo ca làm việc"
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

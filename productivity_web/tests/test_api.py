@@ -8,7 +8,8 @@ def test_root_renders_new_productivity_site(client):
     assert response.status_code == 200
     assert "Productivity // EM Data" in response.text
     assert 'id="reportRoot"' in response.text
-    assert 'data-view="daily">Ngày &amp; giờ<' in response.text
+    assert 'data-view="daily"' in response.text
+    assert "Ngày &amp; giờ" in response.text
     assert 'data-view="hourly"' not in response.text
     assert 'value="two_shifts">2 ca<' in response.text
     assert 'value="overtime"' not in response.text

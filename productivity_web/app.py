@@ -13,6 +13,7 @@ from worklog_analysis.report import build_report_data, empty_report_data
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
+FRONTEND_OUT_DIR = BASE_DIR.parent / "productivity_frontend" / "out"
 DEFAULT_DATA_ROOT = Path.cwd()
 MACHINE_GROUPS = {"EM": "Cắt", "AM": "Auto Marking", "LP": "Laser Punching"}
 AUTOMARKING_REPORT_PATHS = {
@@ -234,6 +235,9 @@ def create_app(data_root: Path | None = None) -> FastAPI:
     app = FastAPI(title="Productivity Report", docs_url=None, redoc_url=None)
     app.state.data_root = root
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    has_next_frontend = (FRONTEND_OUT_DIR / "index.html").is_file()
+    if has_next_frontend and (FRONTEND_OUT_DIR / "_next").is_dir():
+        app.mount("/_next", StaticFiles(directory=FRONTEND_OUT_DIR / "_next"), name="next_assets")
 
     def worklog_for(machine: str) -> tuple[Path, str]:
         folder_name = MACHINE_FOLDERS[machine]
@@ -241,7 +245,16 @@ def create_app(data_root: Path | None = None) -> FastAPI:
 
     @app.get("/")
     def index():
+        if has_next_frontend:
+            return FileResponse(FRONTEND_OUT_DIR / "index.html")
         return FileResponse(STATIC_DIR / "index.html")
+
+    @app.get("/favicon.ico")
+    def favicon():
+        ico = FRONTEND_OUT_DIR / "favicon.ico"
+        if ico.is_file():
+            return FileResponse(ico)
+        raise HTTPException(status_code=404)
 
     @app.get("/api/health")
     def health():
@@ -250,6 +263,8 @@ def create_app(data_root: Path | None = None) -> FastAPI:
     @app.get("/bao_cao_ca.csv")
     def shift_csv():
         csv_path = root / "bao_cao_ca.csv"
+        if not csv_path.is_file() and data_root is None:
+            csv_path = BASE_DIR.parent / "bao_cao_ca.csv"
         if not csv_path.is_file():
             raise HTTPException(status_code=404, detail="Không tìm thấy bao_cao_ca.csv")
         return FileResponse(csv_path, media_type="text/csv; charset=utf-8", filename="bao_cao_ca.csv")

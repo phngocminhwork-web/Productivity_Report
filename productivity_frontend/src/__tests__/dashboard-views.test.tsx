@@ -107,7 +107,7 @@ describe("Dashboard views", () => {
     });
     expect(screen.getByText("EM 06").closest("[data-low-util]")).toHaveAttribute("data-low-util", "false");
 
-    fireEvent.click(screen.getByText("3 ngày"));
+    fireEvent.change(screen.getByLabelText("Khoảng thời gian"), { target: { value: "3days" } });
     expect(screen.getByText("410,0")).toBeInTheDocument();
     expect(screen.getByText("820 chi tiết")).toBeInTheDocument();
 

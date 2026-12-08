@@ -159,6 +159,7 @@ export const ReportPayloadSchema = z.object({
   top_gaps: z.array(GapRowSchema).default([]),
   synced_at: z.string().nullable().optional(),
   factory_offline: z.boolean().optional(),
+  server: z.string().optional(),
 }).passthrough();
 
 export type ReportPayload = z.infer<typeof ReportPayloadSchema>;

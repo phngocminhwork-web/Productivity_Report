@@ -2,20 +2,19 @@
 
 import { useState } from "react";
 import { PanelLeftOpen } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FilterDeck } from "@/components/layout/FilterDeck";
-import { InsightTray } from "@/components/layout/InsightTray";
 import { MachineDeck } from "@/components/layout/MachineDeck";
 import { ApiStatusChip, Sidebar } from "@/components/layout/Sidebar";
 import { DailyHourlyView } from "@/components/views/DailyHourlyView";
 import { DowntimeView } from "@/components/views/DowntimeView";
 import { ModelView } from "@/components/views/ModelView";
 import { OverviewView } from "@/components/views/OverviewView";
-import { TrendView } from "@/components/views/TrendView";
 import { fetchMachines, fetchReport, fetchWorkingShiftsCsv } from "@/lib/api";
 import { downloadWorkingShiftCsv } from "@/lib/export";
 import {
@@ -46,6 +45,7 @@ function DashboardContent() {
   const [hourDay, setHourDay] = useState("");
   const [gapScope, setGapScope] = useState<"day" | "range">("range");
   const [sidebarHidden, setSidebarHidden] = useState(false);
+  const [isReloading, setIsReloading] = useState(false);
 
   const machinesQuery = useQuery({
     queryKey: ["machines"],
@@ -69,6 +69,35 @@ function DashboardContent() {
     queryFn: fetchWorkingShiftsCsv,
   });
 
+  const allMachines = machinesQuery.data?.items ?? [];
+  const liveMachines = allMachines.filter((m) => m.status === "live");
+  const liveReports = useQueries({
+    queries: liveMachines.map((m) => ({
+      queryKey: ["report", m.id, start, end, windowKey],
+      queryFn: () =>
+        fetchReport({
+          machine: m.id,
+          start: start || undefined,
+          end: end || undefined,
+          window: windowKey,
+        }),
+      enabled: activeView === "overview",
+      refetchInterval: activeView === "overview" ? 60_000 : false,
+    })),
+  });
+
+  const liveReportMap = new Map(
+    liveMachines.map((m, idx) => [m.id, liveReports[idx]]),
+  );
+  const allMachineReports = allMachines.map((m) => {
+    const q = liveReportMap.get(m.id);
+    return {
+      machine: m,
+      data: m.id === machine ? (reportQuery.data ?? q?.data) : q?.data,
+      isLoading: m.status === "live" && Boolean(q?.isLoading),
+    };
+  });
+
   const handleSelectMachine = (nextMachine: string) => {
     setMachine(nextMachine);
     setHourDay("");
@@ -85,7 +114,18 @@ function DashboardContent() {
     setGapScope("day");
   };
 
+  const handleManualReload = async () => {
+    setGapScope("range");
+    setIsReloading(true);
+    try {
+      await reportQuery.refetch();
+    } finally {
+      setIsReloading(false);
+    }
+  };
+
   const data = reportQuery.data;
+  const showSkeleton = reportQuery.isLoading || !data || isReloading;
   const marking = isMarkingMachine(data);
   const period = data?.period;
   const windowInfo = WINDOW_META[windowKey] ?? WINDOW_META.full;
@@ -103,12 +143,13 @@ function DashboardContent() {
         apiOk={apiOk}
         syncedAt={data?.synced_at ?? null}
         factoryOffline={Boolean(data?.factory_offline)}
+        serverHost={data?.server}
         desktopHidden={sidebarHidden}
         onToggleDesktop={() => setSidebarHidden((prev) => !prev)}
       />
 
       <main className="flex-1 min-w-0 p-4 lg:p-6">
-        <div className="mx-auto max-w-[1440px] space-y-4">
+        <div className="mx-auto max-w-[1680px] space-y-4">
           {sidebarHidden ? (
             <div className="no-print hidden lg:flex items-center justify-between gap-3">
               <button
@@ -127,70 +168,72 @@ function DashboardContent() {
               />
             </div>
           ) : null}
-          <FilterDeck
-            machines={machinesQuery.data?.items ?? []}
-            machine={machine}
-            start={start}
-            end={end}
-            windowKey={windowKey}
-            onMachineChange={handleSelectMachine}
-            onStartChange={setStart}
-            onEndChange={setEnd}
-            onWindowChange={handleWindowChange}
-            onApply={() => {
-              setGapScope("range");
-              void reportQuery.refetch();
-            }}
-            onExportCsv={() =>
-              downloadWorkingShiftCsv(
-                shiftsCsvQuery.data ?? [],
-                machine,
-                period?.start || period?.first_day || undefined,
-                period?.end || period?.last_day || undefined,
-              )
-            }
-            isFetching={reportQuery.isFetching}
-          />
+          {activeView !== "overview" ? (
+            <FilterDeck
+              machines={machinesQuery.data?.items ?? []}
+              machine={machine}
+              start={start}
+              end={end}
+              windowKey={windowKey}
+              onMachineChange={handleSelectMachine}
+              onStartChange={setStart}
+              onEndChange={setEnd}
+              onWindowChange={handleWindowChange}
+              onApply={() => void handleManualReload()}
+              onExportCsv={() =>
+                downloadWorkingShiftCsv(
+                  shiftsCsvQuery.data ?? [],
+                  machine,
+                  period?.start || period?.first_day || undefined,
+                  period?.end || period?.last_day || undefined,
+                )
+              }
+              isFetching={reportQuery.isFetching}
+            />
+          ) : null}
 
-          <MachineDeck
-            machines={machinesQuery.data?.items ?? []}
-            activeMachine={machine}
-            onSelectMachine={handleSelectMachine}
-          />
+          {activeView !== "overview" ? (
+            <MachineDeck
+              machines={machinesQuery.data?.items ?? []}
+              activeMachine={machine}
+              onSelectMachine={handleSelectMachine}
+            />
+          ) : null}
 
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
-            <div className="min-w-0 flex-1 space-y-4">
-              <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0]/90 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_6px_18px_-8px_rgba(37,99,235,0.08)]">
-                <div>
-                  <h2 id="reportHeading" className="text-base font-bold text-[#0f172a]">
+          <div className="min-w-0 space-y-4">
+              {activeView !== "overview" ? (
+                <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0]/90 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_6px_18px_-8px_rgba(37,99,235,0.08)]">
+                  <div>
+                    <h2 id="reportHeading" className="text-base font-bold text-[#0f172a]">
+                      {data
+                        ? `${data.machine.name || data.machine.id} / ${
+                            marking
+                              ? t("Báo cáo phun mực", "Marking Performance")
+                              : t("Báo cáo năng suất cắt", "Cutting Performance")
+                          }`
+                        : t("Đang chuẩn bị dữ liệu…", "Preparing data…")}
+                    </h2>
+                    <p id="reportMeta" className="text-xs text-[#475569]">
+                      {data
+                        ? `${data.machine.source || ""}, ${formatDate(period?.first_day)} → ${formatDate(
+                            period?.last_day,
+                          )}${
+                            windowKey !== "full"
+                              ? ` · ${lang === "en" ? windowInfo.labelEn : windowInfo.label} (${windowInfo.range})`
+                              : ""
+                          }`
+                        : t("Đang chờ dữ liệu…", "Waiting for data…")}
+                    </p>
+                  </div>
+                  <Badge id="periodBadge">
                     {data
-                      ? `${data.machine.name || data.machine.id} / ${
-                          marking
-                            ? t("Báo cáo phun mực", "Marking Performance")
-                            : t("Báo cáo năng suất cắt", "Cutting Performance")
-                        }`
-                      : t("Đang chuẩn bị dữ liệu…", "Preparing data…")}
-                  </h2>
-                  <p id="reportMeta" className="text-xs text-[#475569]">
-                    {data
-                      ? `${data.machine.source || ""}, ${formatDate(period?.first_day)} → ${formatDate(
-                          period?.last_day,
-                        )}${
-                          windowKey !== "full"
-                            ? ` · ${lang === "en" ? windowInfo.labelEn : windowInfo.label} (${windowInfo.range})`
-                            : ""
-                        }`
-                      : t("Đang chờ dữ liệu…", "Waiting for data…")}
-                  </p>
-                </div>
-                <Badge id="periodBadge">
-                  {data
-                    ? windowKey !== "full"
-                      ? `${fmt(period?.active_days)} ${t("ngày", "days")} · ${lang === "en" ? windowInfo.labelEn : windowInfo.label}`
-                      : `${fmt(period?.active_days)} ${t("ngày sản xuất", "production days")}`
-                    : t("Đang chờ…", "Loading…")}
-                </Badge>
-              </section>
+                      ? windowKey !== "full"
+                        ? `${fmt(period?.active_days)} ${t("ngày", "days")} · ${lang === "en" ? windowInfo.labelEn : windowInfo.label}`
+                        : `${fmt(period?.active_days)} ${t("ngày sản xuất", "production days")}`
+                      : t("Đang chờ…", "Loading…")}
+                  </Badge>
+                </section>
+              ) : null}
 
               <div id="reportRoot" aria-live="polite">
                 {reportQuery.isError ? (
@@ -206,25 +249,52 @@ function DashboardContent() {
                         type="button"
                         size="sm"
                         variant="outline"
-                        onClick={() => void reportQuery.refetch()}
+                        onClick={() => void handleManualReload()}
                       >
                         {t("Thử lại", "Retry")}
                       </Button>
                     }
                   />
-                ) : reportQuery.isLoading || !data ? (
+                ) : showSkeleton ? (
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {Array.from({ length: 6 }).map((_, idx) => (
-                        <Skeleton key={idx} className="h-24 w-full" />
+                        <Card key={idx}>
+                          <CardContent className="flex items-start justify-between gap-3 p-4">
+                            <div className="flex-1 space-y-2">
+                              <Skeleton className="h-3 w-24" />
+                              <Skeleton className="h-7 w-28" />
+                              <Skeleton className="h-3 w-32" />
+                            </div>
+                            <Skeleton className="h-9 w-9 rounded-lg" />
+                          </CardContent>
+                        </Card>
                       ))}
                     </div>
-                    <Skeleton className="h-72 w-full" />
+                    <Card>
+                      <CardHeader>
+                        <Skeleton className="h-4 w-44" />
+                        <Skeleton className="h-5 w-20 rounded-full" />
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <Skeleton className="h-52 w-full rounded-lg" />
+                        <div className="space-y-2">
+                          <Skeleton className="h-8 w-full" />
+                          <Skeleton className="h-8 w-full" />
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
                 ) : (
                   <>
-                    {activeView === "overview" ? <OverviewView data={data} /> : null}
-                    {activeView === "trend" ? <TrendView data={data} /> : null}
+                    {activeView === "overview" ? (
+                      <OverviewView
+                        data={data}
+                        activeMachine={machine}
+                        allMachineReports={allMachineReports}
+                        onSelectMachine={handleSelectMachine}
+                      />
+                    ) : null}
                     {activeView === "model" ? <ModelView data={data} /> : null}
                     {activeView === "daily" ? (
                       <DailyHourlyView
@@ -246,9 +316,6 @@ function DashboardContent() {
                   </>
                 )}
               </div>
-            </div>
-
-            <InsightTray data={data} />
           </div>
         </div>
       </main>

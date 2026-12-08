@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   CalendarClock,
   LayoutDashboard,
   Menu,
+  Moon,
   Package,
   PanelLeftClose,
   PauseCircle,
-  TrendingUp,
+  Sun,
   X,
 } from "lucide-react";
 import { formatSyncTime, VIEW_ITEMS, type ViewKey } from "@/lib/formatters";
@@ -17,7 +18,6 @@ import { cn } from "@/lib/utils";
 
 const VIEW_ICONS: Record<ViewKey, React.ComponentType<{ className?: string }>> = {
   overview: LayoutDashboard,
-  trend: TrendingUp,
   model: Package,
   daily: CalendarClock,
   stop: PauseCircle,
@@ -45,7 +45,7 @@ export function ApiStatusChip({
       : factoryOffline
         ? `Offline${syncText ? ` · ${syncText}` : ""}`
         : apiOk === true
-          ? `Live${syncText ? ` · ${syncText}` : ""}`
+          ? syncText || "API"
           : t("Chờ…", "…");
   const apiTitle = [
     apiOk === false
@@ -67,23 +67,29 @@ export function ApiStatusChip({
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
         isError
-          ? "border-red-200 bg-red-50 text-red-700"
+          ? "border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300"
           : apiOk === true
-            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-            : "border-slate-200 bg-slate-100 text-slate-600",
+            ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+            : "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",
       )}
     >
-      <span
-        className={cn(
-          "h-1.5 w-1.5 rounded-full",
-          isError
-            ? "bg-red-500"
-            : apiOk === true
-              ? "bg-emerald-500"
-              : "bg-slate-400",
-        )}
-        aria-hidden="true"
-      />
+      <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
+        {apiOk === true && !factoryOffline ? (
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
+        ) : isError ? (
+          <span className="absolute inline-flex h-full w-full animate-pulse rounded-full bg-red-400 opacity-60 motion-reduce:animate-none" />
+        ) : null}
+        <span
+          className={cn(
+            "relative inline-flex h-1.5 w-1.5 rounded-full",
+            isError
+              ? "bg-red-500"
+              : apiOk === true
+                ? "bg-emerald-500"
+                : "bg-slate-400",
+          )}
+        />
+      </span>
       {apiLabel}
     </span>
   );
@@ -95,8 +101,37 @@ interface SidebarProps {
   apiOk: boolean | null;
   syncedAt?: string | null;
   factoryOffline?: boolean;
+  serverHost?: string;
   desktopHidden?: boolean;
   onToggleDesktop?: () => void;
+}
+
+const subscribeHost = () => () => {};
+const getClientHost = () => window.location.host;
+const getServerHost = () => "";
+
+const THEME_STORAGE_KEY = "em-productivity-theme";
+const themeListeners = new Set<() => void>();
+
+function subscribeTheme(callback: () => void) {
+  themeListeners.add(callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    themeListeners.delete(callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getThemeSnapshot(): "light" | "dark" {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function getServerThemeSnapshot(): "light" | "dark" {
+  return "light";
 }
 
 export function Sidebar({
@@ -105,23 +140,32 @@ export function Sidebar({
   apiOk,
   syncedAt,
   factoryOffline = false,
+  serverHost,
   desktopHidden = false,
   onToggleDesktop,
 }: SidebarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [clockText, setClockText] = useState("--:--:--");
+  const clientHost = useSyncExternalStore(subscribeHost, getClientHost, getServerHost);
+  const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
   const { lang, toggleLang, t } = useLang();
+  const displayServer = serverHost || clientHost || "—";
 
   useEffect(() => {
-    const update = () =>
-      setClockText(new Date().toLocaleTimeString("vi-VN", { hour12: false }));
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+    themeListeners.forEach((listener) => listener());
+  };
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between border-r border-[#e2e8f0] bg-white px-3 py-4 text-[#0f172a]">
+    <div className="flex h-full flex-col justify-between border-r border-[#e2e8f0] bg-white px-3 py-4 text-[#0f172a] dark:border-[#1f2937] dark:bg-[#0d1320] dark:text-[#f1f5f9]">
       <div className="space-y-6">
         <div className="flex items-center justify-between px-2">
           <div className="flex items-center gap-2.5">
@@ -177,8 +221,8 @@ export function Sidebar({
                 className={cn(
                   "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer",
                   active
-                    ? "bg-[#eff6ff] text-[#1d4ed8] font-semibold"
-                    : "text-[#475569] hover:bg-[#f8fafc] hover:text-[#0f172a]",
+                    ? "bg-[#eff6ff] text-[#1d4ed8] font-semibold dark:bg-blue-500/15 dark:text-blue-400"
+                    : "text-[#475569] hover:bg-[#f8fafc] hover:text-[#0f172a] dark:text-[#94a3b8] dark:hover:bg-[#1e293b] dark:hover:text-[#f1f5f9]",
                 )}
                 aria-current={active ? "page" : undefined}
               >
@@ -190,9 +234,31 @@ export function Sidebar({
         </nav>
       </div>
 
-      <div className="space-y-2.5 border-t border-[#f1f5f9] px-2 pt-3 text-xs">
+      <div className="space-y-2.5 border-t border-[#f1f5f9] px-2 pt-3 text-xs dark:border-slate-800">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[#64748b]">{t("Ngôn ngữ", "Language")}</span>
+          <span className="text-[#64748b] dark:text-slate-400">{t("Giao diện", "Theme")}</span>
+          <button
+            id="themeToggle"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={t("Chuyển giao diện Sáng/Tối", "Switch Light/Dark theme")}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-0.5 text-[11px] font-semibold text-[#0f172a] hover:border-[#2563eb] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 cursor-pointer"
+          >
+            {theme === "dark" ? (
+              <>
+                <Moon className="h-3 w-3 text-blue-400" aria-hidden="true" />
+                <span>{t("Tối", "Dark")}</span>
+              </>
+            ) : (
+              <>
+                <Sun className="h-3 w-3 text-amber-500" aria-hidden="true" />
+                <span>{t("Sáng", "Light")}</span>
+              </>
+            )}
+          </button>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[#64748b] dark:text-slate-400">{t("Ngôn ngữ", "Language")}</span>
           <button
             id="langToggle"
             type="button"
@@ -209,13 +275,16 @@ export function Sidebar({
           <span className="shrink-0 text-[#64748b]">{t("Trạng thái API", "API Status")}</span>
           <ApiStatusChip apiOk={apiOk} syncedAt={syncedAt} factoryOffline={factoryOffline} />
         </div>
-        <div className="flex items-center justify-between text-[#64748b]">
-          <span>{t("Giờ hệ thống", "System Time")}</span>
-          <span id="clock" className="font-mono tabular-nums text-[#0f172a]">
-            {clockText}
+        <div className="flex items-center justify-between gap-2 text-[#64748b]">
+          <span className="shrink-0">{t("Máy chủ", "Server")}</span>
+          <span
+            id="serverHost"
+            title={displayServer}
+            className="truncate font-mono text-[11px] tabular-nums text-[#0f172a]"
+          >
+            {displayServer}
           </span>
         </div>
-        <p className="text-[11px] text-[#94a3b8]">{t("Nguồn: Dữ liệu máy (Worklog / DB)", "Source: Machine Worklog / DB")}</p>
       </div>
     </div>
   );

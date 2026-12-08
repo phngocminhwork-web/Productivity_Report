@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { OverviewView } from "@/components/views/OverviewView";
 import { DowntimeView } from "@/components/views/DowntimeView";
 import { ApiStatusChip, Sidebar } from "@/components/layout/Sidebar";
@@ -78,17 +78,58 @@ const sampleCutting: ReportPayload = {
 };
 
 describe("Dashboard views", () => {
-  it("renders compact machine cards on overview and hides pairs for marking machine", () => {
-    const { rerender } = render(<OverviewView data={sampleCutting} />);
+  it("renders compact machine cards in pairs with range filters and hides pairs for marking machine", () => {
+    const multiDayCutting: ReportPayload = {
+      ...sampleCutting,
+      daily: [
+        {
+          ...sampleCutting.daily[0],
+          date: "2026-10-31",
+          pieces: 200,
+          pairs: 100,
+          cut_h: 5,
+          window_h: 24,
+        },
+        sampleCutting.daily[0],
+      ],
+    };
+    const onSelectMachine = vi.fn();
+    const { rerender } = render(<OverviewView data={multiDayCutting} onSelectMachine={onSelectMachine} />);
     expect(screen.getByText("EM 06")).toBeInTheDocument();
-    expect(screen.getByText("310,0 đôi")).toBeInTheDocument();
+    expect(screen.getByText("Sản lượng (đôi)")).toBeInTheDocument();
+    expect(screen.getByText("310,0")).toBeInTheDocument();
+    expect(screen.getByText("620 chi tiết")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("EM 06"));
+    expect(onSelectMachine).toHaveBeenCalledWith("EM_06", {
+      start: "2026-11-02",
+      end: "2026-11-02",
+    });
+    expect(screen.getByText("EM 06").closest("[data-low-util]")).toHaveAttribute("data-low-util", "false");
+
+    fireEvent.click(screen.getByText("3 ngày"));
+    expect(screen.getByText("410,0")).toBeInTheDocument();
+    expect(screen.getByText("820 chi tiết")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("EM 06"));
+    expect(onSelectMachine).toHaveBeenLastCalledWith("EM_06", {
+      start: "2026-10-31",
+      end: "2026-11-02",
+    });
+
+    const lowUtilPayload: ReportPayload = {
+      ...sampleCutting,
+      daily: [{ ...sampleCutting.daily[0], cut_h: 2, window_h: 24, cut_util_pct: 8.3 }],
+    };
+    rerender(<OverviewView data={lowUtilPayload} />);
+    expect(screen.getByText("EM 06").closest("[data-low-util]")).toHaveAttribute("data-low-util", "true");
 
     const markingPayload: ReportPayload = {
       ...sampleCutting,
       machine: { id: "AM_03", name: "Auto Marking 03", process: "marking" },
     };
     rerender(<OverviewView data={markingPayload} />);
-    expect(screen.queryByText("310,0 đôi")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sản lượng (đôi)")).not.toBeInTheDocument();
     expect(screen.getAllByText("Auto Marking 03").length).toBeGreaterThan(0);
   });
 

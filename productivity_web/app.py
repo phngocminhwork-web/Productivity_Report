@@ -104,6 +104,13 @@ def _agg_marking_shifts(daily_hours: dict, defs: list[tuple[str, object]]) -> tu
     return summary, by_day
 
 
+DEFAULT_FACTORY_SERVER_IP = "192.168.43.90"
+
+
+def _server_ip() -> str:
+    return os.environ.get("FACTORY_SERVER_IP", "").strip() or DEFAULT_FACTORY_SERVER_IP
+
+
 WEEKDAYS = ("T2", "T3", "T4", "T5", "T6", "T7", "CN")
 
 
@@ -501,11 +508,7 @@ def create_app(data_root: Path | None = None) -> FastAPI:
                 params["window"] = window
             try:
                 payload = json.loads(proxy_get("/api/report", params=params))
-                payload["server"] = (
-                    urllib.parse.urlparse(factory_url).netloc
-                    if (factory_url and not payload.get("factory_offline"))
-                    else request.url.netloc
-                )
+                payload["server"] = _server_ip()
                 return payload
             except urllib.error.HTTPError as exc:
                 if 400 <= exc.code < 500:
@@ -541,11 +544,7 @@ def create_app(data_root: Path | None = None) -> FastAPI:
         if factory_url:
             payload["factory_offline"] = True
         payload["synced_at"] = _latest_synced_at(root)
-        payload["server"] = (
-            urllib.parse.urlparse(factory_url).netloc
-            if (factory_url and not payload.get("factory_offline"))
-            else request.url.netloc
-        )
+        payload["server"] = _server_ip()
         return payload
 
     return app

@@ -1,7 +1,8 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { fmt, fmtPct, isMarkingMachine, WINDOW_META } from "@/lib/formatters";
+import { fmt, fmtPct, formatDate, isMarkingMachine, WINDOW_META } from "@/lib/formatters";
+import { useLang } from "@/lib/i18n";
 import type { ReportPayload, WindowKey } from "@/lib/schemas";
 
 interface InsightTrayProps {
@@ -9,6 +10,7 @@ interface InsightTrayProps {
 }
 
 export function InsightTray({ data }: InsightTrayProps) {
+  const { t } = useLang();
   const marking = isMarkingMachine(data);
   const kpis = data?.kpis;
   const period = data?.period;
@@ -28,9 +30,9 @@ export function InsightTray({ data }: InsightTrayProps) {
     <aside aria-label="Tóm tắt năng suất" className="w-full xl:w-72 shrink-0">
       <Card>
         <CardHeader>
-          <CardTitle>Tóm tắt kỳ này</CardTitle>
+          <CardTitle>{t("Tóm tắt kỳ này", "Period Summary")}</CardTitle>
           <span className="text-xs font-mono text-[#475569]">
-            {period?.first_day || "—"} → {period?.last_day || "—"}
+            {formatDate(period?.first_day)} → {formatDate(period?.last_day)}
           </span>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -62,14 +64,14 @@ export function InsightTray({ data }: InsightTrayProps) {
                   {data ? fmtPct(kpis?.cut_util_pct) : "—"}
                 </b>
                 <span className="text-[10px] text-[#475569]">
-                  {marking ? "hiệu suất phun" : "hiệu suất cắt"}
+                  {marking ? t("hiệu suất phun", "marking util.") : t("hiệu suất chạy máy", "machine util.")}
                 </span>
               </div>
             </div>
             <p className="mt-1 text-center text-xs text-[#475569]">
               {data
-                ? `${marking ? "Phun" : "Cắt"} ${fmt(kpis?.cut_hours, 1)}h, cửa sổ ${fmt(kpis?.window_hours, 1)}h`
-                : "Đang chờ dữ liệu…"}
+                ? `${marking ? t("Phun", "Run") : t("Chạy máy", "Net run")} ${fmt(kpis?.cut_hours, 1)}h / ${fmt(kpis?.window_hours, 1)}h`
+                : t("Đang chờ dữ liệu…", "Waiting for data…")}
             </p>
             {windowKey !== "full" ? (
               <p className="text-[11px] text-[#64748b]">{windowInfo.range}</p>
@@ -78,27 +80,27 @@ export function InsightTray({ data }: InsightTrayProps) {
 
           <dl className="divide-y divide-[#e2e8f0] border-y border-[#e2e8f0] text-xs">
             <div className="flex items-center justify-between py-2">
-              <dt className="text-[#475569]">{marking ? "Sản phẩm" : "Chi tiết"}</dt>
+              <dt className="text-[#475569]">{marking ? t("Sản phẩm", "Marked Units") : t("Chi tiết", "Total Pieces")}</dt>
               <dd id="sidePieces" className="font-mono font-semibold tabular-nums">
                 {data ? fmt(kpis?.pieces) : "—"}
               </dd>
             </div>
             {!marking ? (
               <div className="flex items-center justify-between py-2">
-                <dt className="text-[#475569]">Đôi</dt>
+                <dt className="text-[#475569]">{t("Đôi (quy đổi)", "Pairs")}</dt>
                 <dd id="sidePairs" className="font-mono font-semibold tabular-nums">
                   {data ? fmt(kpis?.pairs, 1) : "—"}
                 </dd>
               </div>
             ) : null}
             <div className="flex items-center justify-between py-2">
-              <dt className="text-[#475569]">Lần dừng ≥ 3p · toàn kỳ</dt>
+              <dt className="text-[#475569]">{t("Lần dừng ≥ 3p · toàn kỳ", "Stops ≥ 3m · Total")}</dt>
               <dd id="sideStops" className="font-mono font-semibold tabular-nums">
                 {data ? fmt(stopCount) : "—"}
               </dd>
             </div>
             <div className="flex items-center justify-between py-2">
-              <dt className="text-[#475569]">Giờ chờ</dt>
+              <dt className="text-[#475569]">{t("Thời gian dừng / chờ", "Idle & Downtime")}</dt>
               <dd id="sideIdle" className="font-mono font-semibold tabular-nums">
                 {data ? `${fmt(kpis?.idle_hours, 1)}h` : "—"}
               </dd>
@@ -107,14 +109,14 @@ export function InsightTray({ data }: InsightTrayProps) {
 
           <div className="rounded-md bg-[#f8fafc] p-2.5 text-xs">
             <p className="text-[#475569]">
-              {marking ? "Sản phẩm lớn nhất" : "Mã hàng lớn nhất"}
+              {marking ? t("Sản phẩm chủ lực", "Top Product") : t("Mã hàng chủ lực", "Top Model")}
             </p>
             <p id="sideModel" className="mt-0.5 truncate font-semibold text-[#0f172a]">
               {topModel?.model || "—"}
             </p>
             <p id="sideModelPct" className="font-mono text-[11px] text-[#1e40af] tabular-nums">
               {topModel
-                ? `${fmtPct(topModel.share_pct)}, ${fmt(topModel.pieces)} ${marking ? "sản phẩm" : "chi tiết"}`
+                ? `${fmtPct(topModel.share_pct)}, ${fmt(topModel.pieces)} ${marking ? t("sản phẩm", "units") : t("chi tiết", "pcs")}`
                 : "—"}
             </p>
           </div>

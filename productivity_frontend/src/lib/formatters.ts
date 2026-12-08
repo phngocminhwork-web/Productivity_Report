@@ -1,19 +1,20 @@
 import type { ReportPayload, WindowKey } from "./schemas";
+import type { Lang } from "./i18n";
 
-export type ViewKey = "overview" | "trend" | "model" | "daily" | "stop";
+export type ViewKey = "overview" | "daily" | "trend" | "stop" | "model";
 
-export const VIEW_ITEMS: Array<{ key: ViewKey; label: string }> = [
-  { key: "overview", label: "Tổng quan" },
-  { key: "trend", label: "Xu hướng" },
-  { key: "model", label: "Sản phẩm" },
-  { key: "daily", label: "Ngày & giờ" },
-  { key: "stop", label: "Dừng máy" },
+export const VIEW_ITEMS: Array<{ key: ViewKey; label: string; labelEn: string }> = [
+  { key: "overview", label: "Tổng quan", labelEn: "Overview" },
+  { key: "daily", label: "Sản lượng", labelEn: "Production" },
+  { key: "trend", label: "Xu hướng", labelEn: "Trends" },
+  { key: "stop", label: "Dừng máy", labelEn: "Downtime" },
+  { key: "model", label: "Sản phẩm", labelEn: "Models" },
 ];
 
-export const WINDOW_META: Record<WindowKey, { label: string; range: string }> = {
-  full: { label: "3 ca", range: "07:10→07:10" },
-  two_shifts: { label: "2 ca", range: "07:10–19:10 · 19:10–07:10" },
-  admin: { label: "Hành chính", range: "07:10–16:10" },
+export const WINDOW_META: Record<WindowKey, { label: string; labelEn: string; range: string }> = {
+  full: { label: "3 ca", labelEn: "3 Shifts", range: "07:10→07:10" },
+  two_shifts: { label: "2 ca", labelEn: "2 Shifts", range: "07:10–19:10 · 19:10–07:10" },
+  admin: { label: "Hành chính", labelEn: "Day Shift", range: "07:10–16:10" },
 };
 
 export function fmt(value: number | string | null | undefined, digits = 0): string {
@@ -31,11 +32,43 @@ export function fmtPct(value: number | null | undefined): string {
   return `${fmt(value, 1)}%`;
 }
 
-export function formatDuration(seconds: number | null | undefined): string {
+export function formatDuration(seconds: number | null | undefined, lang: Lang = "vi"): string {
   const total = Math.max(0, Math.round(Number(seconds) || 0));
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
-  return hours ? `${hours}h ${minutes}p` : `${minutes}p`;
+  const mUnit = lang === "en" ? "m" : "p";
+  return hours ? `${hours}h ${minutes}${mUnit}` : `${minutes}${mUnit}`;
+}
+
+export function formatDate(value?: string | null): string {
+  if (!value) return "—";
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : String(value);
+}
+
+export function formatShortDate(value?: string | null): string {
+  if (!value) return "—";
+  const match = String(value).match(/^\d{4}-(\d{2})-(\d{2})/);
+  return match ? `${match[2]}-${match[1]}` : String(value);
+}
+
+export function formatDateTime(value?: string | null, short = false): string {
+  if (!value) return "—";
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2})(:\d{2})?/);
+  if (!match) return String(value);
+  if (short) return `${match[3]}-${match[2]} ${match[4]}`;
+  return `${match[3]}-${match[2]}-${match[1]} ${match[4]}${match[5] || ""}`;
+}
+
+export function formatSyncTime(syncedAt?: string | null): string {
+  if (!syncedAt) return "";
+  const date = new Date(syncedAt);
+  if (Number.isNaN(date.getTime())) return "";
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  const mo = String(date.getMonth() + 1).padStart(2, "0");
+  return `${hh}:${mm} ${dd}-${mo}`;
 }
 
 export function isMarkingMachine(payload?: ReportPayload | null): boolean {
@@ -56,7 +89,12 @@ export function usesTwoShifts(payload?: ReportPayload | null): boolean {
   return (payload?.period?.window || "full") === "two_shifts";
 }
 
-export function shiftRangeNote(payload?: ReportPayload | null): string {
+export function shiftRangeNote(payload?: ReportPayload | null, lang: Lang = "vi"): string {
+  if (lang === "en") {
+    if (usesThreeShifts(payload)) return "Shift 1 06:00–14:00 · Shift 2 14:00–22:00 · Shift 3 22:00–06:00";
+    if (usesTwoShifts(payload)) return "Day 07:10–19:10 · Night 19:10–07:10";
+    return "Shift 1 07:00–14:00 · Shift 2 14:00–22:00 · Shift 3 22:00–07:00";
+  }
   if (usesThreeShifts(payload)) return "Ca 1 06:00–14:00 · Ca 2 14:00–22:00 · Ca 3 22:00–06:00";
   if (usesTwoShifts(payload)) return "Ngày 07:10–19:10 · Đêm 19:10–07:10";
   return "Ca 1 07:00–14:00 · Ca 2 14:00–22:00 · Ca 3 22:00–07:00";

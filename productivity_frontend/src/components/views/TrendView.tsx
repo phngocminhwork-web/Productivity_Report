@@ -15,10 +15,12 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { fmt, isMarkingMachine, shiftRangeNote, usesThreeShifts } from "@/lib/formatters";
+import { useLang } from "@/lib/i18n";
 import type { ReportPayload, WeeklyRow } from "@/lib/schemas";
 import { ShiftPanel } from "./ShiftPanel";
 
 export function TrendView({ data }: { data: ReportPayload }) {
+  const { lang, t } = useLang();
   const marking = isMarkingMachine(data);
   const threeShifts = usesThreeShifts(data);
   const shiftRows = threeShifts ? data.shifts_3 : data.shifts;
@@ -35,16 +37,16 @@ export function TrendView({ data }: { data: ReportPayload }) {
 
   const weekColumns = useMemo<ColumnDef<WeeklyRow, unknown>[]>(() => {
     const cols: ColumnDef<WeeklyRow, unknown>[] = [
-      { accessorKey: "week", header: "Tuần" },
+      { accessorKey: "week", header: t("Tuần", "Week") },
       {
         accessorKey: "active_days",
-        header: "Ngày",
+        header: t("Ngày", "Days"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
       {
         accessorKey: "pieces",
-        header: marking ? "Sản phẩm" : "Chi tiết",
+        header: marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
@@ -52,40 +54,40 @@ export function TrendView({ data }: { data: ReportPayload }) {
     if (!marking) {
       cols.push({
         accessorKey: "pairs",
-        header: "Pairs",
+        header: t("Đôi", "Pairs"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>(), 1),
       });
     }
     cols.push({
       accessorKey: "cut_h",
-      header: marking ? "Giờ phun" : "Cắt h",
+      header: marking ? t("Giờ phun", "Run Time (h)") : t("Giờ chạy (h)", "Run Time (h)"),
       meta: { align: "right" },
       cell: ({ getValue }) => fmt(getValue<number>(), 1),
     });
     if (!marking) {
       cols.push({
         accessorKey: "pairs_per_cut_h",
-        header: "Pairs/h",
+        header: t("Đôi/giờ", "Pairs/h"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number | null | undefined>(), 1),
       });
     }
     return cols;
-  }, [marking]);
+  }, [marking, t]);
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       <ShiftPanel
         shifts={shiftRows}
         marking={marking}
-        note={shiftRangeNote(data)}
+        note={shiftRangeNote(data, lang)}
       />
 
       <Card id="weekPanel">
         <CardHeader>
-          <CardTitle>Xu hướng tuần</CardTitle>
-          <CardDescription>Theo tuần ISO</CardDescription>
+          <CardTitle>{t("Xu hướng tuần", "Weekly Output Trend")}</CardTitle>
+          <CardDescription>{t("Theo tuần ISO", "By ISO Week")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {weekly.length > 0 ? (
@@ -101,12 +103,12 @@ export function TrendView({ data }: { data: ReportPayload }) {
                   <Tooltip
                     labelFormatter={(_, payload) =>
                       payload?.[0]?.payload?.week
-                        ? `Tuần ${payload[0].payload.week}`
+                        ? `${t("Tuần", "Week")} ${payload[0].payload.week}`
                         : ""
                     }
                     formatter={(value) => [
                       fmt(Number(value)),
-                      marking ? "Sản phẩm" : "Chi tiết",
+                      marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces"),
                     ]}
                     contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
                   />
@@ -115,7 +117,7 @@ export function TrendView({ data }: { data: ReportPayload }) {
                     stroke="#d97706"
                     strokeDasharray="4 4"
                     label={{
-                      value: `TB ${fmt(weekAvg)}`,
+                      value: `${t("TB", "Avg")} ${fmt(weekAvg)}`,
                       position: "insideTopRight",
                       fill: "#b45309",
                       fontSize: 11,
@@ -126,10 +128,12 @@ export function TrendView({ data }: { data: ReportPayload }) {
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="py-4 text-center text-xs text-[#475569]">Chưa có dữ liệu biểu đồ.</p>
+            <p className="py-4 text-center text-xs text-[#475569]">
+              {t("Chưa có dữ liệu biểu đồ.", "No chart data available.")}
+            </p>
           )}
 
-          <DataTable columns={weekColumns} data={data.weekly} ariaLabel="Xu hướng tuần" />
+          <DataTable columns={weekColumns} data={data.weekly} ariaLabel={t("Xu hướng tuần", "Weekly Output Trend")} />
         </CardContent>
       </Card>
     </div>

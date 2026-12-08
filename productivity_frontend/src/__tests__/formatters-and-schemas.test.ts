@@ -4,7 +4,11 @@ import { buildShiftCsvContent } from "@/lib/export";
 import {
   fmt,
   fmtPct,
+  formatDate,
+  formatDateTime,
   formatDuration,
+  formatShortDate,
+  formatSyncTime,
   isMarkingMachine,
   workingShiftName,
 } from "@/lib/formatters";
@@ -56,6 +60,13 @@ describe("formatters & schemas", () => {
     expect(fmtPct(25.34)).toBe("25,3%");
     expect(formatDuration(3900)).toBe("1h 5p");
     expect(formatDuration(240)).toBe("4p");
+    expect(formatSyncTime("2026-12-08T07:40:12")).toBe("07:40 08-12");
+    expect(formatSyncTime(null)).toBe("");
+    expect(formatSyncTime("invalid")).toBe("");
+    expect(formatDate("2026-12-08")).toBe("08-12-2026");
+    expect(formatShortDate("2026-12-08")).toBe("08-12");
+    expect(formatDateTime("2026-12-08 07:40:12")).toBe("08-12-2026 07:40:12");
+    expect(formatDateTime("2026-12-08 07:40:12", true)).toBe("08-12 07:40");
   });
 
   it("distinguishes cutting and marking machines", () => {

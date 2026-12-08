@@ -1,7 +1,12 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { useState } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { OverviewView } from "@/components/views/OverviewView";
 import { DowntimeView } from "@/components/views/DowntimeView";
+import { ApiStatusChip, Sidebar } from "@/components/layout/Sidebar";
+import { LangProvider } from "@/lib/i18n";
+
+afterEach(cleanup);
 import type { ReportPayload } from "@/lib/schemas";
 
 const sampleCutting: ReportPayload = {
@@ -73,7 +78,7 @@ const sampleCutting: ReportPayload = {
 describe("Dashboard views", () => {
   it("renders pairs KPI for cutting machine and hides it for marking machine", () => {
     const { rerender } = render(<OverviewView data={sampleCutting} />);
-    expect(screen.getByText("Đôi")).toBeInTheDocument();
+    expect(screen.getAllByText("Đôi").length).toBeGreaterThan(0);
     expect(screen.getByText("Ngưỡng đôi > 650")).toBeInTheDocument();
 
     const markingPayload: ReportPayload = {
@@ -98,5 +103,123 @@ describe("Dashboard views", () => {
     expect(screen.getByText("MODEL A")).toBeInTheDocument();
     expect(screen.getByText("Đổi mã")).toBeInTheDocument();
     expect(screen.getByText("15p")).toBeInTheDocument();
+  });
+
+  it("shows last updated time and offline status in API chip", () => {
+    const { rerender } = render(
+      <Sidebar
+        activeView="overview"
+        onSelectView={() => {}}
+        apiOk={true}
+        syncedAt="2026-12-08T07:40:12"
+      />,
+    );
+    expect(screen.getByText("Live · 07:40 08-12")).toBeInTheDocument();
+    expect(document.getElementById("apiChip")).toHaveAttribute(
+      "title",
+      "API live · Cập nhật lần cuối: 2026-12-08T07:40:12",
+    );
+
+    rerender(
+      <Sidebar
+        activeView="overview"
+        onSelectView={() => {}}
+        apiOk={true}
+        syncedAt="2026-12-08T07:40:12"
+        factoryOffline={true}
+      />,
+    );
+    expect(screen.getByText("Offline · 07:40 08-12")).toBeInTheDocument();
+    expect(document.getElementById("apiChip")).toHaveAttribute(
+      "title",
+      "Server offline (dự phòng) · Cập nhật lần cuối: 2026-12-08T07:40:12",
+    );
+
+    rerender(
+      <Sidebar
+        activeView="overview"
+        onSelectView={() => {}}
+        apiOk={false}
+      />,
+    );
+    expect(screen.getByText("Lỗi")).toBeInTheDocument();
+    expect(document.getElementById("apiChip")).toHaveAttribute("title", "API lỗi");
+
+    rerender(
+      <Sidebar
+        activeView="overview"
+        onSelectView={() => {}}
+        apiOk={null}
+      />,
+    );
+    expect(screen.getByText("Chờ…")).toBeInTheDocument();
+  });
+
+  it("renders nav tabs in requested order and toggles VI/EN", () => {
+    render(
+      <LangProvider>
+        <Sidebar activeView="overview" onSelectView={() => {}} apiOk={true} />
+      </LangProvider>,
+    );
+    const navButtons = screen
+      .getAllByRole("button")
+      .filter((btn) => btn.hasAttribute("data-view"));
+    expect(navButtons.map((btn) => btn.textContent)).toEqual([
+      "Tổng quan",
+      "Sản lượng",
+      "Xu hướng",
+      "Dừng máy",
+      "Sản phẩm",
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: /VI\/EN/i }));
+    expect(navButtons.map((btn) => btn.textContent)).toEqual([
+      "Overview",
+      "Production",
+      "Trends",
+      "Downtime",
+      "Models",
+    ]);
+  });
+
+  it("toggles desktop sidebar visibility and keeps #apiChip visible when hidden", () => {
+    function Harness() {
+      const [hidden, setHidden] = useState(false);
+      return (
+        <div>
+          <Sidebar
+            activeView="overview"
+            onSelectView={() => {}}
+            apiOk={true}
+            syncedAt="2026-12-08T07:40:12"
+            desktopHidden={hidden}
+            onToggleDesktop={() => setHidden((prev) => !prev)}
+          />
+          {hidden ? (
+            <div>
+              <button id="sidebarShowBtn" type="button" onClick={() => setHidden(false)}>
+                Hiện menu
+              </button>
+              <ApiStatusChip apiOk={true} syncedAt="2026-12-08T07:40:12" />
+            </div>
+          ) : null}
+        </div>
+      );
+    }
+
+    render(<Harness />);
+    expect(document.getElementById("sidebarHideBtn")).toBeInTheDocument();
+    expect(document.getElementById("sidebarShowBtn")).not.toBeInTheDocument();
+    expect(screen.getByText("Live · 07:40 08-12")).toBeInTheDocument();
+
+    fireEvent.click(document.getElementById("sidebarHideBtn")!);
+    expect(document.getElementById("sidebarHideBtn")).not.toBeInTheDocument();
+    expect(document.getElementById("sidebarShowBtn")).toBeInTheDocument();
+    expect(document.getElementById("apiChip")).toBeInTheDocument();
+    expect(screen.getByText("Live · 07:40 08-12")).toBeInTheDocument();
+
+    fireEvent.click(document.getElementById("sidebarShowBtn")!);
+    expect(document.getElementById("sidebarHideBtn")).toBeInTheDocument();
+    expect(document.getElementById("sidebarShowBtn")).not.toBeInTheDocument();
   });
 });

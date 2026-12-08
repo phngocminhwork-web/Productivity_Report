@@ -280,7 +280,7 @@ export function Sidebar({
           <span
             id="serverHost"
             title={displayServer}
-            className="truncate font-mono text-[11px] tabular-nums text-[#0f172a]"
+            className="truncate font-mono text-[11px] tabular-nums text-[#0f172a] dark:text-slate-100"
           >
             {displayServer}
           </span>

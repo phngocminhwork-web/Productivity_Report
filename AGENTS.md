@@ -1,8 +1,9 @@
 # EM Data agent rules
 
 ## Mục tiêu
-- Duy trì Productivity Report cho `EM_06`, `EM_07`, `AM_01`, `AM_02`, `AM_03` tại `http://127.0.0.1:8765/` và Vercel `https://productivity-report-chi.vercel.app/`.
+- Duy trì Productivity Report cho các nhóm máy `Cắt` (`EM_01`–`EM_10`, `ATOM_01`–`ATOM_13`), `Auto Marking` (`AM_01`–`AM_03`), và `Laser Punching` (`LP_01`–`LP_05`) tại `http://127.0.0.1:8765/` và Vercel `https://productivity-report-chi.vercel.app/`.
 - Nguồn dữ liệu ưu tiên các file SQLite `.db` trong `EM_DATA_ROOT` (`EM_06.db`, `EM_07.db`, `Auto Marking 02.db`, `Auto Marking 03.db`) đọc read-only (`?mode=ro`); fallback về WorkLog `.dat` hoặc JSON tĩnh (`productivity_web/data/auto_marking_*.json`).
+- Giao diện chính là Next.js static export (`productivity_frontend/` → `productivity_frontend/out/`, đồng bộ `index.html` và `_next/` ra thư mục gốc cho Vercel; `productivity_web/static/` là fallback khi không có `out/`).
 
 ## Factory Server & Proxy
 - Trên máy factory server (`192.168.43.90` / `LEAN20`), Scheduled Task `FactoryAPIServer-ProductivityReport` tự chạy lúc đăng nhập: `uvicorn` trên `127.0.0.1:8765` (`EM_DATA_ROOT=C:\Users\LEAN20\Documents\EM_Data\Server_Data`) + Cloudflare Quick Tunnel + cập nhật upstream vào Cloudflare Worker `factory-api` (`https://factory-api.phngocminh-work.workers.dev`).
@@ -23,10 +24,18 @@
 - Xuất dữ liệu theo ca (`bao_cao_ca.csv`): Ca 1 từ 07:00–14:00; Ca 2 từ 14:00–22:00; Ca 3 từ 22:00–07:00 hôm sau; `ngay` của ca 3 là ngày bắt đầu ca, không thay đổi ngày sản xuất `07:10 → 07:10`.
 - Filter Phạm vi (`window`): `full` (`3 ca`, mặc định), `two_shifts` (`2 ca`: `Ngày 07:10–19:10`, `Đêm 19:10–07:10`), `admin` (`Hành chính 07:10–16:10`); lọc theo `RecordTime`, giữ nguyên divisor đôi theo tổng chi tiết của cả ngày sản xuất, và trả payload rỗng (`200 OK`) khi phạm vi hợp lệ không có record.
 - Khi chọn filter `3 ca` (`full`), giao diện web thể hiện theo 3 ca (`shifts_3`): `Ca 1 06:00–14:00`, `Ca 2 14:00–22:00`, `Ca 3 22:00–06:00`; khi chọn `2 ca` (`two_shifts`), thể hiện theo 2 ca `Ngày 07:10–19:10` / `Đêm 19:10–07:10` (giữ nguyên `SHIFTS` Ngày/Đêm cho báo cáo HTML/Excel tĩnh).
+- Giao diện `productivity_frontend`:
+  - 4 tab điều hướng: `Tổng quan` (`overview`, chỉ hiện card các máy đang kết nối, ẩn `FilterDeck`/`MachineDeck`) → `Sản lượng` (`daily`) → `Dừng máy` (`stop`) → `Sản phẩm` (`model`).
+  - Hỗ trợ ẩn/hiện sidebar desktop (`#sidebarHideBtn` / `#sidebarShowBtn`), chuyển ngôn ngữ `VI/EN` (`#langToggle`), và Light/Dark mode (`#themeToggle`).
+  - `#apiChip` hiển thị thời điểm cập nhật gần nhất (`HH:mm dd-mm`, tooltip đầy đủ `synced_at`), auto-refresh 60s (`refetchInterval: 60_000`), và giữ hiển thị khi ẩn sidebar; `#serverHost` hiển thị địa chỉ server.
+  - Ngày hiển thị theo định dạng `dd-mm-yyyy` / `dd-mm` (giữ `YYYY-MM-DD` cho API query, `<input type="date">`, và CSV export).
+  - Trong `MachineDeck`, nhóm `Cắt` hiển thị `EM` và `ATOM` thành 2 hàng riêng.
 
 ## Lệnh verify
-- Python: `& ".\.venv\Scripts\python.exe" -m pytest worklog_analysis/tests productivity_web/tests -q`
-- JS syntax: `node --check productivity_web\static\app.js`
+- Python: `& ".\.venv\Scripts\python.exe" -m pytest worklog_analysis/tests productivity_web/tests -q` (hoặc `uv run --with pytest --with httpx --with-requirements requirements.txt python -m pytest worklog_analysis/tests productivity_web/tests -q`)
+- Frontend: `npm --prefix productivity_frontend run typecheck`, `npm --prefix productivity_frontend run lint`, `npm --prefix productivity_frontend test`
+- Build static export: `$env:NEXT_EXPORT="1"; npm --prefix productivity_frontend run build` (sau đó đồng bộ `productivity_frontend/out/index.html` và `out/_next/` ra thư mục gốc)
+- JS syntax (fallback): `node --check productivity_web\static\app.js`
 - Browser QA: `node "C:\Users\LEAN20\.claude\skills\browser-automation\browser.mjs" "http://127.0.0.1:8765/" --wait ".kpi" --script "C:\Users\LEAN20\AppData\Local\Temp\opencode\qa_productivity_web.mjs"`
 - Hallmark lint: `node "C:\Users\LEAN20\.agents\skills\hallmark\scripts\sloplint.mjs" productivity_web\static --genre modern-minimal --scope app --render --url "http://127.0.0.1:8765/" --kept`
 

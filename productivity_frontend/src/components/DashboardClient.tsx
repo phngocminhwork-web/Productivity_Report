@@ -73,12 +73,10 @@ function DashboardContent() {
   const liveMachines = allMachines.filter((m) => m.status === "live");
   const liveReports = useQueries({
     queries: liveMachines.map((m) => ({
-      queryKey: ["report", m.id, start, end, windowKey],
+      queryKey: ["report", m.id, "", "", windowKey],
       queryFn: () =>
         fetchReport({
           machine: m.id,
-          start: start || undefined,
-          end: end || undefined,
           window: windowKey,
         }),
       enabled: activeView === "overview",
@@ -93,7 +91,7 @@ function DashboardContent() {
     const q = liveReportMap.get(m.id);
     return {
       machine: m,
-      data: m.id === machine ? (reportQuery.data ?? q?.data) : q?.data,
+      data: q?.data ?? (m.id === machine ? reportQuery.data : undefined),
       isLoading: m.status === "live" && Boolean(q?.isLoading),
     };
   });
@@ -292,7 +290,14 @@ function DashboardContent() {
                         data={data}
                         activeMachine={machine}
                         allMachineReports={allMachineReports}
-                        onSelectMachine={handleSelectMachine}
+                        onSelectMachine={(id, range) => {
+                          handleSelectMachine(id);
+                          if (range) {
+                            setStart(range.start);
+                            setEnd(range.end);
+                          }
+                          setActiveView("daily");
+                        }}
                       />
                     ) : null}
                     {activeView === "model" ? <ModelView data={data} /> : null}

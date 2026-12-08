@@ -5,6 +5,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { fmt, fmtPct, isMarkingMachine } from "@/lib/formatters";
+import { useLang } from "@/lib/i18n";
 import type { ModelRow, ReportPayload } from "@/lib/schemas";
 
 const SHARE_COLORS = [
@@ -19,6 +20,7 @@ const SHARE_COLORS = [
 ];
 
 export function ModelView({ data }: { data: ReportPayload }) {
+  const { t } = useLang();
   const marking = isMarkingMachine(data);
   const models = data.models;
   const top8 = models.slice(0, 8);
@@ -31,7 +33,7 @@ export function ModelView({ data }: { data: ReportPayload }) {
     const cols: ColumnDef<ModelRow, unknown>[] = [
       {
         accessorKey: "model",
-        header: marking ? "Sản phẩm" : "Mã hàng",
+        header: marking ? t("Sản phẩm", "Product") : t("Mã hàng", "Model"),
         cell: ({ row }) => {
           const pct = Math.min(row.original.share_pct, 100);
           return (
@@ -49,13 +51,13 @@ export function ModelView({ data }: { data: ReportPayload }) {
       },
       {
         accessorKey: "cycles",
-        header: marking ? "Lượt phun" : "Lượt cắt",
+        header: marking ? t("Lượt phun", "Cycles") : t("Lượt cắt", "Cycles"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
       {
         accessorKey: "pieces",
-        header: marking ? "Sản phẩm" : "Chi tiết",
+        header: marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
@@ -63,7 +65,7 @@ export function ModelView({ data }: { data: ReportPayload }) {
     if (!marking) {
       cols.push({
         accessorKey: "pairs",
-        header: "Pairs",
+        header: t("Đôi", "Pairs"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>(), 1),
       });
@@ -71,28 +73,29 @@ export function ModelView({ data }: { data: ReportPayload }) {
     cols.push(
       {
         accessorKey: "share_pct",
-        header: "Tỷ trọng",
+        header: t("Tỷ trọng", "Mix Share"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmtPct(getValue<number>()),
       },
       {
         accessorKey: "cut_h",
-        header: marking ? "Giờ phun" : "Cắt h",
+        header: marking ? t("Giờ phun", "Run Time (h)") : t("Giờ chạy (h)", "Run Time (h)"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>(), 1),
       },
     );
     return cols;
-  }, [marking]);
+  }, [marking, t]);
 
-  const title = marking ? "Cơ cấu sản phẩm" : "Cơ cấu mã hàng";
+  const title = marking ? t("Cơ cấu sản phẩm", "Product Mix") : t("Cơ cấu mã hàng", "Model Mix");
 
   return (
     <Card id="modelPanel">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>
-          {fmt(models.length)} {marking ? "sản phẩm" : "mã"}, hiển thị {Math.min(models.length, 8)} đầu
+          {fmt(models.length)} {marking ? t("sản phẩm", "products") : t("mã", "models")},{" "}
+          {t(`hiển thị ${Math.min(models.length, 8)} đầu`, `top ${Math.min(models.length, 8)} shown`)}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -144,7 +147,7 @@ export function ModelView({ data }: { data: ReportPayload }) {
                 <div className="flex items-center justify-between gap-2 rounded bg-white px-2.5 py-1 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-xs bg-[#cbd5e1]" aria-hidden="true" />
-                    <span className="font-medium text-[#475569]">Khác</span>
+                    <span className="font-medium text-[#475569]">{t("Khác", "Others")}</span>
                   </div>
                   <span className="font-mono tabular-nums text-[#475569]">
                     {fmtPct(otherPct)} · {fmt(otherPieces)}

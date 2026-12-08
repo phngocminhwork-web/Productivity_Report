@@ -14,7 +14,8 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import { fmt, formatDuration, isMarkingMachine } from "@/lib/formatters";
+import { fmt, formatDate, formatDateTime, formatDuration, isMarkingMachine } from "@/lib/formatters";
+import { useLang } from "@/lib/i18n";
 import type { GapRow, ReportPayload } from "@/lib/schemas";
 
 interface DowntimeViewProps {
@@ -32,6 +33,7 @@ export function DowntimeView({
   onSelectDay,
   onSelectRange,
 }: DowntimeViewProps) {
+  const { lang, t } = useLang();
   const marking = isMarkingMachine(data);
   const days = useMemo(
     () => Object.keys(data.daily_hours || {}).sort().reverse(),
@@ -60,64 +62,71 @@ export function DowntimeView({
       const startStr = String(row.start_at || "");
       const endStr = String(row.end_at || "");
       const sameDay = startStr.slice(0, 10) === endStr.slice(0, 10);
-      const startLabel = useRange ? startStr.slice(5, 16) : startStr.slice(11, 16);
-      const endLabel = useRange && !sameDay ? endStr.slice(5, 16) : endStr.slice(11, 16);
+      const startLabel = useRange ? formatDateTime(startStr, true) : startStr.slice(11, 16);
+      const endLabel = useRange && !sameDay ? formatDateTime(endStr, true) : endStr.slice(11, 16);
       return {
         label: `${startLabel} → ${endLabel}`,
         minutes: row.minutes,
-        detail: `${row.start_at} → ${row.end_at} · ${formatDuration(row.seconds)}`,
+        detail: `${formatDateTime(row.start_at)} → ${formatDateTime(row.end_at)} · ${formatDuration(row.seconds, lang)}`,
       };
     });
-  }, [gaps, useRange]);
+  }, [gaps, lang, useRange]);
 
   const columns = useMemo<ColumnDef<GapRow, unknown>[]>(
     () => [
       {
         accessorKey: "start_at",
-        header: "Bắt đầu",
+        header: t("Bắt đầu", "Start"),
         meta: { align: "right" },
+        cell: ({ getValue }) => formatDateTime(getValue<string>()),
       },
       {
         accessorKey: "end_at",
-        header: "Kết thúc",
+        header: t("Kết thúc", "End"),
         meta: { align: "right" },
+        cell: ({ getValue }) => formatDateTime(getValue<string>()),
       },
       {
         accessorKey: "seconds",
-        header: "Thời lượng",
+        header: t("Thời lượng", "Duration"),
         meta: { align: "right" },
-        cell: ({ getValue }) => formatDuration(getValue<number>()),
+        cell: ({ getValue }) => formatDuration(getValue<number>(), lang),
       },
-      { accessorKey: "prev_model", header: "Trước" },
-      { accessorKey: "next_model", header: "Sau" },
+      { accessorKey: "prev_model", header: t("Mã trước", "Prev Model") },
+      { accessorKey: "next_model", header: t("Mã sau", "Next Model") },
       {
         accessorKey: "changeover",
-        header: "Loại",
+        header: t("Loại dừng", "Stop Type"),
         cell: ({ getValue }) =>
           getValue<boolean>() ? (
-            <Badge variant="amber">{marking ? "Đổi sản phẩm" : "Đổi mã"}</Badge>
+            <Badge variant="amber">
+              {marking ? t("Đổi sản phẩm", "Product Change") : t("Đổi mã", "Changeover")}
+            </Badge>
           ) : (
-            <Badge variant="secondary">{marking ? "Cùng sản phẩm" : "Cùng mã"}</Badge>
+            <Badge variant="secondary">
+              {marking ? t("Cùng sản phẩm", "Same Product") : t("Cùng mã", "Same Model")}
+            </Badge>
           ),
       },
     ],
-    [marking],
+    [lang, marking, t],
   );
 
   return (
     <Card id="stopPanel">
       <CardHeader>
         <div>
-          <CardTitle>Dừng máy</CardTitle>
+          <CardTitle>{t("Dừng máy", "Downtime Analysis")}</CardTitle>
           <CardDescription>
-            Theo ngày, từ 3 phút · {fmt(gaps.length)} lần dừng, {formatDuration(totalSeconds)}
-            {!marking ? `, ${fmt(changeovers)} đổi mã` : ""}
+            {t("Theo ngày, từ 3 phút", "Daily stops ≥ 3 min")} · {fmt(gaps.length)} {t("lần dừng", "events")},{" "}
+            {formatDuration(totalSeconds, lang)}
+            {!marking ? `, ${fmt(changeovers)} ${t("đổi mã", "changeovers")}` : ""}
           </CardDescription>
         </div>
         {days.length > 0 ? (
           <select
             id="stopDay"
-            aria-label="Chọn ngày dừng máy"
+            aria-label={t("Chọn ngày dừng máy", "Select downtime date")}
             value={useRange ? "" : activeDay}
             onChange={(e) => {
               if (!e.target.value) onSelectRange();
@@ -125,10 +134,10 @@ export function DowntimeView({
             }}
             className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2.5 text-xs font-mono text-[#0f172a] focus:border-[#1e40af] focus:outline-none"
           >
-            <option value="">Tất cả ngày ({days.length})</option>
+            <option value="">{t("Tất cả ngày", "All days")} ({days.length})</option>
             {days.map((day) => (
               <option key={day} value={day}>
-                {day}
+                {formatDate(day)}
               </option>
             ))}
           </select>

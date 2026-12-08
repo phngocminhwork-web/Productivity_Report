@@ -19,12 +19,15 @@ import { DataTable } from "@/components/ui/data-table";
 import {
   fmt,
   fmtPct,
+  formatDate,
+  formatShortDate,
   isMarkingMachine,
   shiftRangeNote,
   usesThreeShifts,
   usesTwoShifts,
   workingShiftName,
 } from "@/lib/formatters";
+import { useLang } from "@/lib/i18n";
 import type {
   DailyHourRow,
   DailyRow,
@@ -53,6 +56,7 @@ export function DailyHourlyView({
   hourDay,
   onSelectDay,
 }: DailyHourlyViewProps) {
+  const { lang, t } = useLang();
   const marking = isMarkingMachine(data);
   const [collapsedDays, setCollapsedDays] = useState<Set<string>>(() => new Set());
 
@@ -67,7 +71,7 @@ export function DailyHourlyView({
       [...data.daily]
         .sort((a, b) => a.date.localeCompare(b.date))
         .slice(-14)
-        .map((r) => ({ ...r, shortDate: r.date.slice(5) })),
+        .map((r) => ({ ...r, shortDate: formatShortDate(r.date) })),
     [data.daily],
   );
 
@@ -95,7 +99,7 @@ export function DailyHourlyView({
     const cols: ColumnDef<DailyRow, unknown>[] = [
       {
         accessorKey: "date",
-        header: "Ngày",
+        header: t("Ngày", "Date"),
         cell: ({ row }) => {
           const shifts = dailyShiftMap[row.original.date] || [];
           const expanded = !collapsedDays.has(row.original.date);
@@ -121,27 +125,27 @@ export function DailyHourlyView({
               ) : (
                 <span className="inline-block w-4" />
               )}
-              <span>{row.original.date}</span>
+              <span>{formatDate(row.original.date)}</span>
             </div>
           );
         },
       },
-      { accessorKey: "weekday", header: "Thứ" },
+      { accessorKey: "weekday", header: t("Thứ", "Day") },
       {
         id: "range",
-        header: "First–Last",
+        header: t("Đầu ca – Cuối ca", "First – Last"),
         meta: { align: "right" },
         cell: ({ row }) => `${row.original.first}–${row.original.last}`,
       },
       {
         accessorKey: "cycles",
-        header: marking ? "Lượt phun" : "Lượt cắt",
+        header: marking ? t("Lượt phun", "Cycles") : t("Lượt cắt", "Cycles"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
       {
         accessorKey: "pieces",
-        header: marking ? "Sản phẩm" : "Chi tiết",
+        header: marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
@@ -149,7 +153,7 @@ export function DailyHourlyView({
     if (!marking) {
       cols.push({
         accessorKey: "pairs",
-        header: "Pairs",
+        header: t("Đôi", "Pairs"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>(), 1),
       });
@@ -157,13 +161,13 @@ export function DailyHourlyView({
     cols.push(
       {
         accessorKey: "cut_h",
-        header: marking ? "Giờ phun" : "Cắt h",
+        header: marking ? t("Giờ phun", "Run Time (h)") : t("Giờ chạy (h)", "Run Time (h)"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>(), 2),
       },
       {
         accessorKey: "cut_util_pct",
-        header: "Util",
+        header: t("Hiệu suất", "Util %"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmtPct(getValue<number | null>()),
       },
@@ -171,13 +175,13 @@ export function DailyHourlyView({
     if (!marking) {
       cols.push({
         accessorKey: "pairs_per_cut_h",
-        header: "Pairs/h",
+        header: t("Đôi/giờ", "Pairs/h"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number | null | undefined>(), 1),
       });
     }
     return cols;
-  }, [collapsedDays, dailyShiftMap, marking]);
+  }, [collapsedDays, dailyShiftMap, marking, t]);
 
   const hourlyRows = useMemo(
     () =>
@@ -202,28 +206,28 @@ export function DailyHourlyView({
     ColumnDef<DailyHourRow & { shiftName: string }, unknown>[]
   >(() => {
     const cols: ColumnDef<DailyHourRow & { shiftName: string }, unknown>[] = [
-      { accessorKey: "shiftName", header: "Ca" },
+      { accessorKey: "shiftName", header: t("Ca", "Shift") },
       {
         accessorKey: "hour",
-        header: "Giờ",
+        header: t("Giờ", "Hour"),
         meta: { align: "right" },
         cell: ({ getValue }) => `${String(getValue<number>()).padStart(2, "0")}:00`,
       },
       {
         id: "range",
-        header: "First–Last",
+        header: t("Đầu – Cuối", "First – Last"),
         meta: { align: "right" },
         cell: ({ row }) => `${row.original.first}–${row.original.last}`,
       },
       {
         accessorKey: "cycles",
-        header: marking ? "Lượt phun" : "Lượt cắt",
+        header: marking ? t("Lượt phun", "Cycles") : t("Lượt cắt", "Cycles"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
       {
         accessorKey: "pieces",
-        header: marking ? "Sản phẩm" : "Chi tiết",
+        header: marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
@@ -231,7 +235,7 @@ export function DailyHourlyView({
     if (!marking) {
       cols.push({
         accessorKey: "pairs",
-        header: "Pairs",
+        header: t("Đôi", "Pairs"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>(), 1),
       });
@@ -239,13 +243,13 @@ export function DailyHourlyView({
     cols.push(
       {
         accessorKey: "cut_h",
-        header: marking ? "Giờ phun" : "Cắt h",
+        header: marking ? t("Giờ phun", "Run Time (h)") : t("Giờ chạy (h)", "Run Time (h)"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<number>(), 2),
       },
       {
         id: "models",
-        header: marking ? "Sản phẩm" : "Mã hàng",
+        header: marking ? t("Sản phẩm", "Product") : t("Mã hàng", "Model"),
         cell: ({ row }) =>
           row.original.models.length > 0 ? (
             <div className="space-y-0.5 whitespace-normal">
@@ -261,7 +265,7 @@ export function DailyHourlyView({
       },
     );
     return cols;
-  }, [marking]);
+  }, [marking, t]);
 
   const filteredWorkingShifts = useMemo(() => {
     const machineId = data.machine.id;
@@ -277,53 +281,53 @@ export function DailyHourlyView({
 
   const workingShiftColumns = useMemo<ColumnDef<WorkingShiftRow, unknown>[]>(
     () => [
-      { accessorKey: "ngay", header: "Ngày" },
-      { accessorKey: "ca", header: "Ca" },
+      { accessorKey: "ngay", header: t("Ngày", "Date"), cell: ({ getValue }) => formatDate(getValue<string>()) },
+      { accessorKey: "ca", header: t("Ca", "Shift") },
       {
         accessorKey: "thoi_gian_may_chay",
-        header: "Thời gian máy chạy",
+        header: t("Thời gian máy chạy", "Machine Run Time"),
         meta: { align: "right" },
         cell: ({ getValue }) => `${fmt(getValue<string>(), 3)}h`,
       },
       {
         accessorKey: "thoi_gian_may_dung",
-        header: "Thời gian máy dừng",
+        header: t("Thời gian máy dừng", "Machine Downtime"),
         meta: { align: "right" },
         cell: ({ getValue }) => `${fmt(getValue<string>(), 3)}h`,
       },
       {
         accessorKey: "san_luong_thuc_te",
-        header: "Sản lượng thực tế",
+        header: t("Sản lượng thực tế", "Actual Output"),
         meta: { align: "right" },
         cell: ({ getValue }) => fmt(getValue<string>()),
       },
     ],
-    [],
+    [t],
   );
 
   const legendItems = usesTwoShifts(data)
     ? [
-        { color: "#1e40af", label: "Ca ngày 07:10–19:10" },
-        { color: "#0f172a", label: "Ca đêm 19:10–07:10" },
+        { color: "#1e40af", label: t("Ca ngày 07:10–19:10", "Day 07:10–19:10") },
+        { color: "#0f172a", label: t("Ca đêm 19:10–07:10", "Night 19:10–07:10") },
       ]
     : usesThreeShifts(data)
       ? [
-          { color: "#1e40af", label: "Ca 1 06:00–14:00" },
-          { color: "#3b82f6", label: "Ca 2 14:00–22:00" },
-          { color: "#0f172a", label: "Ca 3 22:00–06:00" },
+          { color: "#1e40af", label: t("Ca 1 06:00–14:00", "Shift 1 06:00–14:00") },
+          { color: "#3b82f6", label: t("Ca 2 14:00–22:00", "Shift 2 14:00–22:00") },
+          { color: "#0f172a", label: t("Ca 3 22:00–06:00", "Shift 3 22:00–06:00") },
         ]
       : [
-          { color: "#1e40af", label: "Ca 1 07:00–14:00" },
-          { color: "#3b82f6", label: "Ca 2 14:00–22:00" },
-          { color: "#0f172a", label: "Ca 3 22:00–07:00" },
+          { color: "#1e40af", label: t("Ca 1 07:00–14:00", "Shift 1 07:00–14:00") },
+          { color: "#3b82f6", label: t("Ca 2 14:00–22:00", "Shift 2 14:00–22:00") },
+          { color: "#0f172a", label: t("Ca 3 22:00–07:00", "Shift 3 22:00–07:00") },
         ];
 
   return (
     <div className="space-y-4">
       <Card id="dailyPanel">
         <CardHeader>
-          <CardTitle>Dữ liệu ngày & giờ</CardTitle>
-          <CardDescription>Toàn kỳ · {shiftRangeNote(data)}</CardDescription>
+          <CardTitle>{t("Sản lượng theo ngày & giờ", "Daily & Hourly Output")}</CardTitle>
+          <CardDescription>{t("Toàn kỳ", "Full period")} · {shiftRangeNote(data, lang)}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {recentDaily.length > 0 ? (
@@ -338,11 +342,11 @@ export function DailyHourlyView({
                   />
                   <Tooltip
                     labelFormatter={(_, payload) =>
-                      payload?.[0]?.payload?.date ? `Ngày ${payload[0].payload.date}` : ""
+                      payload?.[0]?.payload?.date ? `${t("Ngày", "Date")} ${formatDate(payload[0].payload.date)}` : ""
                     }
                     formatter={(value) => [
                       fmt(Number(value)),
-                      marking ? "Sản phẩm" : "Chi tiết",
+                      marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces"),
                     ]}
                     contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
                   />
@@ -403,19 +407,22 @@ export function DailyHourlyView({
           <section id="hourPanel" className="space-y-3 border-t border-[#e2e8f0] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm font-semibold text-[#0f172a]">
-                Chi tiết theo giờ · {marking ? "Theo giờ và sản phẩm" : "Theo giờ và mã hàng"}
+                {t("Chi tiết theo giờ", "Hourly Breakdown")} ·{" "}
+                {marking
+                  ? t("Theo giờ và sản phẩm", "By hour & product")
+                  : t("Theo giờ và mã hàng", "By hour & model")}
               </h4>
               {days.length > 0 ? (
                 <select
                   id="hourDay"
-                  aria-label="Chọn ngày"
+                  aria-label={t("Chọn ngày", "Select date")}
                   value={activeDay}
                   onChange={(e) => onSelectDay(e.target.value)}
                   className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2.5 text-xs font-mono text-[#0f172a] focus:border-[#1e40af] focus:outline-none"
                 >
                   {days.map((day) => (
                     <option key={day} value={day}>
-                      {day}
+                      {formatDate(day)}
                     </option>
                   ))}
                 </select>
@@ -472,14 +479,14 @@ export function DailyHourlyView({
               </>
             ) : (
               <p className="py-4 text-center text-xs text-[#475569]">
-                Chưa có dữ liệu theo giờ.
+                {t("Chưa có dữ liệu theo giờ.", "No hourly data available.")}
               </p>
             )}
 
             <DataTable
               columns={hourlyColumns}
               data={hourlyRows}
-              ariaLabel="Chi tiết theo giờ"
+              ariaLabel={t("Chi tiết theo giờ", "Hourly Breakdown")}
             />
           </section>
         </CardContent>
@@ -487,16 +494,19 @@ export function DailyHourlyView({
 
       <Card id="workingShiftPanel">
         <CardHeader>
-          <CardTitle>Phân tích theo ca làm việc</CardTitle>
+          <CardTitle>{t("Phân tích theo ca làm việc", "Shift Performance")}</CardTitle>
           <CardDescription>
-            Ca 1 07:00–14:00 · Ca 2 14:00–22:00 · Ca 3 22:00–07:00
+            {t(
+              "Ca 1 07:00–14:00 · Ca 2 14:00–22:00 · Ca 3 22:00–07:00",
+              "Shift 1 07:00–14:00 · Shift 2 14:00–22:00 · Shift 3 22:00–07:00",
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <DataTable
             columns={workingShiftColumns}
             data={filteredWorkingShifts}
-            ariaLabel="Phân tích theo ca làm việc"
+            ariaLabel={t("Phân tích theo ca làm việc", "Shift Performance")}
           />
         </CardContent>
       </Card>

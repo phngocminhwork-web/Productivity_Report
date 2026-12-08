@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useLang } from "@/lib/i18n";
 import type { MachineItem } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ export function MachineDeck({
   activeMachine,
   onSelectMachine,
 }: MachineDeckProps) {
+  const { t } = useLang();
   const [showEmpty, setShowEmpty] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -38,13 +40,13 @@ export function MachineDeck({
     <section
       id="machineDeck"
       aria-label="Chọn máy"
-      className="no-print rounded-lg border border-[#dbeafe] bg-white px-3.5 py-2.5 shadow-xs"
+      className="no-print rounded-xl border border-[#e2e8f0]/90 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_6px_18px_-8px_rgba(37,99,235,0.08)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs">
-          <span className="font-semibold text-[#1e3a8a]">Danh sách máy</span>
+          <span className="font-semibold text-[#1e3a8a]">{t("Danh sách máy", "Workstations")}</span>
           <span className="rounded bg-[#eff6ff] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#1e40af] tabular-nums">
-            {liveCount}/{machines.length} đang kết nối
+            {liveCount}/{machines.length} {t("đang kết nối", "online")}
           </span>
         </div>
         <div className="flex items-center gap-3 text-xs">
@@ -55,7 +57,7 @@ export function MachineDeck({
               onChange={(e) => setShowEmpty(e.target.checked)}
               className="h-3.5 w-3.5 rounded border-[#cbd5e1] text-[#1e40af] focus:ring-[#1e40af]"
             />
-            <span>Hiện máy chưa có dữ liệu</span>
+            <span>{t("Hiện máy chưa có dữ liệu", "Show idle machines")}</span>
           </label>
           <button
             type="button"
@@ -65,11 +67,11 @@ export function MachineDeck({
           >
             {collapsed ? (
               <>
-                Mở rộng <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("Mở rộng", "Expand")} <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               </>
             ) : (
               <>
-                Thu gọn <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("Thu gọn", "Collapse")} <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
               </>
             )}
           </button>

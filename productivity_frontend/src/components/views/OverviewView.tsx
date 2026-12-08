@@ -23,12 +23,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import {
   fmt,
   fmtPct,
+  formatDate,
+  formatShortDate,
   isMarkingMachine,
   shiftRangeNote,
   usesThreeShifts,
   usesTwoShifts,
   WINDOW_META,
 } from "@/lib/formatters";
+import { useLang } from "@/lib/i18n";
 import type { ReportPayload, WindowKey } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { ShiftPanel } from "./ShiftPanel";
@@ -38,6 +41,7 @@ interface OverviewViewProps {
 }
 
 export function OverviewView({ data }: OverviewViewProps) {
+  const { lang, t } = useLang();
   const marking = isMarkingMachine(data);
   const kpis = data.kpis;
   const period = data.period;
@@ -48,7 +52,7 @@ export function OverviewView({ data }: OverviewViewProps) {
     () =>
       [...data.daily]
         .sort((a, b) => a.date.localeCompare(b.date))
-        .map((row) => ({ ...row, shortDate: row.date.slice(5) })),
+        .map((row) => ({ ...row, shortDate: formatShortDate(row.date) })),
     [data.daily],
   );
 
@@ -59,60 +63,60 @@ export function OverviewView({ data }: OverviewViewProps) {
 
   const kpiCards = [
     {
-      label: marking ? "Sản phẩm" : "Chi tiết",
+      label: marking ? t("Sản phẩm", "Marked Units") : t("Chi tiết", "Total Pieces"),
       value: fmt(kpis.pieces),
-      note: `${fmt(kpis.cycles)} ${marking ? "lượt phun" : "lượt cắt"}`,
-      tone: "border-t-2 border-t-[#d97706]",
-      iconBg: "bg-amber-50 text-[#d97706]",
+      note: `${fmt(kpis.cycles)} ${marking ? t("lượt phun", "marking cycles") : t("lượt cắt", "cut cycles")}`,
+      tone: "",
+      iconBg: "bg-amber-50 text-amber-600",
       Icon: Package,
     },
     ...(!marking
       ? [
           {
-            label: "Đôi",
+            label: t("Đôi", "Pairs"),
             value: fmt(kpis.pairs, 1),
-            note: "Ngưỡng đôi > 650",
-            tone: "border-t-2 border-t-[#3b82f6]",
-            iconBg: "bg-[#eff6ff] text-[#3b82f6]",
+            note: t("Ngưỡng đôi > 650", "Pair threshold > 650"),
+            tone: "",
+            iconBg: "bg-blue-50 text-blue-600",
             Icon: Layers,
           },
         ]
       : []),
     {
-      label: marking ? "Giờ phun thực" : "Giờ cắt thuần",
+      label: marking ? t("Giờ phun thực", "Net Marking Time") : t("Giờ chạy máy thực", "Net Run Time"),
       value: `${fmt(kpis.cut_hours, 1)}h`,
-      note: `Cửa sổ ${fmt(kpis.window_hours, 1)}h`,
-      tone: "border-t-2 border-t-[#1e40af]",
-      iconBg: "bg-[#eff6ff] text-[#1e40af]",
+      note: `${t("Khung ca", "Shift window")} ${fmt(kpis.window_hours, 1)}h`,
+      tone: "",
+      iconBg: "bg-indigo-50 text-indigo-600",
       Icon: Clock,
     },
     {
-      label: marking ? "Hiệu suất phun" : "Hiệu suất cắt",
+      label: marking ? t("Hiệu suất phun", "Marking Utilization") : t("Tỷ lệ chạy máy", "Machine Utilization"),
       value: fmtPct(kpis.cut_util_pct),
-      note: `Chờ ${fmt(kpis.idle_hours, 1)}h`,
-      tone: "border-t-2 border-t-[#16a34a]",
-      iconBg: "bg-emerald-50 text-[#16a34a]",
+      note: `${t("Dừng / chờ", "Idle & downtime")} ${fmt(kpis.idle_hours, 1)}h`,
+      tone: "",
+      iconBg: "bg-emerald-50 text-emerald-600",
       Icon: Gauge,
     },
     {
-      label: marking ? "Sản phẩm/giờ phun" : "Đôi mỗi giờ cắt",
+      label: marking ? t("Sản phẩm/giờ phun", "Units / Run Hour") : t("Đôi / giờ chạy máy", "Pairs / Run Hour"),
       value: fmt(
         marking ? kpis.pieces_per_cut_hour : kpis.pairs_per_cut_hour,
         1,
       ),
       note: marking
-        ? `${fmt(kpis.pieces_per_active_day, 1)} sản phẩm/ngày`
-        : `12h = ${fmt(kpis.pairs_per_12h)}`,
-      tone: "border-t-2 border-t-[#3b82f6]",
-      iconBg: "bg-[#eff6ff] text-[#1e40af]",
+        ? `${fmt(kpis.pieces_per_active_day, 1)} ${t("sp/ngày", "units/day")}`
+        : `${t("Quy đổi 12h", "12h rate")} = ${fmt(kpis.pairs_per_12h)}`,
+      tone: "",
+      iconBg: "bg-sky-50 text-sky-600",
       Icon: Activity,
     },
     {
-      label: "Ngày sản xuất",
+      label: t("Ngày sản xuất", "Production Days"),
       value: fmt(period.active_days),
-      note: `${windowInfo.range}, ${fmt(period.calendar_days)} lịch`,
-      tone: "border-t-2 border-t-[#64748b]",
-      iconBg: "bg-slate-100 text-[#475569]",
+      note: `${windowInfo.range}, ${fmt(period.calendar_days)} ${t("ngày lịch", "calendar days")}`,
+      tone: "",
+      iconBg: "bg-slate-100 text-slate-600",
       Icon: CalendarDays,
     },
   ];
@@ -134,7 +138,7 @@ export function OverviewView({ data }: OverviewViewProps) {
                     {value}
                   </p>
                 </div>
-                <span className={cn("rounded-md p-2", iconBg)}>
+                <span className={cn("rounded-lg p-2.5", iconBg)}>
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
@@ -146,9 +150,9 @@ export function OverviewView({ data }: OverviewViewProps) {
 
       <Card id="trendPanel">
         <CardHeader>
-          <CardTitle>Xu hướng sản lượng</CardTitle>
+          <CardTitle>{t("Xu hướng sản lượng", "Daily Output Trend")}</CardTitle>
           <CardDescription>
-            Theo ngày · {sortedDaily.length} ngày hoạt động
+            {t(`Theo ngày · ${sortedDaily.length} ngày hoạt động`, `Daily · ${sortedDaily.length} active days`)}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -178,12 +182,12 @@ export function OverviewView({ data }: OverviewViewProps) {
                   <Tooltip
                     labelFormatter={(_, payload) =>
                       payload?.[0]?.payload?.date
-                        ? `Ngày ${payload[0].payload.date}`
+                        ? `${t("Ngày", "Date")} ${formatDate(payload[0].payload.date)}`
                         : ""
                     }
                     formatter={(value) => [
                       fmt(Number(value)),
-                      marking ? "Sản phẩm" : "Chi tiết",
+                      marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces"),
                     ]}
                     contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
                   />
@@ -192,7 +196,7 @@ export function OverviewView({ data }: OverviewViewProps) {
                     stroke="#d97706"
                     strokeDasharray="4 4"
                     label={{
-                      value: `TB ${fmt(dailyAvg, 1)}`,
+                      value: `${t("TB", "Avg")} ${fmt(dailyAvg, 1)}`,
                       position: "insideTopRight",
                       fill: "#b45309",
                       fontSize: 11,
@@ -210,7 +214,7 @@ export function OverviewView({ data }: OverviewViewProps) {
             </div>
           ) : (
             <p className="py-8 text-center text-xs text-[#475569]">
-              Chưa có dữ liệu xu hướng.
+              {t("Chưa có dữ liệu xu hướng.", "No trend data available.")}
             </p>
           )}
         </CardContent>
@@ -221,8 +225,12 @@ export function OverviewView({ data }: OverviewViewProps) {
           id="overviewShiftPanel"
           shifts={shiftRows}
           marking={marking}
-          title={threeShifts ? "Sản lượng theo 3 ca" : "Sản lượng theo 2 ca"}
-          note={shiftRangeNote(data)}
+          title={
+            threeShifts
+              ? t("Sản lượng theo 3 ca", "Output by 3 Shifts")
+              : t("Sản lượng theo 2 ca", "Output by 2 Shifts")
+          }
+          note={shiftRangeNote(data, lang)}
         />
       ) : null}
     </div>

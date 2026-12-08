@@ -53,20 +53,57 @@ function toast(message) {
   toast.timer = setTimeout(() => { node.hidden = true; }, 4000);
 }
 
+function formatDate(value) {
+  if (!value) return '—';
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : String(value);
+}
+
+function formatShortDate(value) {
+  if (!value) return '—';
+  const match = String(value).match(/^\d{4}-(\d{2})-(\d{2})/);
+  return match ? `${match[2]}-${match[1]}` : String(value);
+}
+
+function formatDateTime(value, short = false) {
+  if (!value) return '—';
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2})(:\d{2})?/);
+  if (!match) return String(value);
+  if (short) return `${match[3]}-${match[2]} ${match[4]}`;
+  return `${match[3]}-${match[2]}-${match[1]} ${match[4]}${match[5] || ''}`;
+}
+
+function formatSyncTime(syncedAt) {
+  if (!syncedAt) return '';
+  const date = new Date(syncedAt);
+  if (Number.isNaN(date.getTime())) return '';
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mo = String(date.getMonth() + 1).padStart(2, '0');
+  return `${hh}:${mm} ${dd}-${mo}`;
+}
+
 function apiStatus(ok, payload = null) {
   const chip = el('apiChip');
+  const syncText = formatSyncTime(payload?.synced_at);
+  const fullStatus = !ok
+    ? 'API lỗi'
+    : payload?.factory_offline
+      ? 'Server offline (dự phòng)'
+      : 'API live';
+  chip.title = payload?.synced_at ? `${fullStatus} · Cập nhật lần cuối: ${payload.synced_at}` : fullStatus;
   if (!ok) {
-    chip.textContent = 'API lỗi';
+    chip.textContent = 'Lỗi';
     chip.classList.add('error');
     return;
   }
   if (payload?.factory_offline) {
-    chip.textContent = 'Máy chủ offline (dự phòng)';
+    chip.textContent = `Offline${syncText ? ` · ${syncText}` : ''}`;
     chip.classList.add('error');
     return;
   }
-  const syncTime = payload?.synced_at ? ` · ${payload.synced_at.slice(11, 16)}` : '';
-  chip.textContent = `API live${syncTime}`;
+  chip.textContent = `Live${syncText ? ` · ${syncText}` : ''}`;
   chip.classList.remove('error');
 }
 
@@ -145,12 +182,12 @@ function trendChart(daily) {
   const dots = rows.length <= 48 ? rows.map((row, index) => {
     const x = left + index * step;
     const y = top + (1 - values[index] / max) * (height - top - bottom);
-    return `<g><title>${esc(row.date)}, ${fmt(values[index])} chi tiết</title><circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4"/></g>`;
+    return `<g><title>${esc(formatDate(row.date))}, ${fmt(values[index])} chi tiết</title><circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4"/></g>`;
   }).join('') : '';
   const labelStep = Math.max(1, Math.ceil(rows.length / 10));
   const labels = rows.map((row, index) => {
     if (index % labelStep !== 0 && index !== rows.length - 1) return '';
-    return `<text class="axis-label" x="${(left + index * step).toFixed(1)}" y="${height - 8}" text-anchor="middle">${esc(row.date.slice(5))}</text>`;
+    return `<text class="axis-label" x="${(left + index * step).toFixed(1)}" y="${height - 8}" text-anchor="middle">${esc(formatShortDate(row.date))}</text>`;
   }).join('');
   const end = points.split(' ')[rows.length - 1].split(',').map(Number);
   const lastValue = fmt(values[values.length - 1]);
@@ -162,7 +199,7 @@ function zoomControls(label) {
 }
 
 function labelFor(row, index, mode) {
-  if (mode === 'date') return String(row.date || '').slice(5);
+  if (mode === 'date') return formatShortDate(row.date);
   if (mode === 'hour') return `${String(row.hour).padStart(2, '0')}h`;
   if (mode === 'shift') return row.shift;
   if (mode === 'week') return String(row.week || '').slice(-3);
@@ -306,13 +343,13 @@ function dailyPanel(payload) {
     const toggle = shifts.length
       ? `<button type="button" class="row-toggle" data-toggle-day="${esc(row.date)}" aria-expanded="${expanded}" aria-label="Ẩn/hiện ca ngày ${esc(row.date)}">${expanded ? '▾' : '▸'}</button>`
       : '';
-    const mainRow = `<tr data-day="${esc(row.date)}" class="daily-row${row.date === state.hourDay ? ' is-selected' : ''}"><td>${toggle}${esc(row.date)}</td><td>${esc(row.weekday)}</td>${dailyMetricCells(row, marking)}</tr>`;
+    const mainRow = `<tr data-day="${esc(row.date)}" class="daily-row${row.date === state.hourDay ? ' is-selected' : ''}"><td>${toggle}${esc(formatDate(row.date))}</td><td>${esc(row.weekday)}</td>${dailyMetricCells(row, marking)}</tr>`;
     const subRows = shifts.map(shift => `<tr data-day="${esc(row.date)}" data-parent="${esc(row.date)}" class="daily-subrow"${expanded ? '' : ' hidden'}><td>↳ ${esc(shift.shift)}</td><td></td>${dailyMetricCells(shift, marking)}</tr>`);
     return [mainRow, ...subRows];
   });
   const sorted = [...daily].sort((a, b) => a.date.localeCompare(b.date));
   const recent = sorted.slice(-14);
-  const chart = chartCaption('Chi tiết theo ngày', chartMeta(recent, 'pieces')) + barChart(sorted, 'pieces', { variant: 'cool', title: 'Chi tiết theo ngày', label: row => row.date.slice(5), labelMode: 'date', limit: 14, order: 'recent' });
+  const chart = chartCaption('Chi tiết theo ngày', chartMeta(recent, 'pieces')) + barChart(sorted, 'pieces', { variant: 'cool', title: 'Chi tiết theo ngày', label: row => formatShortDate(row.date), labelMode: 'date', limit: 14, order: 'recent' });
   const headers = marking ? ['Ngày', 'Thứ', 'First–Last', 'Lượt phun', 'Sản phẩm', 'Giờ phun', 'Util'] : ['Ngày', 'Thứ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Util', 'Pairs/h'];
   const hourlyNote = marking ? 'Theo giờ và sản phẩm' : 'Theo giờ và mã hàng';
   const picker = `<label><select id="hourDay" class="day-select" aria-label="Chọn ngày">${days.map(day => `<option value="${esc(day)}"${day === state.hourDay ? ' selected' : ''}>${esc(day)}</option>`).join('')}</select></label>`;
@@ -371,7 +408,7 @@ function renderHourTable() {
     const shiftName = workingShiftName(row.hour);
     return { ...row, shiftName, shiftClass: shiftBarClass(shiftName) };
   });
-  const chart = chartCaption(`Chi tiết theo giờ, ${state.hourDay}`, chartMeta(source, 'pieces'))
+  const chart = chartCaption(`Chi tiết theo giờ, ${formatDate(state.hourDay)}`, chartMeta(source, 'pieces'))
     + (source.length ? hourShiftLegend() : '')
     + barChart(source, 'pieces', {
       variant: 'hour',
@@ -394,7 +431,7 @@ function renderGapTable() {
   const gaps = useRange
     ? Object.values(state.data.gaps_by_day || {}).flat().sort((a, b) => String(b.start_at || '').localeCompare(String(a.start_at || '')))
     : ((state.data.gaps_by_day || {})[state.hourDay] || []);
-  const rows = gaps.map(row => `<tr><td class="num">${esc(row.start_at)}</td><td class="num">${esc(row.end_at)}</td><td class="num">${formatDuration(row.seconds)}</td><td>${esc(row.prev_model)}</td><td>${esc(row.next_model)}</td><td>${row.changeover ? `<span class="tag change">${marking ? 'Đổi sản phẩm' : 'Đổi mã'}</span>` : `<span class="tag">${marking ? 'Cùng sản phẩm' : 'Cùng mã'}</span>`}</td></tr>`);
+  const rows = gaps.map(row => `<tr><td class="num">${esc(formatDateTime(row.start_at))}</td><td class="num">${esc(formatDateTime(row.end_at))}</td><td class="num">${formatDuration(row.seconds)}</td><td>${esc(row.prev_model)}</td><td>${esc(row.next_model)}</td><td>${row.changeover ? `<span class="tag change">${marking ? 'Đổi sản phẩm' : 'Đổi mã'}</span>` : `<span class="tag">${marking ? 'Cùng sản phẩm' : 'Cùng mã'}</span>`}</td></tr>`);
   const totalSeconds = gaps.reduce((sum, row) => sum + (Number(row.seconds) || 0), 0);
   const changeovers = gaps.filter(row => row.changeover).length;
   const detail = marking ? `${fmt(gaps.length)} lần dừng, ${formatDuration(totalSeconds)}` : `${fmt(gaps.length)} lần dừng, ${formatDuration(totalSeconds)}, ${fmt(changeovers)} đổi mã`;
@@ -403,17 +440,17 @@ function renderGapTable() {
     const startStr = String(row.start_at || '');
     const endStr = String(row.end_at || '');
     const sameDay = startStr.slice(0, 10) === endStr.slice(0, 10);
-    const startLabel = useRange ? startStr.slice(5, 16) : startStr.slice(11, 16);
-    const endLabel = (useRange && !sameDay) ? endStr.slice(5, 16) : endStr.slice(11, 16);
+    const startLabel = useRange ? formatDateTime(startStr, true) : startStr.slice(11, 16);
+    const endLabel = (useRange && !sameDay) ? formatDateTime(endStr, true) : endStr.slice(11, 16);
     return {
       label: `${startLabel} → ${endLabel}`,
       value: row.minutes,
-      title: `${row.start_at} → ${row.end_at}, ${formatDuration(row.seconds)}`,
+      title: `${formatDateTime(row.start_at)} → ${formatDateTime(row.end_at)}, ${formatDuration(row.seconds)}`,
     };
   });
   const scopeLabel = useRange && period.first_day !== period.last_day
-    ? `${period.first_day || '—'} → ${period.last_day || '—'}`
-    : (useRange ? (period.first_day || state.hourDay) : state.hourDay);
+    ? `${formatDate(period.first_day)} → ${formatDate(period.last_day)}`
+    : formatDate(useRange ? (period.first_day || state.hourDay) : state.hourDay);
   const chart = gaps.length
     ? chartCaption(`Dừng máy, ${scopeLabel}`, detail) + hbarChart(chartData, { title: 'Thời gian dừng', unit: 'phút' })
     : `<p class="empty">${useRange ? 'Không có lần dừng ≥ 3 phút trong khoảng ngày đã lọc.' : 'Không có lần dừng ≥ 3 phút trong ngày này.'}</p>`;
@@ -483,7 +520,7 @@ function workingShiftPanel(payload) {
     row.may === (machine.id || el('machineSelect').value)
     && (!start || row.ngay >= start)
     && (!end || row.ngay <= end)
-  ).map(row => `<tr><td>${esc(row.ngay)}</td><td>${esc(row.ca)}</td><td class="num">${fmt(row.thoi_gian_may_chay, 3)}h</td><td class="num">${fmt(row.thoi_gian_may_dung, 3)}h</td><td class="num">${fmt(row.san_luong_thuc_te)}</td></tr>`);
+  ).map(row => `<tr><td>${esc(formatDate(row.ngay))}</td><td>${esc(row.ca)}</td><td class="num">${fmt(row.thoi_gian_may_chay, 3)}h</td><td class="num">${fmt(row.thoi_gian_may_dung, 3)}h</td><td class="num">${fmt(row.san_luong_thuc_te)}</td></tr>`);
   const body = table(['Ngày', 'Ca', 'Thời gian máy chạy', 'Thời gian máy dừng', 'Sản lượng thực tế'], rows, 'Phân tích theo ca làm việc');
   return panel('Phân tích theo ca làm việc', 'Ca 1 07:00–14:00 · Ca 2 14:00–22:00 · Ca 3 22:00–07:00', body, 'workingShiftPanel');
 }
@@ -516,7 +553,7 @@ function renderReport(payload) {
   const windowKey = period.window || 'full';
   const windowInfo = WINDOW_META[windowKey] || WINDOW_META.full;
   el('reportHeading').textContent = `${machine.name || machine.id || ''} / ${marking ? 'Báo cáo phun mực' : 'Báo cáo năng suất cắt'}`;
-  el('reportMeta').textContent = `${machine.source || ''}, ${period.first_day || '—'} → ${period.last_day || '—'}${windowKey !== 'full' ? ` · ${windowInfo.label} (${windowInfo.range})` : ''}`;
+  el('reportMeta').textContent = `${machine.source || ''}, ${formatDate(period.first_day)} → ${formatDate(period.last_day)}${windowKey !== 'full' ? ` · ${windowInfo.label} (${windowInfo.range})` : ''}`;
   el('periodBadge').textContent = windowKey !== 'full' ? `${fmt(period.active_days)} ngày · ${windowInfo.label}` : `${fmt(period.active_days)} ngày sản xuất`;
   const kpiGrid = `<div class="kpi-grid">${[
     kpi('01', marking ? 'Sản phẩm' : 'Chi tiết', fmt(kpis.pieces), `${fmt(kpis.cycles)} ${marking ? 'lượt phun' : 'lượt cắt'}`, 'gold'),
@@ -546,7 +583,7 @@ function renderReport(payload) {
   el('ringFill')?.style.setProperty('--ring', `${Math.min(Math.max(Number(kpis.cut_util_pct) || 0, 0), 100)}%`);
   setText('ringValue', fmtPct(kpis.cut_util_pct));
   setText('ringNote', `${marking ? 'Phun' : 'Cắt'} ${fmt(kpis.cut_hours, 1)}h, cửa sổ ${fmt(kpis.window_hours, 1)}h`);
-  setText('trayPeriod', `${period.first_day || '—'} → ${period.last_day || '—'}${windowKey !== 'full' ? ` · ${windowInfo.range}` : ''}`);
+  setText('trayPeriod', `${formatDate(period.first_day)} → ${formatDate(period.last_day)}${windowKey !== 'full' ? ` · ${windowInfo.range}` : ''}`);
   setText('sidePieces', fmt(kpis.pieces));
   setText('sidePairs', fmt(kpis.pairs, 1));
   document.getElementById('sidePairs')?.closest('.tray-stat')?.toggleAttribute('hidden', marking);

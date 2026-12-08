@@ -44,19 +44,19 @@ export function InsightTray({ data }: InsightTrayProps) {
                   cy="50"
                   r={radius}
                   fill="none"
-                  stroke="#e9eef6"
                   strokeWidth="9"
+                  className="stroke-[#e9eef6] dark:stroke-[#1e293b]"
                 />
                 <circle
                   cx="50"
                   cy="50"
                   r={radius}
                   fill="none"
-                  stroke="#1e40af"
                   strokeWidth="9"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
                   strokeDashoffset={dashOffset}
+                  className="stroke-[#1e40af] dark:stroke-[#3b82f6]"
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -107,14 +107,14 @@ export function InsightTray({ data }: InsightTrayProps) {
             </div>
           </dl>
 
-          <div className="rounded-md bg-[#f8fafc] p-2.5 text-xs">
-            <p className="text-[#475569]">
+          <div className="rounded-md bg-[#f8fafc] p-2.5 text-xs dark:bg-[#1e293b]">
+            <p className="text-[#475569] dark:text-[#94a3b8]">
               {marking ? t("Sản phẩm chủ lực", "Top Product") : t("Mã hàng chủ lực", "Top Model")}
             </p>
-            <p id="sideModel" className="mt-0.5 truncate font-semibold text-[#0f172a]">
+            <p id="sideModel" className="mt-0.5 truncate font-semibold text-[#0f172a] dark:text-[#f1f5f9]">
               {topModel?.model || "—"}
             </p>
-            <p id="sideModelPct" className="font-mono text-[11px] text-[#1e40af] tabular-nums">
+            <p id="sideModelPct" className="font-mono text-[11px] text-[#1e40af] dark:text-[#60a5fa] tabular-nums">
               {topModel
                 ? `${fmtPct(topModel.share_pct)}, ${fmt(topModel.pieces)} ${marking ? t("sản phẩm", "units") : t("chi tiết", "pcs")}`
                 : "—"}

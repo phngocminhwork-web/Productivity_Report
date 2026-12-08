@@ -18,6 +18,7 @@ interface FilterDeckProps {
   onApply: () => void;
   onExportCsv: () => void;
   isFetching?: boolean;
+  hideMachineSelect?: boolean;
 }
 
 export function FilterDeck({
@@ -33,6 +34,7 @@ export function FilterDeck({
   onApply,
   onExportCsv,
   isFetching,
+  hideMachineSelect = false,
 }: FilterDeckProps) {
   const { t } = useLang();
   const groups = new Map<string, MachineItem[]>();
@@ -45,71 +47,70 @@ export function FilterDeck({
   return (
     <section
       aria-label="Bộ lọc báo cáo"
-      className="no-print rounded-xl border border-[#e2e8f0]/90 bg-white px-4 py-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_6px_18px_-8px_rgba(37,99,235,0.08)]"
+      className="no-print rounded-xl border border-[#e2e8f0]/90 bg-white px-3.5 py-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_6px_18px_-8px_rgba(37,99,235,0.08)] dark:border-[#1f2937] dark:bg-[#111827] dark:shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
     >
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
-        <div>
-          <h1 className="text-lg font-bold tracking-tight text-[#0f172a]">
-            {t("Báo cáo năng suất", "Production Performance")}
+      <div className="flex flex-col gap-2.5 xl:flex-row xl:items-end xl:justify-between">
+        <div className="flex items-center gap-2">
+          <h1 className="text-base font-bold tracking-tight text-[#0f172a] dark:text-[#f1f5f9]">
+            {t("Bộ lọc", "Filters")}
           </h1>
-          <p className="text-xs text-[#475569]">
-            {t(
-              "Ca sản xuất chuẩn 07:10→07:10 · Theo dõi sản lượng, thời gian chạy máy thực tế, cơ cấu mã hàng và dừng máy.",
-              "Standard production day 07:10→07:10 · Real-time tracking of output, net run time, model mix, and downtime.",
-            )}
-          </p>
+          <span className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[11px] font-medium text-[#64748b] dark:bg-[#1e293b] dark:text-[#94a3b8]">
+            07:10→07:10
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:flex md:flex-wrap md:items-end">
-          <label className="flex flex-col gap-1 text-xs font-medium text-[#475569]">
-            <span>{t("Máy", "Machine")}</span>
-            <select
-              id="machineSelect"
-              value={machine}
-              onChange={(e) => onMachineChange(e.target.value)}
-              className="h-9 rounded-md border border-[#e2e8f0] bg-white px-2.5 text-sm text-[#0f172a] focus:border-[#1e40af] focus:outline-none focus:ring-2 focus:ring-[#1e40af]/20"
-            >
-              {[...groups.entries()].map(([group, items]) => (
-                <optgroup key={group} label={group}>
-                  {items.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:flex md:flex-wrap md:items-end">
+          {!hideMachineSelect ? (
+            <label className="flex flex-col gap-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94a3b8]">
+              <span>{t("Máy", "Machine")}</span>
+              <select
+                id="machineSelect"
+                value={machine}
+                onChange={(e) => onMachineChange(e.target.value)}
+                className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-xs text-[#0f172a] focus:border-[#1e40af] focus:outline-none focus:ring-2 focus:ring-[#1e40af]/20 dark:border-[#334155] dark:bg-[#1e293b] dark:text-[#f1f5f9]"
+              >
+                {[...groups.entries()].map(([group, items]) => (
+                  <optgroup key={group} label={group}>
+                    {items.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          ) : null}
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-[#475569]">
+          <label className="flex flex-col gap-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94a3b8]">
             <span>{t("Từ ngày", "From")}</span>
             <input
               id="startDate"
               type="date"
               value={start}
               onChange={(e) => onStartChange(e.target.value)}
-              className="h-9 rounded-md border border-[#e2e8f0] bg-white px-2.5 text-sm text-[#0f172a] focus:border-[#1e40af] focus:outline-none focus:ring-2 focus:ring-[#1e40af]/20"
+              className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-xs text-[#0f172a] focus:border-[#1e40af] focus:outline-none focus:ring-2 focus:ring-[#1e40af]/20 dark:border-[#334155] dark:bg-[#1e293b] dark:text-[#f1f5f9]"
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-[#475569]">
+          <label className="flex flex-col gap-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94a3b8]">
             <span>{t("Đến ngày", "To")}</span>
             <input
               id="endDate"
               type="date"
               value={end}
               onChange={(e) => onEndChange(e.target.value)}
-              className="h-9 rounded-md border border-[#e2e8f0] bg-white px-2.5 text-sm text-[#0f172a] focus:border-[#1e40af] focus:outline-none focus:ring-2 focus:ring-[#1e40af]/20"
+              className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-xs text-[#0f172a] focus:border-[#1e40af] focus:outline-none focus:ring-2 focus:ring-[#1e40af]/20 dark:border-[#334155] dark:bg-[#1e293b] dark:text-[#f1f5f9]"
             />
           </label>
 
-          <label className="flex flex-col gap-1 text-xs font-medium text-[#475569]">
+          <label className="flex flex-col gap-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94a3b8]">
             <span>{t("Phạm vi", "Shift Scope")}</span>
             <select
               id="windowSelect"
               value={windowKey}
               onChange={(e) => onWindowChange(e.target.value as WindowKey)}
-              className="h-9 rounded-md border border-[#e2e8f0] bg-white px-2.5 text-sm text-[#0f172a] focus:border-[#1e40af] focus:outline-none focus:ring-2 focus:ring-[#1e40af]/20"
+              className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-xs text-[#0f172a] focus:border-[#1e40af] focus:outline-none focus:ring-2 focus:ring-[#1e40af]/20 dark:border-[#334155] dark:bg-[#1e293b] dark:text-[#f1f5f9]"
             >
               <option value="full">{t("3 ca", "3 Shifts")}</option>
               <option value="two_shifts">{t("2 ca", "2 Shifts")}</option>
@@ -117,10 +118,11 @@ export function FilterDeck({
             </select>
           </label>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Button
               id="applyBtn"
               type="button"
+              size="sm"
               onClick={onApply}
               disabled={isFetching}
             >
@@ -133,21 +135,26 @@ export function FilterDeck({
             <Button
               id="exportCsvBtn"
               type="button"
+              size="icon"
               variant="outline"
               onClick={onExportCsv}
+              className="h-8 w-8"
+              aria-label={t("Xuất CSV", "Export CSV")}
               title={t("Tải xuống báo cáo ca (bao_cao_ca.csv)", "Download shift report (bao_cao_ca.csv)")}
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("Xuất CSV", "Export CSV")}
             </Button>
             <Button
               id="printBtn"
               type="button"
+              size="icon"
               variant="outline"
               onClick={() => window.print()}
+              className="h-8 w-8"
+              aria-label={t("In / PDF", "Print / PDF")}
+              title={t("In / PDF", "Print / PDF")}
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("In / PDF", "Print / PDF")}
             </Button>
           </div>
         </div>

@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { OverviewView } from "@/components/views/OverviewView";
 import { DowntimeView } from "@/components/views/DowntimeView";
 import { ApiStatusChip, Sidebar } from "@/components/layout/Sidebar";
+import { FilterDeck } from "@/components/layout/FilterDeck";
+import { MachineDeck } from "@/components/layout/MachineDeck";
 import { LangProvider } from "@/lib/i18n";
 
 afterEach(cleanup);
@@ -76,18 +78,18 @@ const sampleCutting: ReportPayload = {
 };
 
 describe("Dashboard views", () => {
-  it("renders pairs KPI for cutting machine and hides it for marking machine", () => {
+  it("renders compact machine cards on overview and hides pairs for marking machine", () => {
     const { rerender } = render(<OverviewView data={sampleCutting} />);
-    expect(screen.getAllByText("Đôi").length).toBeGreaterThan(0);
-    expect(screen.getByText("Ngưỡng đôi > 650")).toBeInTheDocument();
+    expect(screen.getByText("EM 06")).toBeInTheDocument();
+    expect(screen.getByText("310,0 đôi")).toBeInTheDocument();
 
     const markingPayload: ReportPayload = {
       ...sampleCutting,
       machine: { id: "AM_03", name: "Auto Marking 03", process: "marking" },
     };
     rerender(<OverviewView data={markingPayload} />);
-    expect(screen.queryByText("Ngưỡng đôi > 650")).not.toBeInTheDocument();
-    expect(screen.getByText("Hiệu suất phun")).toBeInTheDocument();
+    expect(screen.queryByText("310,0 đôi")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Auto Marking 03").length).toBeGreaterThan(0);
   });
 
   it("renders downtime table with changeover badge for selected day", () => {
@@ -114,7 +116,7 @@ describe("Dashboard views", () => {
         syncedAt="2026-12-08T07:40:12"
       />,
     );
-    expect(screen.getByText("Live · 07:40 08-12")).toBeInTheDocument();
+    expect(screen.getByText("07:40 08-12")).toBeInTheDocument();
     expect(document.getElementById("apiChip")).toHaveAttribute(
       "title",
       "API live · Cập nhật lần cuối: 2026-12-08T07:40:12",
@@ -167,7 +169,6 @@ describe("Dashboard views", () => {
     expect(navButtons.map((btn) => btn.textContent)).toEqual([
       "Tổng quan",
       "Sản lượng",
-      "Xu hướng",
       "Dừng máy",
       "Sản phẩm",
     ]);
@@ -176,7 +177,6 @@ describe("Dashboard views", () => {
     expect(navButtons.map((btn) => btn.textContent)).toEqual([
       "Overview",
       "Production",
-      "Trends",
       "Downtime",
       "Models",
     ]);
@@ -210,16 +210,119 @@ describe("Dashboard views", () => {
     render(<Harness />);
     expect(document.getElementById("sidebarHideBtn")).toBeInTheDocument();
     expect(document.getElementById("sidebarShowBtn")).not.toBeInTheDocument();
-    expect(screen.getByText("Live · 07:40 08-12")).toBeInTheDocument();
+    expect(screen.getByText("07:40 08-12")).toBeInTheDocument();
 
     fireEvent.click(document.getElementById("sidebarHideBtn")!);
     expect(document.getElementById("sidebarHideBtn")).not.toBeInTheDocument();
     expect(document.getElementById("sidebarShowBtn")).toBeInTheDocument();
     expect(document.getElementById("apiChip")).toBeInTheDocument();
-    expect(screen.getByText("Live · 07:40 08-12")).toBeInTheDocument();
+    expect(screen.getByText("07:40 08-12")).toBeInTheDocument();
 
     fireEvent.click(document.getElementById("sidebarShowBtn")!);
     expect(document.getElementById("sidebarHideBtn")).toBeInTheDocument();
     expect(document.getElementById("sidebarShowBtn")).not.toBeInTheDocument();
+  });
+
+  it("renders pulsing animation on live #apiChip and displays server host", () => {
+    render(
+      <Sidebar
+        activeView="overview"
+        onSelectView={() => {}}
+        apiOk={true}
+        syncedAt="2026-12-08T07:40:12"
+        serverHost="192.168.43.90:8765"
+      />,
+    );
+    const chip = document.getElementById("apiChip")!;
+    expect(chip.querySelector(".animate-ping")).toBeInTheDocument();
+    expect(document.getElementById("serverHost")).toHaveTextContent("192.168.43.90:8765");
+  });
+
+  it("renders FilterDeck always expanded with icon-only Export CSV and Print buttons", () => {
+    render(
+      <FilterDeck
+        machines={[
+          {
+            id: "EM_06",
+            name: "EM 06",
+            source: "EM_06",
+            status: "live",
+            group: "Cắt",
+            process: "cutting",
+          },
+        ]}
+        machine="EM_06"
+        start="2026-12-01"
+        end="2026-12-08"
+        windowKey="full"
+        onMachineChange={() => {}}
+        onStartChange={() => {}}
+        onEndChange={() => {}}
+        onWindowChange={() => {}}
+        onApply={() => {}}
+        onExportCsv={() => {}}
+      />,
+    );
+    expect(screen.getByText("Bộ lọc")).toBeInTheDocument();
+    expect(document.getElementById("filterToggleBtn")).not.toBeInTheDocument();
+    expect(document.getElementById("machineSelect")).toBeInTheDocument();
+
+    const exportBtn = document.getElementById("exportCsvBtn")!;
+    const printBtn = document.getElementById("printBtn")!;
+    expect(exportBtn).toHaveAttribute("aria-label", "Xuất CSV");
+    expect(exportBtn.textContent?.trim()).toBe("");
+    expect(printBtn).toHaveAttribute("aria-label", "In / PDF");
+    expect(printBtn.textContent?.trim()).toBe("");
+  });
+
+  it("toggles dark mode on documentElement via #themeToggle", () => {
+    localStorage.removeItem("em-productivity-theme");
+    document.documentElement.classList.remove("dark");
+    render(
+      <Sidebar activeView="overview" onSelectView={() => {}} apiOk={true} />,
+    );
+    const themeBtn = document.getElementById("themeToggle")!;
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(themeBtn).toHaveTextContent("Sáng");
+
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(themeBtn).toHaveTextContent("Tối");
+    expect(localStorage.getItem("em-productivity-theme")).toBe("dark");
+
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(themeBtn).toHaveTextContent("Sáng");
+  });
+
+  it("renders EM and ATOM on separate rows under Cắt in MachineDeck", () => {
+    render(
+      <MachineDeck
+        machines={[
+          {
+            id: "EM_06",
+            name: "EM 06",
+            source: "EM_06",
+            status: "live",
+            group: "Cắt · EM",
+            process: "cutting",
+          },
+          {
+            id: "ATOM_01",
+            name: "ATOM 01",
+            source: "ATOM_01",
+            status: "empty",
+            group: "Cắt · ATOM",
+            process: "cutting",
+          },
+        ]}
+        activeMachine="EM_06"
+        onSelectMachine={() => {}}
+      />,
+    );
+    expect(screen.getByText("Cắt")).toBeInTheDocument();
+    const emBtn = document.querySelector('[data-machine="EM_06"]')!;
+    const atomBtn = document.querySelector('[data-machine="ATOM_01"]')!;
+    expect(emBtn.parentElement).not.toBe(atomBtn.parentElement);
   });
 });

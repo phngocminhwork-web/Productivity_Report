@@ -20,7 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 FRONTEND_OUT_DIR = BASE_DIR.parent / "productivity_frontend" / "out"
 DEFAULT_DATA_ROOT = Path.cwd()
-MACHINE_GROUPS = {"EM": "Cắt", "AM": "Auto Marking", "LP": "Laser Punching"}
+MACHINE_GROUPS = {"EM": "Cắt · EM", "AM": "Auto Marking", "LP": "Laser Punching", "ATOM": "Cắt · ATOM"}
 AUTOMARKING_REPORT_PATHS = {
     "AM_01": BASE_DIR / "data" / "auto_marking_a01.json",
     "AM_02": BASE_DIR / "data" / "auto_marking_a02.json",
@@ -37,13 +37,14 @@ MACHINE_FOLDERS = {
         "AM_03": "Auto_Marking_B03",
     },
     **{f"LP_{index:02d}": f"LP_{index:02d}" for index in range(1, 6)},
+    **{f"ATOM_{index:02d}": f"ATOM_{index:02d}" for index in range(1, 14)},
 }
 
 
 def machine_name(machine_id: str) -> str:
     prefix, number = machine_id.split("_")
-    if prefix == "EM":
-        return f"EM {number}"
+    if prefix in ("EM", "ATOM"):
+        return f"{prefix} {number}"
     return f"{MACHINE_GROUPS[prefix]} {number}"
 
 
@@ -499,7 +500,13 @@ def create_app(data_root: Path | None = None) -> FastAPI:
             if window:
                 params["window"] = window
             try:
-                return json.loads(proxy_get("/api/report", params=params))
+                payload = json.loads(proxy_get("/api/report", params=params))
+                payload["server"] = (
+                    urllib.parse.urlparse(factory_url).netloc
+                    if (factory_url and not payload.get("factory_offline"))
+                    else request.url.netloc
+                )
+                return payload
             except urllib.error.HTTPError as exc:
                 if 400 <= exc.code < 500:
                     raise HTTPException(status_code=exc.code, detail=exc.reason) from exc
@@ -534,6 +541,11 @@ def create_app(data_root: Path | None = None) -> FastAPI:
         if factory_url:
             payload["factory_offline"] = True
         payload["synced_at"] = _latest_synced_at(root)
+        payload["server"] = (
+            urllib.parse.urlparse(factory_url).netloc
+            if (factory_url and not payload.get("factory_offline"))
+            else request.url.netloc
+        )
         return payload
 
     return app

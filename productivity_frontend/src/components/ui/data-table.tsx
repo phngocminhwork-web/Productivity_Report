@@ -37,15 +37,15 @@ export function DataTable<TData>({
 
   return (
     <div
-      className="max-h-[540px] w-full overflow-auto rounded-md border border-[#dbeafe]"
+      className="max-h-[540px] w-full overflow-auto rounded-md border border-[#dbeafe] dark:border-[#1f2937]"
       role="region"
       aria-label={`${ariaLabel}, có thể cuộn`}
       tabIndex={0}
     >
       <table className="w-full border-collapse text-left text-xs sm:text-[13px]">
-        <thead className="sticky top-0 z-10 bg-[#f1f5f9] text-[#1e3a8a] shadow-[inset_0_-1px_0_#dbeafe]">
+        <thead className="sticky top-0 z-10 bg-[#f1f5f9] text-[#1e3a8a] shadow-[inset_0_-1px_0_#dbeafe] dark:bg-[#1e293b] dark:text-[#60a5fa] dark:shadow-[inset_0_-1px_0_#334155]">
           {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id} className="border-b border-[#e2e8f0]">
+            <tr key={headerGroup.id} className="border-b border-[#e2e8f0] dark:border-[#1f2937]">
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
@@ -64,10 +64,10 @@ export function DataTable<TData>({
             </tr>
           ))}
         </thead>
-        <tbody className="divide-y divide-[#e2e8f0] bg-white">
+        <tbody className="divide-y divide-[#e2e8f0] bg-white dark:divide-[#1f2937] dark:bg-[#111827]">
           {table.getRowModel().rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-3 py-6 text-center text-[#475569]">
+              <td colSpan={columns.length} className="px-3 py-6 text-center text-[#475569] dark:text-[#94a3b8]">
                 {emptyMessage}
               </td>
             </tr>
@@ -77,7 +77,7 @@ export function DataTable<TData>({
                 <tr
                   onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                   className={cn(
-                    "transition-colors hover:bg-[#f8fafc]",
+                    "transition-colors hover:bg-[#f8fafc] dark:hover:bg-[#1e293b]/60",
                     onRowClick && "cursor-pointer",
                     getRowClassName?.(row.original),
                   )}

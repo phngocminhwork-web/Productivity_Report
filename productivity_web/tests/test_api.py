@@ -22,7 +22,7 @@ def test_machines_endpoint_lists_only_connected_machines(client, worklog):
     em06 = next(item for item in payload["items"] if item["id"] == "EM_06")
     assert em06["source"] == "20261127_EM06"
     assert em06["status"] == "live"
-    assert em06["group"] == "Cắt"
+    assert em06["group"] == "Cắt · EM"
 
 
 def test_machines_endpoint_lists_all_machine_groups(client, worklog):
@@ -32,8 +32,24 @@ def test_machines_endpoint_lists_all_machine_groups(client, worklog):
         [f"EM_{index:02d}" for index in range(1, 11)]
         + [f"AM_{index:02d}" for index in range(1, 4)]
         + [f"LP_{index:02d}" for index in range(1, 6)]
+        + [f"ATOM_{index:02d}" for index in range(1, 14)]
     )
-    assert {item["group"] for item in payload["items"]} == {"Cắt", "Auto Marking", "Laser Punching"}
+    assert {item["group"] for item in payload["items"]} == {"Cắt · EM", "Cắt · ATOM", "Auto Marking", "Laser Punching"}
+
+
+def test_atom_machines_listed_and_normalized(client, worklog):
+    machines_payload = client.get("/api/machines").json()
+    atom_items = [item for item in machines_payload["items"] if item["id"].startswith("ATOM_")]
+    assert [item["id"] for item in atom_items] == [f"ATOM_{index:02d}" for index in range(1, 14)]
+    assert atom_items[0]["name"] == "ATOM 01"
+    assert all(item["group"] == "Cắt · ATOM" for item in atom_items)
+    assert all(item["process"] == "cutting" for item in atom_items)
+
+    response = client.get("/api/report", params={"machine": "ATOM02"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["machine"]["id"] == "ATOM_02"
+    assert payload["machine"]["name"] == "ATOM 02"
 
 
 def test_report_endpoint_returns_empty_payload_for_machine_without_worklog(client, worklog):

@@ -103,7 +103,7 @@ function apiStatus(ok, payload = null) {
     chip.classList.add('error');
     return;
   }
-  chip.textContent = `Live${syncText ? ` · ${syncText}` : ''}`;
+  chip.textContent = syncText || 'API';
   chip.classList.remove('error');
 }
 

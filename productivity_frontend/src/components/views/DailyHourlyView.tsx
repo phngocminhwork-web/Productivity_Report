@@ -5,7 +5,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
+  Rectangle,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -45,9 +45,9 @@ interface DailyHourlyViewProps {
 }
 
 function shiftColor(shiftName: string): string {
-  if (shiftName === "Ca 1" || shiftName === "Ca ngày") return "#1e40af";
-  if (shiftName === "Ca 2") return "#3b82f6";
-  return "#0f172a";
+  if (shiftName === "Ca 1" || shiftName === "Ca ngày") return "#2563eb";
+  if (shiftName === "Ca 2") return "#10b981";
+  return "#8b5cf6";
 }
 
 export function DailyHourlyView({
@@ -206,7 +206,20 @@ export function DailyHourlyView({
     ColumnDef<DailyHourRow & { shiftName: string }, unknown>[]
   >(() => {
     const cols: ColumnDef<DailyHourRow & { shiftName: string }, unknown>[] = [
-      { accessorKey: "shiftName", header: t("Ca", "Shift") },
+      {
+        accessorKey: "shiftName",
+        header: t("Ca", "Shift"),
+        cell: ({ row }) => (
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: shiftColor(row.original.shiftName) }}
+              aria-hidden="true"
+            />
+            {row.original.shiftName}
+          </span>
+        ),
+      },
       {
         accessorKey: "hour",
         header: t("Giờ", "Hour"),
@@ -307,19 +320,19 @@ export function DailyHourlyView({
 
   const legendItems = usesTwoShifts(data)
     ? [
-        { color: "#1e40af", label: t("Ca ngày 07:10–19:10", "Day 07:10–19:10") },
-        { color: "#0f172a", label: t("Ca đêm 19:10–07:10", "Night 19:10–07:10") },
+        { color: "#2563eb", label: t("Ca ngày 07:10–19:10", "Day 07:10–19:10") },
+        { color: "#8b5cf6", label: t("Ca đêm 19:10–07:10", "Night 19:10–07:10") },
       ]
     : usesThreeShifts(data)
       ? [
-          { color: "#1e40af", label: t("Ca 1 06:00–14:00", "Shift 1 06:00–14:00") },
-          { color: "#3b82f6", label: t("Ca 2 14:00–22:00", "Shift 2 14:00–22:00") },
-          { color: "#0f172a", label: t("Ca 3 22:00–06:00", "Shift 3 22:00–06:00") },
+          { color: "#2563eb", label: t("Ca 1 06:00–14:00", "Shift 1 06:00–14:00") },
+          { color: "#10b981", label: t("Ca 2 14:00–22:00", "Shift 2 14:00–22:00") },
+          { color: "#8b5cf6", label: t("Ca 3 22:00–06:00", "Shift 3 22:00–06:00") },
         ]
       : [
-          { color: "#1e40af", label: t("Ca 1 07:00–14:00", "Shift 1 07:00–14:00") },
-          { color: "#3b82f6", label: t("Ca 2 14:00–22:00", "Shift 2 14:00–22:00") },
-          { color: "#0f172a", label: t("Ca 3 22:00–07:00", "Shift 3 22:00–07:00") },
+          { color: "#2563eb", label: t("Ca 1 07:00–14:00", "Shift 1 07:00–14:00") },
+          { color: "#10b981", label: t("Ca 2 14:00–22:00", "Shift 2 14:00–22:00") },
+          { color: "#8b5cf6", label: t("Ca 3 22:00–07:00", "Shift 3 22:00–07:00") },
         ];
 
   return (
@@ -468,11 +481,17 @@ export function DailyHourlyView({
                         stroke="#d97706"
                         strokeDasharray="4 4"
                       />
-                      <Bar dataKey="pieces" radius={[4, 4, 0, 0]} maxBarSize={32}>
-                        {hourlyRows.map((entry) => (
-                          <Cell key={entry.hourLabel} fill={entry.fill} />
-                        ))}
-                      </Bar>
+                      <Bar
+                        dataKey="pieces"
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={32}
+                        shape={(props) => (
+                          <Rectangle
+                            {...props}
+                            fill={(props.payload as { fill?: string } | undefined)?.fill || "#2563eb"}
+                          />
+                        )}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

@@ -119,26 +119,26 @@ export function OverviewView({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0]/90 bg-white px-3.5 py-2.5 shadow-xs dark:border-[#1f2937] dark:bg-[#0d1320]">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("Khoảng thời gian", "Time range")}>
-          {OVERVIEW_RANGES.map((opt) => {
-            const active = opt.key === rangeKey;
-            return (
-              <button
-                key={opt.key}
-                type="button"
-                data-overview-range={opt.key}
-                onClick={() => setRangeKey(opt.key)}
-                className={cn(
-                  "rounded-lg px-3 py-1 text-xs font-semibold transition-colors cursor-pointer",
-                  active
-                    ? "bg-[#2563eb] text-white shadow-xs"
-                    : "bg-[#f8fafc] text-[#475569] hover:bg-[#eff6ff] hover:text-[#1d4ed8] dark:bg-[#1e293b] dark:text-[#cbd5e1] dark:hover:bg-blue-500/15 dark:hover:text-blue-300",
-                )}
-              >
+        <div className="flex items-center gap-2">
+          <label
+            htmlFor="overviewRange"
+            className="text-xs font-medium text-[#64748b] dark:text-[#94a3b8]"
+          >
+            {t("Khoảng thời gian", "Time range")}
+          </label>
+          <select
+            id="overviewRange"
+            aria-label={t("Khoảng thời gian", "Time range")}
+            value={rangeKey}
+            onChange={(e) => setRangeKey(e.target.value as OverviewRangeKey)}
+            className="h-8 rounded-lg border border-[#e2e8f0] bg-white px-2.5 text-xs font-semibold text-[#0f172a] focus:border-[#2563eb] focus:outline-none dark:border-[#334155] dark:bg-[#1e293b] dark:text-[#f1f5f9] cursor-pointer"
+          >
+            {OVERVIEW_RANGES.map((opt) => (
+              <option key={opt.key} value={opt.key}>
                 {lang === "en" ? opt.labelEn : opt.label}
-              </button>
-            );
-          })}
+              </option>
+            ))}
+          </select>
         </div>
         <span className="font-mono text-xs text-[#64748b] tabular-nums dark:text-[#94a3b8]">
           {selectedRange.days === 1

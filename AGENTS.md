@@ -26,7 +26,7 @@
 - Filter Phạm vi (`window`): `full` (`3 ca`, mặc định), `two_shifts` (`2 ca`: `Ngày 07:10–19:10`, `Đêm 19:10–07:10`), `admin` (`Hành chính 07:10–16:10`); lọc theo `RecordTime`, giữ nguyên divisor đôi theo tổng chi tiết của cả ngày sản xuất, và trả payload rỗng (`200 OK`) khi phạm vi hợp lệ không có record.
 - Khi chọn filter `3 ca` (`full`), giao diện web thể hiện theo 3 ca (`shifts_3`): `Ca 1 06:00–14:00`, `Ca 2 14:00–22:00`, `Ca 3 22:00–06:00`; khi chọn `2 ca` (`two_shifts`), thể hiện theo 2 ca `Ngày 07:10–19:10` / `Đêm 19:10–07:10` (giữ nguyên `SHIFTS` Ngày/Đêm cho báo cáo HTML/Excel tĩnh).
 - Giao diện `productivity_frontend`:
-  - 4 tab điều hướng: `Tổng quan` (`overview`, chỉ hiện card các máy đang kết nối, ẩn `FilterDeck`/`MachineDeck`, có 4 KPI tổng hợp + 2 biểu đồ Recharts hiệu suất theo máy & giờ chạy theo ngày) → `Sản lượng` (`daily`, biểu đồ cột kèm đường nối xu hướng) → `Dừng máy` (`stop`) → `Sản phẩm` (`model`).
+  - 4 tab điều hướng: `Tổng quan` (`overview`, chỉ hiện card các máy đang kết nối, ẩn `FilterDeck`/`MachineDeck`, có 4 KPI tổng hợp + 2 biểu đồ Recharts hiệu suất theo máy & giờ chạy theo máy) → `Sản lượng` (`daily`, biểu đồ cột kèm đường nối xu hướng) → `Dừng máy` (`stop`) → `Sản phẩm` (`model`).
   - Tất cả biểu đồ cột dùng `cursor={false}` và hiệu ứng hover `chartActiveBarProps()` (viền + glow dịu trùng màu cột); ẩn quy đổi `Đôi` cho `EM_02` qua `showsPairs()`.
   - Hỗ trợ ẩn/hiện sidebar desktop (`#sidebarHideBtn` / `#sidebarShowBtn`), chuyển ngôn ngữ `VI/EN` (`#langToggle`), và Light/Dark mode (`#themeToggle`).
   - `#apiChip` hiển thị thời điểm cập nhật gần nhất (`HH:mm dd-mm`, tooltip đầy đủ `synced_at`), auto-refresh 60s (`refetchInterval: 60_000`), và giữ hiển thị khi ẩn sidebar; `#serverHost` hiển thị địa chỉ server.

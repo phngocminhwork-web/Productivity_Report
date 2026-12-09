@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import gzip
 import hmac
 import json
 import os
 import sqlite3
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -18,6 +20,7 @@ from worklog_analysis.report import build_report_data, empty_report_data
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
+SNAPSHOT_DIR = BASE_DIR / "data" / "snapshots"
 FRONTEND_OUT_DIR = BASE_DIR.parent / "productivity_frontend" / "out"
 DEFAULT_DATA_ROOT = Path.cwd()
 MACHINE_GROUPS = {"EM": "Cắt · EM", "AM": "Auto Marking", "LP": "Laser Punching", "ATOM": "Cắt · ATOM"}
@@ -71,7 +74,7 @@ def parse_date(value: str | None, label: str):
 
 
 def _agg_marking_shifts(daily_hours: dict, defs: list[tuple[str, object]]) -> tuple[list[dict], dict]:
-    totals = {name: {"days": set(), "cycles": 0, "pieces": 0, "cut_h": 0.0} for name, _ in defs}
+    totals = {name: {"days": set(), "cycles": 0, "pieces": 0, "pairs": 0.0, "cut_h": 0.0} for name, _ in defs}
     by_day: dict[str, list[dict]] = {}
     for day, hours in sorted(daily_hours.items()):
         day_rows = {name: {"shift": name, "cycles": 0, "pieces": 0, "pairs": 0.0, "cut_h": 0.0} for name, _ in defs}
@@ -81,25 +84,32 @@ def _agg_marking_shifts(daily_hours: dict, defs: list[tuple[str, object]]) -> tu
                     totals[name]["days"].add(day)
                     totals[name]["cycles"] += row["cycles"]
                     totals[name]["pieces"] += row["pieces"]
+                    totals[name]["pairs"] += float(row.get("pairs", 0.0) or 0.0)
                     totals[name]["cut_h"] += row["cut_h"]
                     day_rows[name]["cycles"] += row["cycles"]
                     day_rows[name]["pieces"] += row["pieces"]
+                    day_rows[name]["pairs"] += float(row.get("pairs", 0.0) or 0.0)
                     day_rows[name]["cut_h"] += row["cut_h"]
                     break
-        by_day[day] = [{**r, "cut_h": round(r["cut_h"], 2)} for r in day_rows.values() if r["cycles"] > 0]
+        by_day[day] = [
+            {**r, "pairs": round(r["pairs"], 1), "cut_h": round(r["cut_h"], 2)}
+            for r in day_rows.values()
+            if r["cycles"] > 0
+        ]
     summary = []
     for name, _ in defs:
         t = totals[name]
         active = len(t["days"])
+        pairs = round(t["pairs"], 1)
         summary.append({
             "shift": name,
             "active_days": active,
             "cycles": t["cycles"],
             "pieces": t["pieces"],
-            "pairs": 0.0,
+            "pairs": pairs,
             "cut_h": round(t["cut_h"], 1),
             "pcs_per_day": round(t["pieces"] / active, 1) if active else 0.0,
-            "pairs_per_day": 0.0,
+            "pairs_per_day": round(pairs / active, 1) if active else 0.0,
         })
     return summary, by_day
 
@@ -189,20 +199,16 @@ def _load_automarking_from_db(machine_id: str, db_path: Path) -> dict:
     return payload
 
 
-def load_automarking_report(
+def _filter_report_payload(
+    payload: dict,
     machine_id: str,
     start_date=None,
     end_date=None,
     window: str | None = None,
-    db_path: Path | None = None,
 ) -> dict:
     win = window or "full"
-    if db_path is not None:
-        payload = _load_automarking_from_db(machine_id, db_path)
-    else:
-        payload = json.loads(AUTOMARKING_REPORT_PATHS[machine_id].read_text(encoding="utf-8"))
-        if not start_date and not end_date and win == "full":
-            return payload
+    if not start_date and not end_date and win == "full":
+        return payload
 
     start_s = start_date.isoformat() if start_date else None
     end_s = end_date.isoformat() if end_date else None
@@ -220,6 +226,7 @@ def load_automarking_report(
                 continue
             pieces = sum(h["pieces"] for h in hrs)
             cycles = sum(h["cycles"] for h in hrs)
+            pairs = round(sum(float(h.get("pairs", 0.0) or 0.0) for h in hrs), 1)
             cut_h = round(sum(h["cut_h"] for h in hrs), 2)
             win_h = min(row.get("window_h", 9.0) or 9.0, 9.0)
             row = {
@@ -228,10 +235,12 @@ def load_automarking_report(
                 "last": hrs[-1]["last"],
                 "cycles": cycles,
                 "pieces": pieces,
+                "pairs": pairs,
                 "cut_h": cut_h,
                 "window_h": round(win_h, 2),
                 "cut_util_pct": round(cut_h / win_h * 100, 1) if win_h else 0.0,
                 "pcs_per_cut_h": round(pieces / cut_h, 1) if cut_h else 0.0,
+                "pairs_per_cut_h": round(pairs / cut_h, 1) if cut_h else 0.0,
             }
         if hrs:
             daily_hours[day] = hrs
@@ -239,8 +248,6 @@ def load_automarking_report(
 
     if not daily:
         return empty_report_data(machine_id, window=win)
-
-    from datetime import timedelta
 
     first_d = datetime.strptime(daily[0]["date"], "%Y-%m-%d").date()
     last_d = datetime.strptime(daily[-1]["date"], "%Y-%m-%d").date()
@@ -253,6 +260,7 @@ def load_automarking_report(
     ]
     total_cycles = sum(r["cycles"] for r in daily)
     total_pieces = sum(r["pieces"] for r in daily)
+    total_pairs = round(sum(float(r.get("pairs", 0.0) or 0.0) for r in daily), 1)
     total_cut_h = round(sum(r["cut_h"] for r in daily), 1)
     total_win_h = round(sum(r["window_h"] for r in daily), 1)
     idle_h = round(max(total_win_h - total_cut_h, 0.0), 1)
@@ -266,6 +274,7 @@ def load_automarking_report(
         )
         w["active_days"] += 1
         w["pieces"] += r["pieces"]
+        w["pairs"] += float(r.get("pairs", 0.0) or 0.0)
         w["cut_h"] += r["cut_h"]
 
     gaps_by_day = {}
@@ -290,7 +299,8 @@ def load_automarking_report(
         ],
     )
 
-    payload["period"] = {
+    out = dict(payload)
+    out["period"] = {
         "start": start_s or daily[0]["date"],
         "end": end_s or daily[-1]["date"],
         "first_day": daily[0]["date"],
@@ -300,29 +310,85 @@ def load_automarking_report(
         "missing_days": missing,
         "window": win,
     }
-    payload["kpis"].update({
+    out["kpis"] = {
+        **payload.get("kpis", {}),
         "cycles": total_cycles,
         "pieces": total_pieces,
+        "pairs": total_pairs,
         "cut_hours": total_cut_h,
         "window_hours": total_win_h,
         "idle_hours": idle_h,
         "cut_util_pct": round(total_cut_h / total_win_h * 100, 1) if total_win_h else 0.0,
         "pieces_per_cut_hour": round(total_pieces / total_cut_h, 1) if total_cut_h else 0.0,
+        "pairs_per_cut_hour": round(total_pairs / total_cut_h, 1) if total_cut_h else 0.0,
         "pieces_per_active_day": round(total_pieces / len(daily), 1) if daily else 0.0,
-    })
-    payload["daily"] = daily
-    payload["daily_hours"] = daily_hours
-    payload["models"] = [
-        {"model": "UNNAMED", "cycles": total_cycles, "pieces": total_pieces, "pairs": 0.0, "share_pct": 100.0, "cut_h": total_cut_h}
+        "pairs_per_active_day": round(total_pairs / len(daily), 1) if daily else 0.0,
+    }
+    out["daily"] = daily
+    out["daily_hours"] = daily_hours
+    if payload.get("machine", {}).get("process") == "marking":
+        out["models"] = [
+            {"model": "UNNAMED", "cycles": total_cycles, "pieces": total_pieces, "pairs": 0.0, "share_pct": 100.0, "cut_h": total_cut_h}
+        ]
+    out["weekly"] = [
+        {
+            **w,
+            "pairs": round(w["pairs"], 1),
+            "cut_h": round(w["cut_h"], 1),
+            "pairs_per_cut_h": round(w["pairs"] / w["cut_h"], 1) if w["cut_h"] else 0.0,
+        }
+        for w in weekly_map.values()
     ]
-    payload["weekly"] = [{**w, "cut_h": round(w["cut_h"], 1)} for w in weekly_map.values()]
-    payload["shifts"] = shifts
-    payload["shifts_3"] = shifts_3
-    payload["daily_shifts"] = daily_shifts
-    payload["daily_shifts_3"] = daily_shifts_3
-    payload["gaps_by_day"] = gaps_by_day
-    payload["top_gaps"] = top_gaps
-    return payload
+    out["shifts"] = shifts
+    out["shifts_3"] = shifts_3
+    out["daily_shifts"] = daily_shifts
+    out["daily_shifts_3"] = daily_shifts_3
+    out["gaps_by_day"] = gaps_by_day
+    out["top_gaps"] = top_gaps
+    return out
+
+
+def load_automarking_report(
+    machine_id: str,
+    start_date=None,
+    end_date=None,
+    window: str | None = None,
+    db_path: Path | None = None,
+) -> dict:
+    if db_path is not None:
+        payload = _load_automarking_from_db(machine_id, db_path)
+    else:
+        payload = json.loads(AUTOMARKING_REPORT_PATHS[machine_id].read_text(encoding="utf-8"))
+    return _filter_report_payload(payload, machine_id, start_date=start_date, end_date=end_date, window=window)
+
+
+def _snapshot_machines(snapshot_dir: Path = SNAPSHOT_DIR) -> dict | None:
+    path = snapshot_dir / "machines.json"
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _load_snapshot_report(
+    machine_id: str,
+    start_date=None,
+    end_date=None,
+    window: str | None = None,
+    snapshot_dir: Path = SNAPSHOT_DIR,
+) -> dict | None:
+    gz_path = snapshot_dir / f"{machine_id}.json.gz"
+    raw_path = snapshot_dir / f"{machine_id}.json"
+    if gz_path.is_file():
+        with gzip.open(gz_path, "rt", encoding="utf-8") as fh:
+            payload = json.load(fh)
+    elif raw_path.is_file():
+        payload = json.loads(raw_path.read_text(encoding="utf-8"))
+    else:
+        return None
+    return _filter_report_payload(payload, machine_id, start_date=start_date, end_date=end_date, window=window)
 
 
 def _has_table(db_path: Path, table_name: str = "cycles") -> bool:
@@ -354,12 +420,17 @@ def _find_marking_db(root: Path, machine_id: str) -> Path | None:
     return None
 
 
-def _latest_synced_at(root: Path) -> str | None:
+def _latest_synced_at(root: Path, snapshot_dir: Path = SNAPSHOT_DIR, prefer_snapshot: bool = False) -> str | None:
+    snap_machines = _snapshot_machines(snapshot_dir)
+    if prefer_snapshot and snap_machines and snap_machines.get("synced_at"):
+        return snap_machines["synced_at"]
     mtimes: list[float] = []
     for machine_id in MACHINE_FOLDERS:
         db_path = _find_db(root, machine_id) or _find_marking_db(root, machine_id)
         if db_path:
             mtimes.append(db_path.stat().st_mtime)
+    if not mtimes and snap_machines and snap_machines.get("synced_at"):
+        return snap_machines["synced_at"]
     for path in AUTOMARKING_REPORT_PATHS.values():
         if path.is_file():
             mtimes.append(path.stat().st_mtime)
@@ -368,11 +439,15 @@ def _latest_synced_at(root: Path) -> str | None:
     return datetime.fromtimestamp(max(mtimes), tz=timezone.utc).astimezone().isoformat(timespec="seconds")
 
 
-def create_app(data_root: Path | None = None) -> FastAPI:
+def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) -> FastAPI:
     root = Path(data_root or os.environ.get("EM_DATA_ROOT", DEFAULT_DATA_ROOT)).resolve()
+    snap_dir = snapshot_dir or (SNAPSHOT_DIR if data_root is None else root / "snapshots")
+    fallback_root = BASE_DIR.parent if data_root is None and BASE_DIR.parent != root else None
     factory_url = os.environ.get("FACTORY_API_URL", "").strip().rstrip("/")
     factory_key = os.environ.get("FACTORY_API_KEY", "").strip()
-    factory_timeout = float(os.environ.get("FACTORY_API_TIMEOUT", "10"))
+    factory_timeout = float(os.environ.get("FACTORY_API_TIMEOUT", "4"))
+    offline_cooldown = float(os.environ.get("FACTORY_OFFLINE_COOLDOWN", "15"))
+    offline_until = 0.0
     app = FastAPI(title="Productivity Report", docs_url=None, redoc_url=None)
     app.state.data_root = root
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -382,7 +457,18 @@ def create_app(data_root: Path | None = None) -> FastAPI:
 
     def worklog_for(machine: str) -> tuple[Path, str]:
         folder_name = MACHINE_FOLDERS[machine]
-        return root / folder_name / "WorkLog", folder_name
+        candidate = root / folder_name / "WorkLog"
+        if not candidate.is_dir() and fallback_root is not None:
+            alt = fallback_root / folder_name / "WorkLog"
+            if alt.is_dir():
+                return alt, folder_name
+        return candidate, folder_name
+
+    def resolve_db(machine_id: str) -> Path | None:
+        return _find_db(root, machine_id) or (_find_db(fallback_root, machine_id) if fallback_root else None)
+
+    def resolve_marking_db(machine_id: str) -> Path | None:
+        return _find_marking_db(root, machine_id) or (_find_marking_db(fallback_root, machine_id) if fallback_root else None)
 
     def require_api_key(request: Request) -> None:
         if factory_url or not factory_key:
@@ -392,12 +478,21 @@ def create_app(data_root: Path | None = None) -> FastAPI:
             raise HTTPException(status_code=401, detail="Unauthorized")
 
     def proxy_get(path: str, params: dict[str, str] | None = None, timeout: float | None = None) -> bytes:
+        nonlocal offline_until
+        if time.monotonic() < offline_until:
+            raise urllib.error.URLError("factory offline cooldown")
         query = f"?{urllib.parse.urlencode(params)}" if params else ""
         req = urllib.request.Request(f"{factory_url}{path}{query}", headers={"User-Agent": "Mozilla/5.0"})
         if factory_key:
             req.add_header("X-API-Key", factory_key)
-        with urllib.request.urlopen(req, timeout=timeout or factory_timeout) as resp:
-            return resp.read()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout or factory_timeout) as resp:
+                data = resp.read()
+            offline_until = 0.0
+            return data
+        except (urllib.error.URLError, TimeoutError, OSError):
+            offline_until = time.monotonic() + offline_cooldown
+            raise
 
     @app.get("/")
     def index():
@@ -428,9 +523,9 @@ def create_app(data_root: Path | None = None) -> FastAPI:
                     "status": "ok",
                     "mode": "proxy",
                     "factory_online": False,
-                    "synced_at": _latest_synced_at(root),
+                    "synced_at": _latest_synced_at(root, snap_dir, prefer_snapshot=True),
                 }
-        return {"status": "ok", "mode": "local", "data_root": str(root), "synced_at": _latest_synced_at(root)}
+        return {"status": "ok", "mode": "local", "data_root": str(root), "synced_at": _latest_synced_at(root, snap_dir)}
 
     @app.get("/bao_cao_ca.csv")
     def shift_csv(request: Request):
@@ -446,8 +541,8 @@ def create_app(data_root: Path | None = None) -> FastAPI:
             except (urllib.error.URLError, TimeoutError, OSError):
                 pass
         csv_path = root / "bao_cao_ca.csv"
-        if not csv_path.is_file() and data_root is None:
-            csv_path = BASE_DIR.parent / "bao_cao_ca.csv"
+        if not csv_path.is_file() and fallback_root is not None:
+            csv_path = fallback_root / "bao_cao_ca.csv"
         if not csv_path.is_file():
             raise HTTPException(status_code=404, detail="Không tìm thấy bao_cao_ca.csv")
         return FileResponse(csv_path, media_type="text/csv; charset=utf-8", filename="bao_cao_ca.csv")
@@ -459,14 +554,17 @@ def create_app(data_root: Path | None = None) -> FastAPI:
             try:
                 return json.loads(proxy_get("/api/machines"))
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
-                pass
+                snap = _snapshot_machines(snap_dir)
+                if snap and "items" in snap:
+                    return {**snap, "factory_offline": True}
         items = []
         connected = 0
         for machine_id, folder_name in MACHINE_FOLDERS.items():
-            live = (root / folder_name / "WorkLog").is_dir() or _find_db(root, machine_id) is not None
+            worklog_dir, _ = worklog_for(machine_id)
+            live = worklog_dir.is_dir() or resolve_db(machine_id) is not None
             source = folder_name
             if machine_id in AUTOMARKING_REPORT_PATHS:
-                live = _find_marking_db(root, machine_id) is not None or AUTOMARKING_REPORT_PATHS[machine_id].is_file()
+                live = resolve_marking_db(machine_id) is not None or AUTOMARKING_REPORT_PATHS[machine_id].is_file()
                 source = f"{folder_name}/ErrLog"
             connected += int(live)
             items.append({
@@ -510,21 +608,31 @@ def create_app(data_root: Path | None = None) -> FastAPI:
                 payload = json.loads(proxy_get("/api/report", params=params))
                 payload["server"] = _server_ip()
                 return payload
-            except urllib.error.HTTPError as exc:
-                if 400 <= exc.code < 500:
-                    raise HTTPException(status_code=exc.code, detail=exc.reason) from exc
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
                 pass
+            snap_payload = _load_snapshot_report(
+                machine_id,
+                start_date=start_date,
+                end_date=end_date,
+                window=window,
+                snapshot_dir=snap_dir,
+            )
+            if snap_payload is not None:
+                snap_payload["factory_offline"] = True
+                snap_payload["synced_at"] = snap_payload.get("synced_at") or _latest_synced_at(root, snap_dir, prefer_snapshot=True)
+                snap_payload["server"] = _server_ip()
+                return snap_payload
+
         worklog_dir, folder_name = worklog_for(machine_id)
         source = f"{folder_name}/ErrLog" if machine_id in AUTOMARKING_REPORT_PATHS else folder_name
-        db_path = _find_db(root, machine_id)
+        db_path = resolve_db(machine_id)
         if machine_id in AUTOMARKING_REPORT_PATHS:
             payload = load_automarking_report(
                 machine_id,
                 start_date=start_date,
                 end_date=end_date,
                 window=window,
-                db_path=_find_marking_db(root, machine_id),
+                db_path=resolve_marking_db(machine_id),
             )
         elif worklog_dir.is_dir() or db_path is not None:
             try:
@@ -539,11 +647,17 @@ def create_app(data_root: Path | None = None) -> FastAPI:
             except (FileNotFoundError, ValueError) as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
         else:
-            payload = empty_report_data(machine_id, window=window)
+            payload = _load_snapshot_report(
+                machine_id,
+                start_date=start_date,
+                end_date=end_date,
+                window=window,
+                snapshot_dir=snap_dir,
+            ) or empty_report_data(machine_id, window=window)
         payload["machine"].update({"name": machine_name(machine_id), "source": source})
         if factory_url:
             payload["factory_offline"] = True
-        payload["synced_at"] = _latest_synced_at(root)
+        payload["synced_at"] = _latest_synced_at(root, snap_dir, prefer_snapshot=bool(factory_url))
         payload["server"] = _server_ip()
         return payload
 

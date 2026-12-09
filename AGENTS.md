@@ -8,7 +8,8 @@
 
 ## Factory Server & Proxy
 - Trên máy factory server (`192.168.43.90` / `LEAN20`), Scheduled Task `FactoryAPIServer-ProductivityReport` tự chạy lúc đăng nhập: `uvicorn` trên `127.0.0.1:8765` (`EM_DATA_ROOT=C:\Users\LEAN20\Documents\EM_Data\Server_Data`) + Cloudflare Quick Tunnel + cập nhật upstream vào Cloudflare Worker `factory-api` (`https://factory-api.phngocminh-work.workers.dev`).
-- Vercel đọc live qua `FACTORY_API_URL` + `FACTORY_API_KEY` (proxy mode trong `productivity_web/app.py`, giữ `User-Agent` trình duyệt để tránh Cloudflare 403).
+- Vercel đọc live qua `FACTORY_API_URL` + `FACTORY_API_KEY` (proxy mode trong `productivity_web/app.py`, giữ `User-Agent` trình duyệt để tránh Cloudflare 403; `FACTORY_API_TIMEOUT=4`, `FACTORY_OFFLINE_COOLDOWN=15`).
+- Khi Factory Server offline, proxy mode fallback về snapshot nén trong `productivity_web/data/snapshots/` (`machines.json` + `<MACHINE_ID>.json.gz`, ưu tiên `synced_at` từ `machines.json`) trước khi fallback về `.db`/`auto_marking_*.json` cũ; đồng bộ snapshot từ `LEAN20` qua `scripts/sync_static_snapshot.py` và `scripts/sync_static_snapshot.ps1 -Push`.
 - Lưu ý trên máy `192.168.43.90`: cổng `8765` do Factory API Server giữ; không chạy thêm instance local cùng cổng.
 
 ## Bắt buộc

@@ -152,3 +152,96 @@ def test_proxy_mode_falls_back_when_factory_offline(tmp_path, monkeypatch):
 
     report = client.get("/api/report", params={"machine": "EM_06"}).json()
     assert report["factory_offline"] is True
+
+
+def test_proxy_mode_falls_back_on_http_403_and_uses_cooldown(tmp_path, monkeypatch):
+    monkeypatch.setenv("FACTORY_API_URL", "https://factory.example.com")
+    monkeypatch.setenv("FACTORY_OFFLINE_COOLDOWN", "60")
+    monkeypatch.delenv("FACTORY_API_KEY", raising=False)
+    calls = 0
+
+    def forbidden_urlopen(req, timeout=None):
+        nonlocal calls
+        calls += 1
+        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", forbidden_urlopen)
+    client = TestClient(create_app(tmp_path))
+
+    first = client.get("/api/report", params={"machine": "EM_06"})
+    second = client.get("/api/machines")
+    third = client.get("/api/report", params={"machine": "EM_06"})
+    assert first.status_code == 200
+    assert first.json()["factory_offline"] is True
+    assert second.status_code == 200
+    assert second.json()["factory_offline"] is True
+    assert third.status_code == 200
+    assert calls == 1
+
+
+def test_proxy_mode_serves_snapshot_with_filters_when_offline(tmp_path, monkeypatch):
+    import gzip
+
+    monkeypatch.setenv("FACTORY_API_URL", "https://factory.example.com")
+    monkeypatch.delenv("FACTORY_API_KEY", raising=False)
+    monkeypatch.setattr(
+        urllib.request,
+        "urlopen",
+        lambda req, timeout=None: (_ for _ in ()).throw(urllib.error.URLError("offline")),
+    )
+
+    snap_dir = tmp_path / "snapshots"
+    snap_dir.mkdir()
+    synced_at = "2026-12-09T14:55:00+07:00"
+    (snap_dir / "machines.json").write_text(
+        json.dumps({
+            "items": [
+                {"id": "ATOM_01", "name": "ATOM 01", "source": "ATOM_01", "status": "live", "group": "Cắt · ATOM", "process": "cutting"}
+            ],
+            "connected": 1,
+            "synced_at": synced_at,
+        }),
+        encoding="utf-8",
+    )
+    atom_report = {
+        "machine": {"id": "ATOM_01", "name": "ATOM 01", "source": "ATOM_01", "status": "live", "group": "Cắt · ATOM", "process": "cutting"},
+        "period": {"start": "2026-12-09", "end": "2026-12-09", "first_day": "2026-12-09", "last_day": "2026-12-09", "calendar_days": 1, "active_days": 1, "missing_days": [], "window": "full"},
+        "kpis": {"cycles": 5, "pieces": 50, "pairs": 25.0, "cut_hours": 2.0, "window_hours": 16.0, "idle_hours": 14.0, "cut_util_pct": 12.5, "pieces_per_cut_hour": 25.0, "pairs_per_cut_hour": 12.5, "pieces_per_active_day": 50.0, "pairs_per_active_day": 25.0, "distinct_models": 1},
+        "daily": [{"date": "2026-12-09", "weekday": "T4", "first": "08:00:00", "last": "21:00:00", "cycles": 5, "pieces": 50, "pairs": 25.0, "cut_h": 2.0, "window_h": 16.0, "cut_util_pct": 12.5, "pcs_per_cut_h": 25.0, "pairs_per_cut_h": 12.5, "idle_over_5min_h": 1.0, "biggest_gap_min": 10.0}],
+        "daily_hours": {"2026-12-09": [
+            {"hour": 8, "cycles": 3, "pieces": 30, "pairs": 15.0, "cut_h": 1.0, "first": "08:00:00", "last": "08:30:00", "models": [{"model": "M1", "cycles": 3, "pieces": 30}]},
+            {"hour": 20, "cycles": 2, "pieces": 20, "pairs": 10.0, "cut_h": 1.0, "first": "20:00:00", "last": "20:30:00", "models": [{"model": "M1", "cycles": 2, "pieces": 20}]},
+        ]},
+        "models": [{"model": "M1", "cycles": 5, "pieces": 50, "pairs": 25.0, "share_pct": 100.0, "cut_h": 2.0}],
+        "weekly": [],
+        "shifts": [],
+        "shifts_3": [],
+        "daily_shifts": {},
+        "daily_shifts_3": {},
+        "gaps_by_day": {},
+        "top_gaps": [],
+        "synced_at": synced_at,
+    }
+    with gzip.open(snap_dir / "ATOM_01.json.gz", "wt", encoding="utf-8") as fh:
+        json.dump(atom_report, fh)
+
+    client = TestClient(create_app(tmp_path, snapshot_dir=snap_dir))
+
+    health = client.get("/api/health").json()
+    assert health["factory_online"] is False
+    assert health["synced_at"] == synced_at
+
+    machines = client.get("/api/machines").json()
+    assert machines["connected"] == 1
+    assert machines["factory_offline"] is True
+    assert machines["items"][0]["id"] == "ATOM_01"
+
+    full = client.get("/api/report", params={"machine": "ATOM_01"}).json()
+    assert full["factory_offline"] is True
+    assert full["synced_at"] == synced_at
+    assert full["kpis"]["pieces"] == 50
+
+    admin = client.get("/api/report", params={"machine": "ATOM_01", "window": "admin"}).json()
+    assert admin["period"]["window"] == "admin"
+    assert admin["kpis"]["pieces"] == 30
+    assert admin["kpis"]["pairs"] == 15.0

@@ -3,10 +3,10 @@
 import { useMemo, useState } from "react";
 import {
   Bar,
-  BarChart,
   CartesianGrid,
+  ComposedChart,
+  Line,
   Rectangle,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -17,12 +17,14 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import {
+  chartActiveBarProps,
   fmt,
   fmtPct,
   formatDate,
   formatShortDate,
   isMarkingMachine,
   shiftRangeNote,
+  showsPairs,
   usesThreeShifts,
   usesTwoShifts,
   workingShiftName,
@@ -58,6 +60,7 @@ export function DailyHourlyView({
 }: DailyHourlyViewProps) {
   const { lang, t } = useLang();
   const marking = isMarkingMachine(data);
+  const hasPairs = showsPairs(data);
   const [collapsedDays, setCollapsedDays] = useState<Set<string>>(() => new Set());
 
   const days = useMemo(
@@ -150,7 +153,7 @@ export function DailyHourlyView({
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
     ];
-    if (!marking) {
+    if (hasPairs) {
       cols.push({
         accessorKey: "pairs",
         header: t("Đôi", "Pairs"),
@@ -172,7 +175,7 @@ export function DailyHourlyView({
         cell: ({ getValue }) => fmtPct(getValue<number | null>()),
       },
     );
-    if (!marking) {
+    if (hasPairs) {
       cols.push({
         accessorKey: "pairs_per_cut_h",
         header: t("Đôi/giờ", "Pairs/h"),
@@ -181,7 +184,7 @@ export function DailyHourlyView({
       });
     }
     return cols;
-  }, [collapsedDays, dailyShiftMap, marking, t]);
+  }, [collapsedDays, dailyShiftMap, hasPairs, marking, t]);
 
   const hourlyRows = useMemo(
     () =>
@@ -196,11 +199,6 @@ export function DailyHourlyView({
       }),
     [activeDay, data],
   );
-
-  const hourlyAvg = useMemo(() => {
-    if (!hourlyRows.length) return 0;
-    return hourlyRows.reduce((s, r) => s + r.pieces, 0) / hourlyRows.length;
-  }, [hourlyRows]);
 
   const hourlyColumns = useMemo<
     ColumnDef<DailyHourRow & { shiftName: string }, unknown>[]
@@ -245,7 +243,7 @@ export function DailyHourlyView({
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
     ];
-    if (!marking) {
+    if (hasPairs) {
       cols.push({
         accessorKey: "pairs",
         header: t("Đôi", "Pairs"),
@@ -278,7 +276,7 @@ export function DailyHourlyView({
       },
     );
     return cols;
-  }, [marking, t]);
+  }, [hasPairs, marking, t]);
 
   const filteredWorkingShifts = useMemo(() => {
     const machineId = data.machine.id;
@@ -346,7 +344,7 @@ export function DailyHourlyView({
           {recentDaily.length > 0 ? (
             <div className="h-52 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={recentDaily} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
+                <ComposedChart data={recentDaily} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                   <XAxis dataKey="shortDate" tick={{ fontSize: 11, fill: "#475569" }} />
                   <YAxis
@@ -354,6 +352,7 @@ export function DailyHourlyView({
                     tickFormatter={(v: number) => fmt(v)}
                   />
                   <Tooltip
+                    cursor={false}
                     labelFormatter={(_, payload) =>
                       payload?.[0]?.payload?.date ? `${t("Ngày", "Date")} ${formatDate(payload[0].payload.date)}` : ""
                     }
@@ -363,8 +362,23 @@ export function DailyHourlyView({
                     ]}
                     contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
                   />
-                  <Bar dataKey="pieces" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={36} />
-                </BarChart>
+                  <Bar
+                    dataKey="pieces"
+                    fill="#3b82f6"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={36}
+                    activeBar={chartActiveBarProps("#3b82f6")}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="pieces"
+                    tooltipType="none"
+                    stroke="#f59e0b"
+                    strokeWidth={2}
+                    dot={{ r: 2.5, fill: "#f59e0b", strokeWidth: 0 }}
+                    activeDot={false}
+                  />
+                </ComposedChart>
               </ResponsiveContainer>
             </div>
           ) : null}
@@ -458,7 +472,7 @@ export function DailyHourlyView({
                 </div>
                 <div className="h-52 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={hourlyRows} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
+                    <ComposedChart data={hourlyRows} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                       <XAxis dataKey="hourLabel" tick={{ fontSize: 11, fill: "#475569" }} />
                       <YAxis
@@ -466,20 +480,16 @@ export function DailyHourlyView({
                         tickFormatter={(v: number) => fmt(v)}
                       />
                       <Tooltip
+                        cursor={false}
                         labelFormatter={(_, payload) => {
                           const p = payload?.[0]?.payload;
                           return p ? `${p.hourLabel} · ${p.shiftName}` : "";
                         }}
                         formatter={(value) => [
                           fmt(Number(value)),
-                          marking ? "Sản phẩm" : "Chi tiết",
+                          marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces"),
                         ]}
                         contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
-                      />
-                      <ReferenceLine
-                        y={hourlyAvg}
-                        stroke="#d97706"
-                        strokeDasharray="4 4"
                       />
                       <Bar
                         dataKey="pieces"
@@ -491,8 +501,25 @@ export function DailyHourlyView({
                             fill={(props.payload as { fill?: string } | undefined)?.fill || "#2563eb"}
                           />
                         )}
+                        activeBar={(props) => (
+                          <Rectangle
+                            {...props}
+                            {...chartActiveBarProps(
+                              (props.payload as { fill?: string } | undefined)?.fill || "#2563eb",
+                            )}
+                          />
+                        )}
                       />
-                    </BarChart>
+                      <Line
+                        type="monotone"
+                        dataKey="pieces"
+                        tooltipType="none"
+                        stroke="#f59e0b"
+                        strokeWidth={2}
+                        dot={{ r: 2.5, fill: "#f59e0b", strokeWidth: 0 }}
+                        activeDot={false}
+                      />
+                    </ComposedChart>
                   </ResponsiveContainer>
                 </div>
               </>

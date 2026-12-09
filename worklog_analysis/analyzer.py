@@ -38,7 +38,7 @@ GAP_BUCKETS = (
 )
 CHANGEOVER_MAX_S = 3600
 PAIR_THRESHOLD = 650
-PAIR_THRESHOLDS = {"EM_06": 650, "EM_07": 650}
+PAIR_THRESHOLDS = {"EM_06": 650, "EM_07": 650, "EM_02": 0}
 MACHINE_START_DATES = {"EM_07": "2026-10-23"}
 
 
@@ -60,6 +60,8 @@ def pair_divisor(pieces: float, threshold: int = PAIR_THRESHOLD) -> int:
 
 
 def to_pairs(pieces: float, threshold: int = PAIR_THRESHOLD) -> float:
+    if threshold <= 0:
+        return 0.0
     return (pieces or 0) / pair_divisor(pieces, threshold)
 
 
@@ -246,6 +248,8 @@ def load_cycles(worklog_dir: Path, threshold: int = PAIR_THRESHOLD) -> list[Cycl
                     flags=tuple(flags),
                 )
             )
+    if threshold <= 0:
+        return [replace(cycle, pairs=0.0) for cycle in cycles]
     day_pieces: dict[str, float] = defaultdict(float)
     for cycle in cycles:
         day_pieces[cycle.day] += cycle.pieces
@@ -297,6 +301,8 @@ def load_cycles_db(db_path: Path, threshold: int = PAIR_THRESHOLD, machine: str 
                 flags=flags,
             )
         )
+    if threshold <= 0:
+        return [replace(cycle, pairs=0.0) for cycle in cycles]
     day_pieces: dict[str, float] = defaultdict(float)
     for cycle in cycles:
         day_pieces[cycle.day] += cycle.pieces
@@ -350,6 +356,8 @@ class DayStats:
 
     @property
     def pairs(self) -> float:
+        if self.pair_threshold <= 0:
+            return 0.0
         return self.pairs_total if self.pairs_total or not self.pieces else to_pairs(self.pieces, self.pair_threshold)
 
     @property

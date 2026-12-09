@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { fmt, fmtPct, formatDate, isMarkingMachine, WINDOW_META } from "@/lib/formatters";
+import { fmt, fmtPct, formatDate, isMarkingMachine, showsPairs, WINDOW_META } from "@/lib/formatters";
 import { useLang } from "@/lib/i18n";
 import type { ReportPayload, WindowKey } from "@/lib/schemas";
 
@@ -12,6 +12,7 @@ interface InsightTrayProps {
 export function InsightTray({ data }: InsightTrayProps) {
   const { t } = useLang();
   const marking = isMarkingMachine(data);
+  const hasPairs = showsPairs(data);
   const kpis = data?.kpis;
   const period = data?.period;
   const windowKey = (period?.window as WindowKey | undefined) ?? "full";
@@ -85,7 +86,7 @@ export function InsightTray({ data }: InsightTrayProps) {
                 {data ? fmt(kpis?.pieces) : "—"}
               </dd>
             </div>
-            {!marking ? (
+            {hasPairs ? (
               <div className="flex items-center justify-between py-2">
                 <dt className="text-[#475569]">{t("Đôi (quy đổi)", "Pairs")}</dt>
                 <dd id="sidePairs" className="font-mono font-semibold tabular-nums">

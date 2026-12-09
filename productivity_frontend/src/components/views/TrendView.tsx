@@ -14,7 +14,7 @@ import {
 import type { ColumnDef } from "@tanstack/react-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import { fmt, isMarkingMachine, shiftRangeNote, usesThreeShifts } from "@/lib/formatters";
+import { chartActiveBarProps, fmt, isMarkingMachine, shiftRangeNote, showsPairs, usesThreeShifts } from "@/lib/formatters";
 import { useLang } from "@/lib/i18n";
 import type { ReportPayload, WeeklyRow } from "@/lib/schemas";
 import { ShiftPanel } from "./ShiftPanel";
@@ -22,6 +22,7 @@ import { ShiftPanel } from "./ShiftPanel";
 export function TrendView({ data }: { data: ReportPayload }) {
   const { lang, t } = useLang();
   const marking = isMarkingMachine(data);
+  const hasPairs = showsPairs(data);
   const threeShifts = usesThreeShifts(data);
   const shiftRows = threeShifts ? data.shifts_3 : data.shifts;
 
@@ -51,7 +52,7 @@ export function TrendView({ data }: { data: ReportPayload }) {
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
     ];
-    if (!marking) {
+    if (hasPairs) {
       cols.push({
         accessorKey: "pairs",
         header: t("Đôi", "Pairs"),
@@ -65,7 +66,7 @@ export function TrendView({ data }: { data: ReportPayload }) {
       meta: { align: "right" },
       cell: ({ getValue }) => fmt(getValue<number>(), 1),
     });
-    if (!marking) {
+    if (hasPairs) {
       cols.push({
         accessorKey: "pairs_per_cut_h",
         header: t("Đôi/giờ", "Pairs/h"),
@@ -74,13 +75,14 @@ export function TrendView({ data }: { data: ReportPayload }) {
       });
     }
     return cols;
-  }, [marking, t]);
+  }, [hasPairs, marking, t]);
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       <ShiftPanel
         shifts={shiftRows}
         marking={marking}
+        showPairs={hasPairs}
         note={shiftRangeNote(data, lang)}
       />
 
@@ -101,6 +103,7 @@ export function TrendView({ data }: { data: ReportPayload }) {
                     tickFormatter={(v: number) => fmt(v)}
                   />
                   <Tooltip
+                    cursor={false}
                     labelFormatter={(_, payload) =>
                       payload?.[0]?.payload?.week
                         ? `${t("Tuần", "Week")} ${payload[0].payload.week}`
@@ -123,7 +126,13 @@ export function TrendView({ data }: { data: ReportPayload }) {
                       fontSize: 11,
                     }}
                   />
-                  <Bar dataKey="pieces" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                  <Bar
+                    dataKey="pieces"
+                    fill="#3b82f6"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={40}
+                    activeBar={chartActiveBarProps("#3b82f6")}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>

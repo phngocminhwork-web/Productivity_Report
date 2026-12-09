@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import { fmt, fmtPct, isMarkingMachine } from "@/lib/formatters";
+import { fmt, fmtPct, isMarkingMachine, showsPairs } from "@/lib/formatters";
 import { useLang } from "@/lib/i18n";
 import type { ModelRow, ReportPayload } from "@/lib/schemas";
 
@@ -22,6 +22,7 @@ const SHARE_COLORS = [
 export function ModelView({ data }: { data: ReportPayload }) {
   const { t } = useLang();
   const marking = isMarkingMachine(data);
+  const hasPairs = showsPairs(data);
   const models = data.models;
   const top8 = models.slice(0, 8);
   const totalPieces = models.reduce((sum, m) => sum + m.pieces, 0);
@@ -62,7 +63,7 @@ export function ModelView({ data }: { data: ReportPayload }) {
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
     ];
-    if (!marking) {
+    if (hasPairs) {
       cols.push({
         accessorKey: "pairs",
         header: t("Đôi", "Pairs"),
@@ -85,7 +86,7 @@ export function ModelView({ data }: { data: ReportPayload }) {
       },
     );
     return cols;
-  }, [marking, t]);
+  }, [hasPairs, marking, t]);
 
   const title = marking ? t("Cơ cấu sản phẩm", "Product Mix") : t("Cơ cấu mã hàng", "Model Mix");
 

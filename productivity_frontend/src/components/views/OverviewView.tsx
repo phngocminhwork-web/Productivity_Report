@@ -1,10 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Rectangle,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fmt, fmtPct, formatDate, isMarkingMachine } from "@/lib/formatters";
+import { chartActiveBarProps, fmt, fmtPct, formatDate, formatShortDate, isMarkingMachine } from "@/lib/formatters";
 import { useLang } from "@/lib/i18n";
 import type { MachineItem, ReportPayload } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
@@ -115,6 +126,76 @@ export function OverviewView({
   const selectedRange = OVERVIEW_RANGES.find((r) => r.key === rangeKey) ?? OVERVIEW_RANGES[0];
   const endDate = anchorDay;
   const startDate = shiftIsoDate(endDate, -(selectedRange.days - 1));
+  const trendDays = Math.max(selectedRange.days, 7);
+  const trendStartDate = shiftIsoDate(endDate, -(trendDays - 1));
+
+  const { machineBars, dailyTrend, avgDailyCutHours, kpi } = useMemo(() => {
+    const bars: Array<{
+      id: string;
+      name: string;
+      utilPct: number;
+      cutHours: number;
+      stopCount: number;
+      fill: string;
+    }> = [];
+    const byDate = new Map<string, { cutHours: number; stopCount: number }>();
+
+    for (const { machine, data: mData } of liveEntries) {
+      if (!mData) continue;
+      const summary = summarizeRange(mData, startDate, endDate);
+      const utilPct = Number(summary.utilPct.toFixed(1));
+      const lowUtil = utilPct < LOW_UTIL_THRESHOLD;
+      bars.push({
+        id: machine.id,
+        name: machine.name,
+        utilPct,
+        cutHours: Number(summary.cutHours.toFixed(1)),
+        stopCount: summary.stopCount,
+        fill: lowUtil ? "#f59e0b" : "#2563eb",
+      });
+
+      for (const row of mData.daily || []) {
+        if (row.date >= trendStartDate && row.date <= endDate) {
+          const prev = byDate.get(row.date) ?? { cutHours: 0, stopCount: 0 };
+          prev.cutHours += row.cut_h;
+          byDate.set(row.date, prev);
+        }
+      }
+      for (const [day, gaps] of Object.entries(mData.gaps_by_day || {})) {
+        if (day >= trendStartDate && day <= endDate) {
+          const prev = byDate.get(day) ?? { cutHours: 0, stopCount: 0 };
+          prev.stopCount += gaps.length;
+          byDate.set(day, prev);
+        }
+      }
+    }
+
+    const trend = [...byDate.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([date, v]) => ({
+        date,
+        shortDate: formatShortDate(date),
+        cutHours: Number(v.cutHours.toFixed(1)),
+        stopCount: v.stopCount,
+      }));
+
+    const avgCut =
+      trend.length > 0 ? trend.reduce((s, r) => s + r.cutHours, 0) / trend.length : 0;
+
+    const loadedCount = bars.length;
+    const lowUtilCount = bars.filter((b) => b.utilPct < LOW_UTIL_THRESHOLD).length;
+    const avgUtilPct =
+      loadedCount > 0 ? bars.reduce((s, b) => s + b.utilPct, 0) / loadedCount : 0;
+    const totalCutHours = bars.reduce((s, b) => s + b.cutHours, 0);
+    const totalStops = bars.reduce((s, b) => s + b.stopCount, 0);
+
+    return {
+      machineBars: bars,
+      dailyTrend: trend,
+      avgDailyCutHours: avgCut,
+      kpi: { loadedCount, lowUtilCount, avgUtilPct, totalCutHours, totalStops },
+    };
+  }, [liveEntries, startDate, endDate, trendStartDate]);
 
   return (
     <div className="space-y-3">
@@ -147,6 +228,211 @@ export function OverviewView({
         </span>
       </div>
 
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Card>
+          <CardContent className="p-3.5">
+            <p className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
+              {t("Máy hoạt động", "Active Machines")}
+            </p>
+            <p className="mt-1 font-mono text-xl font-bold text-[#0f172a] tabular-nums dark:text-[#f1f5f9]">
+              {kpi.loadedCount}/{liveEntries.length}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#64748b] dark:text-[#94a3b8]">
+              {kpi.lowUtilCount > 0
+                ? t(
+                    `${kpi.lowUtilCount} máy < ${LOW_UTIL_THRESHOLD}%`,
+                    `${kpi.lowUtilCount} below ${LOW_UTIL_THRESHOLD}%`,
+                  )
+                : t(`Đạt ngưỡng ≥ ${LOW_UTIL_THRESHOLD}%`, `All ≥ ${LOW_UTIL_THRESHOLD}%`)}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-3.5">
+            <p className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
+              {t("Hiệu suất TB", "Avg Utilization")}
+            </p>
+            <p className="mt-1 font-mono text-xl font-bold text-[#1e40af] tabular-nums dark:text-[#60a5fa]">
+              {kpi.loadedCount > 0 ? fmtPct(kpi.avgUtilPct) : "—"}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#64748b] dark:text-[#94a3b8]">
+              {t("Trung bình các máy", "Across live machines")}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-3.5">
+            <p className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
+              {t("Tổng giờ chạy", "Total Run Time")}
+            </p>
+            <p className="mt-1 font-mono text-xl font-bold text-[#0f172a] tabular-nums dark:text-[#f1f5f9]">
+              {kpi.loadedCount > 0 ? `${fmt(kpi.totalCutHours, 1)}h` : "—"}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#64748b] dark:text-[#94a3b8]">
+              {selectedRange.days === 1
+                ? formatDate(endDate)
+                : `${selectedRange.days} ${t("ngày", "days")}`}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-3.5">
+            <p className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
+              {t("Tổng dừng ≥ 3p", "Total Stops ≥ 3m")}
+            </p>
+            <p className="mt-1 font-mono text-xl font-bold text-[#0f172a] tabular-nums dark:text-[#f1f5f9]">
+              {kpi.loadedCount > 0 ? fmt(kpi.totalStops) : "—"}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#64748b] dark:text-[#94a3b8]">
+              {t("Khoảng dừng ≥ 3 phút", "Gaps ≥ 3 minutes")}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">
+              {t("Hiệu suất theo máy (%)", "Utilization by Machine (%)")}
+            </CardTitle>
+            <CardDescription className="text-xs">
+              {t(
+                `Ngưỡng cảnh báo ${LOW_UTIL_THRESHOLD}% (vàng)`,
+                `Warning threshold ${LOW_UTIL_THRESHOLD}% (amber)`,
+              )}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {machineBars.length > 0 ? (
+              <div className="h-52 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={machineBars} margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#475569" }} />
+                    <YAxis
+                      domain={[0, 100]}
+                      tick={{ fontSize: 11, fill: "#475569" }}
+                      tickFormatter={(v: number) => `${v}%`}
+                    />
+                    <Tooltip
+                      cursor={false}
+                      formatter={(value, _name, item) => {
+                        const row = item?.payload as { cutHours?: number } | undefined;
+                        return [
+                          `${fmtPct(Number(value))} · ${fmt(row?.cutHours ?? 0, 1)}h`,
+                          t("Hiệu suất", "Utilization"),
+                        ];
+                      }}
+                      contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
+                    />
+                    <ReferenceLine
+                      y={LOW_UTIL_THRESHOLD}
+                      stroke="#d97706"
+                      strokeDasharray="4 4"
+                      label={{
+                        value: `${LOW_UTIL_THRESHOLD}%`,
+                        position: "insideTopRight",
+                        fill: "#b45309",
+                        fontSize: 11,
+                      }}
+                    />
+                    <Bar
+                      dataKey="utilPct"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={36}
+                      shape={(props) => (
+                        <Rectangle
+                          {...props}
+                          fill={(props.payload as { fill?: string } | undefined)?.fill || "#2563eb"}
+                        />
+                      )}
+                      activeBar={(props) => (
+                        <Rectangle
+                          {...props}
+                          {...chartActiveBarProps(
+                            (props.payload as { fill?: string } | undefined)?.fill || "#2563eb",
+                          )}
+                        />
+                      )}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <p className="py-6 text-center text-xs text-[#64748b]">
+                {t("Chưa có dữ liệu biểu đồ.", "No chart data available.")}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">
+              {t("Tổng giờ chạy theo ngày", "Daily Total Run Hours")}
+            </CardTitle>
+            <CardDescription className="text-xs">
+              {selectedRange.days === 1
+                ? t("7 ngày gần nhất toàn xưởng", "Last 7 days across live machines")
+                : `${formatDate(trendStartDate)} → ${formatDate(endDate)}`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {dailyTrend.length > 0 ? (
+              <div className="h-52 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={dailyTrend} margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <XAxis dataKey="shortDate" tick={{ fontSize: 11, fill: "#475569" }} />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: "#475569" }}
+                      tickFormatter={(v: number) => `${fmt(v)}h`}
+                    />
+                    <Tooltip
+                      cursor={false}
+                      labelFormatter={(_, payload) =>
+                        payload?.[0]?.payload?.date ? formatDate(payload[0].payload.date) : ""
+                      }
+                      formatter={(value, _name, item) => {
+                        const row = item?.payload as { stopCount?: number } | undefined;
+                        return [
+                          `${fmt(Number(value), 1)}h · ${fmt(row?.stopCount ?? 0)} ${t("lần dừng", "stops")}`,
+                          t("Giờ chạy", "Run hours"),
+                        ];
+                      }}
+                      contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
+                    />
+                    <ReferenceLine
+                      y={avgDailyCutHours}
+                      stroke="#d97706"
+                      strokeDasharray="4 4"
+                      label={{
+                        value: `${t("TB", "Avg")} ${fmt(avgDailyCutHours, 1)}h`,
+                        position: "insideTopRight",
+                        fill: "#b45309",
+                        fontSize: 11,
+                      }}
+                    />
+                    <Bar
+                      dataKey="cutHours"
+                      fill="#2563eb"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={36}
+                      activeBar={chartActiveBarProps("#2563eb")}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <p className="py-6 text-center text-xs text-[#64748b]">
+                {t("Chưa có dữ liệu biểu đồ.", "No chart data available.")}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
       <p className="px-1 text-[11px] text-[#64748b] dark:text-[#94a3b8]">
         {t(
           `Chú thích: % góc phải là hiệu suất chạy máy (Giờ chạy / Thời gian mở máy; < ${LOW_UTIL_THRESHOLD}% sẽ cảnh báo) · % cạnh mã hàng là tỷ trọng sản lượng.`,
@@ -158,6 +444,7 @@ export function OverviewView({
         {liveEntries.map(({ machine, data: mData, isLoading }) => {
           const selected = machine.id === activeMachine;
           const marking = machine.process === "marking" || isMarkingMachine(mData);
+          const hasPairs = !marking && machine.id !== "EM_02";
           const summary = mData ? summarizeRange(mData, startDate, endDate) : null;
           const util = Math.min(Math.max(summary?.utilPct || 0, 0), 100);
           const lowUtil = Boolean(summary && !isLoading && summary.utilPct < LOW_UTIL_THRESHOLD);
@@ -237,13 +524,13 @@ export function OverviewView({
                     <div className="grid grid-cols-3 gap-2 pt-0.5 text-xs">
                       <div>
                         <p className="text-[11px] text-[#64748b] dark:text-[#94a3b8]">
-                          {marking ? t("Sản phẩm", "Units") : t("Sản lượng (đôi)", "Pairs")}
+                          {marking ? t("Sản phẩm", "Units") : hasPairs ? t("Sản lượng (đôi)", "Pairs") : t("Chi tiết", "Pieces")}
                         </p>
                         <p className="font-mono font-semibold text-[#0f172a] tabular-nums dark:text-[#f1f5f9]">
                           {summary
-                            ? marking
-                              ? fmt(summary.pieces)
-                              : fmt(summary.pairs, 1)
+                            ? hasPairs
+                              ? fmt(summary.pairs, 1)
+                              : fmt(summary.pieces)
                             : "—"}
                         </p>
                       </div>
@@ -280,7 +567,7 @@ export function OverviewView({
                             : t("Chưa có mã hàng", "No model data")
                           : t("Không có sản lượng", "No output in range")}
                       </span>
-                      {!marking && summary ? (
+                      {hasPairs && summary ? (
                         <span className="shrink-0 font-mono tabular-nums text-[#475569] dark:text-[#cbd5e1]">
                           {fmt(summary.pieces)} {t("chi tiết", "pcs")}
                         </span>

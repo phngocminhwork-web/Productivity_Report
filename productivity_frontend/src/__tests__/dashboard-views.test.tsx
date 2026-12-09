@@ -133,6 +133,43 @@ describe("Dashboard views", () => {
     expect(screen.getAllByText("Auto Marking 03").length).toBeGreaterThan(0);
   });
 
+  it("renders overview summary KPIs and chart cards across live machines", () => {
+    const secondMachine: ReportPayload = {
+      ...sampleCutting,
+      machine: { id: "EM_07", name: "EM 07", source: "20261127_EM07", process: "cutting" },
+      daily: [{ ...sampleCutting.daily[0], cut_h: 2, window_h: 24, cut_util_pct: 8.3 }],
+    };
+    const { rerender } = render(
+      <OverviewView
+        data={sampleCutting}
+        allMachineReports={[
+          {
+            machine: { id: "EM_06", name: "EM 06", source: "", status: "live", group: "Cắt", process: "cutting" },
+            data: sampleCutting,
+          },
+          {
+            machine: { id: "EM_07", name: "EM 07", source: "", status: "live", group: "Cắt", process: "cutting" },
+            data: secondMachine,
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("2/2")).toBeInTheDocument();
+    expect(screen.getByText("1 máy < 30%")).toBeInTheDocument();
+    expect(screen.getByText("12,5h")).toBeInTheDocument();
+    expect(screen.getByText("Hiệu suất theo máy (%)")).toBeInTheDocument();
+    expect(screen.getByText("Tổng giờ chạy theo ngày")).toBeInTheDocument();
+
+    const em02Payload: ReportPayload = {
+      ...sampleCutting,
+      machine: { id: "EM_02", name: "EM 02", process: "cutting" },
+    };
+    rerender(<OverviewView data={em02Payload} />);
+    expect(screen.queryByText("Sản lượng (đôi)")).not.toBeInTheDocument();
+    expect(screen.getByText("Chi tiết")).toBeInTheDocument();
+    expect(screen.getByText("Giờ chạy")).toBeInTheDocument();
+  });
+
   it("renders downtime table with changeover badge for selected day", () => {
     render(
       <DowntimeView

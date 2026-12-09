@@ -2,7 +2,8 @@
 
 ## Mục tiêu
 - Duy trì Productivity Report cho các nhóm máy `Cắt` (`EM_01`–`EM_10`, `ATOM_01`–`ATOM_13`), `Auto Marking` (`AM_01`–`AM_03`), và `Laser Punching` (`LP_01`–`LP_05`) tại `http://127.0.0.1:8765/` và Vercel `https://productivity-report-chi.vercel.app/`.
-- Nguồn dữ liệu ưu tiên các file SQLite `.db` trong `EM_DATA_ROOT` (`EM_06.db`, `EM_07.db`, `Auto Marking 02.db`, `Auto Marking 03.db`) đọc read-only (`?mode=ro`); fallback về WorkLog `.dat` hoặc JSON tĩnh (`productivity_web/data/auto_marking_*.json`).
+- Nguồn dữ liệu ưu tiên các file SQLite `.db` trong `EM_DATA_ROOT` (`EM_02.db`, `EM_06.db`, `EM_07.db`, `Auto Marking 02.db`, `Auto Marking 03.db`) đọc read-only (`?mode=ro`); fallback về WorkLog `.dat` hoặc JSON tĩnh (`productivity_web/data/auto_marking_*.json`).
+- Máy `EM_02` dùng `worklog_analysis/awc_to_db.py` chuyển đổi `MachineInfo.db` (`done_info` + `cuttime_info`) sang schema `cycles` (`pieces = done_cnt * layer`, lấy `part_name` làm `model`); không quy đổi `pairs` (`PAIR_THRESHOLDS["EM_02"] = 0`).
 - Giao diện chính là Next.js static export (`productivity_frontend/` → `productivity_frontend/out/`, đồng bộ `index.html` và `_next/` ra thư mục gốc cho Vercel; `productivity_web/static/` là fallback khi không có `out/`).
 
 ## Factory Server & Proxy
@@ -25,7 +26,8 @@
 - Filter Phạm vi (`window`): `full` (`3 ca`, mặc định), `two_shifts` (`2 ca`: `Ngày 07:10–19:10`, `Đêm 19:10–07:10`), `admin` (`Hành chính 07:10–16:10`); lọc theo `RecordTime`, giữ nguyên divisor đôi theo tổng chi tiết của cả ngày sản xuất, và trả payload rỗng (`200 OK`) khi phạm vi hợp lệ không có record.
 - Khi chọn filter `3 ca` (`full`), giao diện web thể hiện theo 3 ca (`shifts_3`): `Ca 1 06:00–14:00`, `Ca 2 14:00–22:00`, `Ca 3 22:00–06:00`; khi chọn `2 ca` (`two_shifts`), thể hiện theo 2 ca `Ngày 07:10–19:10` / `Đêm 19:10–07:10` (giữ nguyên `SHIFTS` Ngày/Đêm cho báo cáo HTML/Excel tĩnh).
 - Giao diện `productivity_frontend`:
-  - 4 tab điều hướng: `Tổng quan` (`overview`, chỉ hiện card các máy đang kết nối, ẩn `FilterDeck`/`MachineDeck`) → `Sản lượng` (`daily`) → `Dừng máy` (`stop`) → `Sản phẩm` (`model`).
+  - 4 tab điều hướng: `Tổng quan` (`overview`, chỉ hiện card các máy đang kết nối, ẩn `FilterDeck`/`MachineDeck`, có 4 KPI tổng hợp + 2 biểu đồ Recharts hiệu suất theo máy & giờ chạy theo ngày) → `Sản lượng` (`daily`, biểu đồ cột kèm đường nối xu hướng) → `Dừng máy` (`stop`) → `Sản phẩm` (`model`).
+  - Tất cả biểu đồ cột dùng `cursor={false}` và hiệu ứng hover `chartActiveBarProps()` (viền + glow dịu trùng màu cột); ẩn quy đổi `Đôi` cho `EM_02` qua `showsPairs()`.
   - Hỗ trợ ẩn/hiện sidebar desktop (`#sidebarHideBtn` / `#sidebarShowBtn`), chuyển ngôn ngữ `VI/EN` (`#langToggle`), và Light/Dark mode (`#themeToggle`).
   - `#apiChip` hiển thị thời điểm cập nhật gần nhất (`HH:mm dd-mm`, tooltip đầy đủ `synced_at`), auto-refresh 60s (`refetchInterval: 60_000`), và giữ hiển thị khi ẩn sidebar; `#serverHost` hiển thị địa chỉ server.
   - Ngày hiển thị theo định dạng `dd-mm-yyyy` / `dd-mm` (giữ `YYYY-MM-DD` cho API query, `<input type="date">`, và CSV export).

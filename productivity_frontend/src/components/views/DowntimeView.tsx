@@ -14,7 +14,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import { fmt, formatDate, formatDateTime, formatDuration, isMarkingMachine } from "@/lib/formatters";
+import { chartActiveBarProps, fmt, formatDate, formatDateTime, formatDuration, isMarkingMachine } from "@/lib/formatters";
 import { useLang } from "@/lib/i18n";
 import type { GapRow, ReportPayload } from "@/lib/schemas";
 
@@ -162,11 +162,18 @@ export function DowntimeView({
                     tick={{ fontSize: 11, fill: "#475569" }}
                   />
                   <Tooltip
+                    cursor={false}
                     formatter={(value) => [`${fmt(Number(value))} phút`, "Thời lượng"]}
                     labelFormatter={(_, payload) => payload?.[0]?.payload?.detail || ""}
                     contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
                   />
-                  <Bar dataKey="minutes" fill="#d97706" radius={[0, 4, 4, 0]} maxBarSize={20} />
+                  <Bar
+                    dataKey="minutes"
+                    fill="#d97706"
+                    radius={[0, 4, 4, 0]}
+                    maxBarSize={20}
+                    activeBar={chartActiveBarProps("#d97706")}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>

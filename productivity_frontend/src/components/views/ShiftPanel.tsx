@@ -14,13 +14,14 @@ import {
 import type { ColumnDef } from "@tanstack/react-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import { fmt } from "@/lib/formatters";
+import { chartActiveBarProps, fmt } from "@/lib/formatters";
 import { useLang } from "@/lib/i18n";
 import type { ShiftSummaryRow } from "@/lib/schemas";
 
 interface ShiftPanelProps {
   shifts: ShiftSummaryRow[];
   marking: boolean;
+  showPairs?: boolean;
   title?: string;
   note?: string;
   id?: string;
@@ -29,10 +30,12 @@ interface ShiftPanelProps {
 export function ShiftPanel({
   shifts,
   marking,
+  showPairs,
   title,
   note,
   id = "shiftPanel",
 }: ShiftPanelProps) {
+  const hasPairs = showPairs ?? !marking;
   const { t } = useLang();
   const panelTitle = title || t("Sản lượng theo ca", "Output by Shift");
   const panelNote = note || t("Ngày và đêm", "Day & Night");
@@ -63,7 +66,7 @@ export function ShiftPanel({
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
     ];
-    if (!marking) {
+    if (hasPairs) {
       base.push({
         accessorKey: "pairs",
         header: t("Đôi", "Pairs"),
@@ -78,7 +81,7 @@ export function ShiftPanel({
       cell: ({ getValue }) => fmt(getValue<number>(), 1),
     });
     return base;
-  }, [marking, t]);
+  }, [hasPairs, marking, t]);
 
   return (
     <Card id={id}>
@@ -98,6 +101,7 @@ export function ShiftPanel({
                   tickFormatter={(v: number) => fmt(v)}
                 />
                 <Tooltip
+                  cursor={false}
                   formatter={(value) => [
                     fmt(Number(value)),
                     marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces"),
@@ -115,7 +119,13 @@ export function ShiftPanel({
                     fontSize: 11,
                   }}
                 />
-                <Bar dataKey="pieces" fill="#1e40af" radius={[4, 4, 0, 0]} maxBarSize={48} />
+                <Bar
+                  dataKey="pieces"
+                  fill="#1e40af"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={48}
+                  activeBar={chartActiveBarProps("#1e40af")}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>

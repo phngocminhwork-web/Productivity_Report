@@ -80,6 +80,20 @@ export function isMarkingMachine(payload?: ReportPayload | null): boolean {
   );
 }
 
+export function showsPairs(payload?: ReportPayload | null): boolean {
+  return !isMarkingMachine(payload) && payload?.machine?.id !== "EM_02";
+}
+
+export function chartActiveBarProps(color: string) {
+  return {
+    fill: color,
+    fillOpacity: 0.92,
+    stroke: color,
+    strokeWidth: 1.5,
+    style: { filter: `drop-shadow(0 0 5px ${color}66)` },
+  };
+}
+
 export function usesThreeShifts(payload?: ReportPayload | null): boolean {
   return (payload?.period?.window || "full") === "full" && (payload?.shifts_3?.length ?? 0) > 0;
 }

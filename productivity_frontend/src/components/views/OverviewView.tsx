@@ -15,7 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { chartActiveBarProps, fmt, fmtPct, formatDate, formatShortDate, isMarkingMachine } from "@/lib/formatters";
+import { formatDate, fmt, fmtPct, chartActiveBarProps, isMarkingMachine } from "@/lib/formatters";
 import { useLang } from "@/lib/i18n";
 import type { MachineItem, ReportPayload } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
@@ -126,10 +126,8 @@ export function OverviewView({
   const selectedRange = OVERVIEW_RANGES.find((r) => r.key === rangeKey) ?? OVERVIEW_RANGES[0];
   const endDate = anchorDay;
   const startDate = shiftIsoDate(endDate, -(selectedRange.days - 1));
-  const trendDays = Math.max(selectedRange.days, 7);
-  const trendStartDate = shiftIsoDate(endDate, -(trendDays - 1));
 
-  const { machineBars, dailyTrend, avgDailyCutHours, kpi } = useMemo(() => {
+  const { machineBars, avgMachineCutHours, kpi } = useMemo(() => {
     const bars: Array<{
       id: string;
       name: string;
@@ -138,7 +136,6 @@ export function OverviewView({
       stopCount: number;
       fill: string;
     }> = [];
-    const byDate = new Map<string, { cutHours: number; stopCount: number }>();
 
     for (const { machine, data: mData } of liveEntries) {
       if (!mData) continue;
@@ -153,49 +150,22 @@ export function OverviewView({
         stopCount: summary.stopCount,
         fill: lowUtil ? "#f59e0b" : "#2563eb",
       });
-
-      for (const row of mData.daily || []) {
-        if (row.date >= trendStartDate && row.date <= endDate) {
-          const prev = byDate.get(row.date) ?? { cutHours: 0, stopCount: 0 };
-          prev.cutHours += row.cut_h;
-          byDate.set(row.date, prev);
-        }
-      }
-      for (const [day, gaps] of Object.entries(mData.gaps_by_day || {})) {
-        if (day >= trendStartDate && day <= endDate) {
-          const prev = byDate.get(day) ?? { cutHours: 0, stopCount: 0 };
-          prev.stopCount += gaps.length;
-          byDate.set(day, prev);
-        }
-      }
     }
-
-    const trend = [...byDate.entries()]
-      .sort((a, b) => a[0].localeCompare(b[0]))
-      .map(([date, v]) => ({
-        date,
-        shortDate: formatShortDate(date),
-        cutHours: Number(v.cutHours.toFixed(1)),
-        stopCount: v.stopCount,
-      }));
-
-    const avgCut =
-      trend.length > 0 ? trend.reduce((s, r) => s + r.cutHours, 0) / trend.length : 0;
 
     const loadedCount = bars.length;
     const lowUtilCount = bars.filter((b) => b.utilPct < LOW_UTIL_THRESHOLD).length;
     const avgUtilPct =
       loadedCount > 0 ? bars.reduce((s, b) => s + b.utilPct, 0) / loadedCount : 0;
     const totalCutHours = bars.reduce((s, b) => s + b.cutHours, 0);
+    const avgCutHours = loadedCount > 0 ? totalCutHours / loadedCount : 0;
     const totalStops = bars.reduce((s, b) => s + b.stopCount, 0);
 
     return {
       machineBars: bars,
-      dailyTrend: trend,
-      avgDailyCutHours: avgCut,
+      avgMachineCutHours: avgCutHours,
       kpi: { loadedCount, lowUtilCount, avgUtilPct, totalCutHours, totalStops },
     };
-  }, [liveEntries, startDate, endDate, trendStartDate]);
+  }, [liveEntries, startDate, endDate]);
 
   return (
     <div className="space-y-3">
@@ -370,45 +340,42 @@ export function OverviewView({
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">
-              {t("Tổng giờ chạy theo ngày", "Daily Total Run Hours")}
+              {t("Tổng giờ chạy theo máy", "Total Run Hours by Machine")}
             </CardTitle>
             <CardDescription className="text-xs">
               {selectedRange.days === 1
-                ? t("7 ngày gần nhất toàn xưởng", "Last 7 days across live machines")
-                : `${formatDate(trendStartDate)} → ${formatDate(endDate)}`}
+                ? formatDate(endDate)
+                : `${formatDate(startDate)} → ${formatDate(endDate)}`}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {dailyTrend.length > 0 ? (
+            {machineBars.length > 0 ? (
               <div className="h-52 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={dailyTrend} margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
+                  <BarChart data={machineBars} margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="shortDate" tick={{ fontSize: 11, fill: "#475569" }} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#475569" }} />
                     <YAxis
                       tick={{ fontSize: 11, fill: "#475569" }}
                       tickFormatter={(v: number) => `${fmt(v)}h`}
                     />
                     <Tooltip
                       cursor={false}
-                      labelFormatter={(_, payload) =>
-                        payload?.[0]?.payload?.date ? formatDate(payload[0].payload.date) : ""
-                      }
                       formatter={(value, _name, item) => {
-                        const row = item?.payload as { stopCount?: number } | undefined;
+                        const row = item?.payload as { utilPct?: number } | undefined;
                         return [
-                          `${fmt(Number(value), 1)}h · ${fmt(row?.stopCount ?? 0)} ${t("lần dừng", "stops")}`,
-                          t("Giờ chạy", "Run hours"),
+                          `${fmt(Number(value), 1)}h · ${fmtPct(row?.utilPct ?? 0)}`,
+                          t("Giờ chạy", "Run Hours"),
                         ];
                       }}
                       contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
                     />
                     <ReferenceLine
-                      y={avgDailyCutHours}
+                      y={avgMachineCutHours}
                       stroke="#d97706"
                       strokeDasharray="4 4"
                       label={{
-                        value: `${t("TB", "Avg")} ${fmt(avgDailyCutHours, 1)}h`,
+                        value: `${t("TB", "Avg")} ${fmt(avgMachineCutHours, 1)}h`,
                         position: "insideTopRight",
                         fill: "#b45309",
                         fontSize: 11,

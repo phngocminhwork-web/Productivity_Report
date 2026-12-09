@@ -94,24 +94,25 @@ describe("Dashboard views", () => {
       ],
     };
     const onSelectMachine = vi.fn();
-    const { rerender } = render(<OverviewView data={multiDayCutting} onSelectMachine={onSelectMachine} />);
-    expect(screen.getByText("EM 06")).toBeInTheDocument();
+    const { container, rerender } = render(<OverviewView data={multiDayCutting} onSelectMachine={onSelectMachine} />);
+    const card = () => container.querySelector("[data-low-util]")!;
+    expect(screen.getAllByText("EM 06").length).toBeGreaterThan(0);
     expect(screen.getByText("Sản lượng (đôi)")).toBeInTheDocument();
     expect(screen.getByText("310,0")).toBeInTheDocument();
     expect(screen.getByText("620 chi tiết")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("EM 06"));
+    fireEvent.click(card());
     expect(onSelectMachine).toHaveBeenCalledWith("EM_06", {
       start: "2026-11-02",
       end: "2026-11-02",
     });
-    expect(screen.getByText("EM 06").closest("[data-low-util]")).toHaveAttribute("data-low-util", "false");
+    expect(card()).toHaveAttribute("data-low-util", "false");
 
     fireEvent.change(screen.getByLabelText("Khoảng thời gian"), { target: { value: "3days" } });
     expect(screen.getByText("410,0")).toBeInTheDocument();
     expect(screen.getByText("820 chi tiết")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("EM 06"));
+    fireEvent.click(card());
     expect(onSelectMachine).toHaveBeenLastCalledWith("EM_06", {
       start: "2026-10-31",
       end: "2026-11-02",
@@ -122,7 +123,7 @@ describe("Dashboard views", () => {
       daily: [{ ...sampleCutting.daily[0], cut_h: 2, window_h: 24, cut_util_pct: 8.3 }],
     };
     rerender(<OverviewView data={lowUtilPayload} />);
-    expect(screen.getByText("EM 06").closest("[data-low-util]")).toHaveAttribute("data-low-util", "true");
+    expect(card()).toHaveAttribute("data-low-util", "true");
 
     const markingPayload: ReportPayload = {
       ...sampleCutting,
@@ -158,7 +159,7 @@ describe("Dashboard views", () => {
     expect(screen.getByText("1 máy < 30%")).toBeInTheDocument();
     expect(screen.getByText("12,5h")).toBeInTheDocument();
     expect(screen.getByText("Hiệu suất theo máy (%)")).toBeInTheDocument();
-    expect(screen.getByText("Tổng giờ chạy theo ngày")).toBeInTheDocument();
+    expect(screen.getByText("Tổng giờ chạy theo máy")).toBeInTheDocument();
 
     const em02Payload: ReportPayload = {
       ...sampleCutting,

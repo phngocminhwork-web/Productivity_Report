@@ -380,14 +380,10 @@ def _load_snapshot_report(
     snapshot_dir: Path = SNAPSHOT_DIR,
 ) -> dict | None:
     gz_path = snapshot_dir / f"{machine_id}.json.gz"
-    raw_path = snapshot_dir / f"{machine_id}.json"
-    if gz_path.is_file():
-        with gzip.open(gz_path, "rt", encoding="utf-8") as fh:
-            payload = json.load(fh)
-    elif raw_path.is_file():
-        payload = json.loads(raw_path.read_text(encoding="utf-8"))
-    else:
+    if not gz_path.is_file():
         return None
+    with gzip.open(gz_path, "rt", encoding="utf-8") as fh:
+        payload = json.load(fh)
     return _filter_report_payload(payload, machine_id, start_date=start_date, end_date=end_date, window=window)
 
 

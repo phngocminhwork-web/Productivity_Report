@@ -77,12 +77,10 @@ def main() -> int:
         help="Path to EM_DATA_ROOT containing WorkLog/.db files",
     )
     parser.add_argument("--output-dir", type=Path, default=SNAPSHOT_DIR)
-    parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
 
     result = sync_snapshots(args.data_root.resolve(), output_dir=args.output_dir.resolve())
-    if not args.quiet:
-        print(f"Synced {len(result['machines'])} machines at {result['synced_at']}: {', '.join(result['machines'])}")
+    print(f"Synced {len(result['machines'])} machines at {result['synced_at']}: {', '.join(result['machines'])}")
     return 0
 
 

@@ -70,25 +70,30 @@ def _extract_awc_rows(src_path: Path, machine: str = "EM_02") -> list[dict]:
     con = _connect_ro(src_path)
     try:
         tbls = _tables(con)
-        cut_sessions: list[tuple[float, float, float]] = []
+        cut_sessions: list[tuple[float, float, float, str]] = []
         if "cuttime_info" in tbls:
             for start_raw, pass_raw in con.execute(
                 "SELECT startTime, passSeconds FROM cuttime_info ORDER BY id"
             ):
-                start_ts = _epoch(_text(start_raw))
+                start_str = _text(start_raw)
+                start_ts = _epoch(start_str)
                 pass_s = max(float(_text(pass_raw) or 0), 0.0)
                 if start_ts is not None and pass_s > 0:
-                    cut_sessions.append((start_ts, start_ts + pass_s, pass_s))
+                    cut_sessions.append((start_ts, start_ts + pass_s, pass_s, start_str))
             cut_sessions.sort(key=lambda item: item[1])
         end_times = [item[1] for item in cut_sessions]
 
-        raw_done = con.execute(
-            """
-            SELECT part_name, size, layer, done_cnt, done_usedseconds, info_time
-            FROM done_info
-            ORDER BY info_time, id
-            """
-        ).fetchall()
+        raw_done = (
+            con.execute(
+                """
+                SELECT part_name, size, layer, done_cnt, done_usedseconds, info_time
+                FROM done_info
+                ORDER BY info_time, id
+                """
+            ).fetchall()
+            if "done_info" in tbls
+            else []
+        )
     finally:
         con.close()
 
@@ -116,7 +121,7 @@ def _extract_awc_rows(src_path: Path, machine: str = "EM_02") -> list[dict]:
         if cut_sessions:
             pos = bisect_left(end_times, ts - 5)
             for idx in range(max(0, pos - 1), min(len(cut_sessions), pos + 3)):
-                s_start, s_end, _ = cut_sessions[idx]
+                s_start, s_end, _, _ = cut_sessions[idx]
                 if s_start - 5 <= ts <= s_end + 5:
                     matched_idx = idx
                     break
@@ -155,6 +160,37 @@ def _extract_awc_rows(src_path: Path, machine: str = "EM_02") -> list[dict]:
         else:
             # done_usedseconds records per-cut seconds (~3s); scale by done_cnt when cuttime_info stops syncing
             row["cut_s"] = round(row["used_s"] * max(row["done_cnt"], 1), 2)
+
+    for idx, (_, _, pass_s, start_str) in enumerate(cut_sessions):
+        if idx in session_weights:
+            continue
+        ts_info = _parse_ts(start_str)
+        if ts_info is None:
+            continue
+        day, file_day, rec_time, rec_sec, _ = ts_info
+        seq_by_day[file_day] += 1
+        parsed.append(
+            {
+                "machine": m_key,
+                "day": day,
+                "file_day": file_day,
+                "seq": seq_by_day[file_day],
+                "record_time": rec_time,
+                "record_second": rec_sec,
+                "model_raw": "",
+                "model": "Unnamed",
+                "mode": "AWC-CUT",
+                "pieces": 0,
+                "done_cnt": 0,
+                "used_s": 0.0,
+                "matched_idx": idx,
+                "cut_s": round(pass_s, 2),
+                "feed_mm": 0.0,
+                "parts": [],
+                "parts_json": "[]",
+            }
+        )
+    parsed.sort(key=lambda item: item["record_time"])
     return parsed
 
 

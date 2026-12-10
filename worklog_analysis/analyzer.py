@@ -38,7 +38,7 @@ GAP_BUCKETS = (
 )
 CHANGEOVER_MAX_S = 3600
 PAIR_THRESHOLD = 650
-PAIR_THRESHOLDS = {"EM_06": 650, "EM_07": 650, "EM_02": 0}
+PAIR_THRESHOLDS = {"EM_06": 650, "EM_07": 650}
 MACHINE_START_DATES = {"EM_07": "2026-10-23"}
 
 
@@ -278,7 +278,11 @@ def load_cycles_db(db_path: Path, threshold: int = PAIR_THRESHOLD, machine: str 
             row[0]
             for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
         }
-        if "cycles" not in tables and "done_info" in tables:
+        m_key = machine_key(machine or "")
+        use_done_info = "done_info" in tables and (
+            "cycles" not in tables or (m_key.startswith("EM_") and m_key not in ("EM_06", "EM_07"))
+        )
+        if use_done_info:
             from .awc_to_db import load_awc_cycles
 
             return load_awc_cycles(Path(db_path), threshold=threshold, machine=machine or "EM_02")

@@ -167,8 +167,8 @@ describe("Dashboard views", () => {
       machine: { id: "EM_02", name: "EM 02", process: "cutting" },
     };
     rerender(<OverviewView data={em02Payload} />);
-    expect(screen.queryByText("Sản lượng (đôi)")).not.toBeInTheDocument();
-    expect(screen.getByText("Chi tiết")).toBeInTheDocument();
+    expect(screen.getByText("Sản lượng (đôi)")).toBeInTheDocument();
+    expect(screen.queryByText("Chi tiết")).not.toBeInTheDocument();
     expect(screen.getByText("Giờ chạy")).toBeInTheDocument();
   });
 

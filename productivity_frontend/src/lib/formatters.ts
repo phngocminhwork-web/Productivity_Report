@@ -81,7 +81,7 @@ export function isMarkingMachine(payload?: ReportPayload | null): boolean {
 }
 
 export function showsPairs(payload?: ReportPayload | null): boolean {
-  return !isMarkingMachine(payload) && payload?.machine?.id !== "EM_02";
+  return !isMarkingMachine(payload);
 }
 
 export function chartActiveBarProps(color: string) {

@@ -5,6 +5,7 @@ import hmac
 import json
 import os
 import sqlite3
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -13,6 +14,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -444,12 +446,29 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
     factory_timeout = float(os.environ.get("FACTORY_API_TIMEOUT", "4"))
     offline_cooldown = float(os.environ.get("FACTORY_OFFLINE_COOLDOWN", "15"))
     offline_until = 0.0
+    cache_ttl = 30.0
+    cache_lock = threading.Lock()
+    machines_cache: tuple[float, dict] | None = None
+    synced_cache: tuple[float, str | None] | None = None
+    report_cache: dict[tuple[str, str, str, str], tuple[float, Path | None, int, dict]] = {}
     app = FastAPI(title="Productivity Report", docs_url=None, redoc_url=None)
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.state.data_root = root
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     has_next_frontend = (FRONTEND_OUT_DIR / "index.html").is_file()
     if has_next_frontend and (FRONTEND_OUT_DIR / "_next").is_dir():
         app.mount("/_next", StaticFiles(directory=FRONTEND_OUT_DIR / "_next"), name="next_assets")
+
+    def cached_synced_at(prefer_snapshot: bool = False) -> str | None:
+        nonlocal synced_cache
+        now = time.monotonic()
+        with cache_lock:
+            if synced_cache and now < synced_cache[0]:
+                return synced_cache[1]
+        val = _latest_synced_at(root, snap_dir, prefer_snapshot=prefer_snapshot)
+        with cache_lock:
+            synced_cache = (time.monotonic() + cache_ttl, val)
+        return val
 
     def worklog_for(machine: str) -> tuple[Path, str]:
         folder_name = MACHINE_FOLDERS[machine]
@@ -521,7 +540,7 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                     "factory_online": False,
                     "synced_at": _latest_synced_at(root, snap_dir, prefer_snapshot=True),
                 }
-        return {"status": "ok", "mode": "local", "data_root": str(root), "synced_at": _latest_synced_at(root, snap_dir)}
+        return {"status": "ok", "mode": "local", "data_root": str(root), "synced_at": cached_synced_at()}
 
     @app.get("/bao_cao_ca.csv")
     def shift_csv(request: Request):
@@ -545,6 +564,7 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
 
     @app.get("/api/machines")
     def machines(request: Request):
+        nonlocal machines_cache
         require_api_key(request)
         if factory_url:
             try:
@@ -553,6 +573,10 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 snap = _snapshot_machines(snap_dir)
                 if snap and "items" in snap:
                     return {**snap, "factory_offline": True}
+        now = time.monotonic()
+        with cache_lock:
+            if machines_cache and now < machines_cache[0]:
+                return machines_cache[1]
         items = []
         connected = 0
         for machine_id, folder_name in MACHINE_FOLDERS.items():
@@ -574,6 +598,8 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         result = {"items": items, "connected": connected}
         if factory_url:
             result["factory_offline"] = True
+        with cache_lock:
+            machines_cache = (time.monotonic() + cache_ttl, result)
         return result
 
     @app.get("/api/report")
@@ -619,16 +645,26 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 snap_payload["server"] = _server_ip()
                 return snap_payload
 
+        cache_key = (machine_id, start or "", end or "", window or "")
+        now = time.monotonic()
+        with cache_lock:
+            cached_entry = report_cache.get(cache_key)
+        if cached_entry and now < cached_entry[0]:
+            cached_path, cached_mtime, cached_payload = cached_entry[1], cached_entry[2], cached_entry[3]
+            cur_mtime = cached_path.stat().st_mtime_ns if cached_path and cached_path.is_file() else 0
+            if cur_mtime == cached_mtime:
+                return cached_payload
         worklog_dir, folder_name = worklog_for(machine_id)
         source = f"{folder_name}/ErrLog" if machine_id in AUTOMARKING_REPORT_PATHS else folder_name
-        db_path = resolve_db(machine_id)
+        db_path = resolve_marking_db(machine_id) if machine_id in AUTOMARKING_REPORT_PATHS else resolve_db(machine_id)
+        mtime_ns = db_path.stat().st_mtime_ns if db_path and db_path.is_file() else 0
         if machine_id in AUTOMARKING_REPORT_PATHS:
             payload = load_automarking_report(
                 machine_id,
                 start_date=start_date,
                 end_date=end_date,
                 window=window,
-                db_path=resolve_marking_db(machine_id),
+                db_path=db_path,
             )
         elif worklog_dir.is_dir() or db_path is not None:
             try:
@@ -653,8 +689,10 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         payload["machine"].update({"name": machine_name(machine_id), "source": source})
         if factory_url:
             payload["factory_offline"] = True
-        payload["synced_at"] = _latest_synced_at(root, snap_dir, prefer_snapshot=bool(factory_url))
+        payload["synced_at"] = cached_synced_at(prefer_snapshot=bool(factory_url))
         payload["server"] = _server_ip()
+        with cache_lock:
+            report_cache[cache_key] = (time.monotonic() + cache_ttl, db_path, mtime_ns, payload)
         return payload
 
     return app

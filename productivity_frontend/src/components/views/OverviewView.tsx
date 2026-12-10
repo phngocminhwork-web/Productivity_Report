@@ -411,7 +411,7 @@ export function OverviewView({
         {liveEntries.map(({ machine, data: mData, isLoading }) => {
           const selected = machine.id === activeMachine;
           const marking = machine.process === "marking" || isMarkingMachine(mData);
-          const hasPairs = !marking && machine.id !== "EM_02";
+          const hasPairs = !marking;
           const summary = mData ? summarizeRange(mData, startDate, endDate) : null;
           const util = Math.min(Math.max(summary?.utilPct || 0, 0), 100);
           const lowUtil = Boolean(summary && !isLoading && summary.utilPct < LOW_UTIL_THRESHOLD);

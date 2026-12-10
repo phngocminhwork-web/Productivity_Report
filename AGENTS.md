@@ -3,12 +3,13 @@
 ## Mục tiêu
 - Duy trì Productivity Report cho các nhóm máy `Cắt` (`EM_01`–`EM_10`, `ATOM_01`–`ATOM_13`), `Auto Marking` (`AM_01`–`AM_03`), và `Laser Punching` (`LP_01`–`LP_05`) tại `http://127.0.0.1:8765/` và Vercel `https://productivity-report-chi.vercel.app/`.
 - Nguồn dữ liệu ưu tiên các file SQLite `.db` trong `EM_DATA_ROOT` (`EM_02.db`, `EM_06.db`, `EM_07.db`, `Auto Marking 02.db`, `Auto Marking 03.db`) đọc read-only (`?mode=ro`); fallback về WorkLog `.dat` hoặc JSON tĩnh (`productivity_web/data/auto_marking_*.json`).
-- Máy `EM_02` dùng `worklog_analysis/awc_to_db.py` chuyển đổi hoặc đọc trực tiếp `MachineInfo.db` (`done_info` + `cuttime_info`, fallback `cut_s = done_usedseconds * max(done_cnt, 1)`, `feed_mm = 0.0`) sang schema `cycles` (`pieces = done_cnt * layer`, lấy `part_name` làm `model`); không quy đổi `pairs` (`PAIR_THRESHOLDS["EM_02"] = 0`).
+- Các máy `EM_*` (trừ `EM_06`, `EM_07`) dùng `worklog_analysis/awc_to_db.py` đọc trực tiếp `MachineInfo.db` (`done_info` + `cuttime_info`, gồm cả phiên `cuttime_info` chưa khớp `done_info` dạng `AWC-CUT` với `pieces = 0`, fallback `cut_s = done_usedseconds * max(done_cnt, 1)`, `feed_mm = 0.0`) sang schema `cycles` (`pieces = done_cnt * layer`, lấy `part_name` làm `model`); tất cả máy `Cắt` (gồm `EM_02`) đều quy đổi `pairs`.
+- Client PC sync: `scripts/ClientFileSync.bat` và `scripts/client_sync/Sync_EM_01.bat`..`Sync_EM_10.bat` tạo Scheduled Task chạy ẩn mỗi phút (highest privilege, trigger at logon) copy `C:\TroCutCAD\AWCPrograms\MachineInfo.db` sang `\\192.168.43.90\Server_Data\EM_01.db`..`EM_10.db`.
 - Giao diện chính là Next.js static export (`productivity_frontend/` → `productivity_frontend/out/`, đồng bộ `index.html` và `_next/` ra thư mục gốc cho Vercel; `productivity_web/static/` là fallback khi không có `out/`).
 
 ## Factory Server & Proxy
 - Trên máy factory server (`192.168.43.90` / `LEAN20`), Scheduled Task `FactoryAPIServer-ProductivityReport` tự chạy lúc đăng nhập: `uvicorn` trên `127.0.0.1:8765` (`EM_DATA_ROOT=C:\Users\LEAN20\Documents\EM_Data\Server_Data`) + Cloudflare Quick Tunnel + cập nhật upstream vào Cloudflare Worker `factory-api` (`https://factory-api.phngocminh-work.workers.dev`).
-- Vercel đọc live qua `FACTORY_API_URL` + `FACTORY_API_KEY` (proxy mode trong `productivity_web/app.py`, giữ `User-Agent` trình duyệt để tránh Cloudflare 403; `FACTORY_API_TIMEOUT=4`, `FACTORY_OFFLINE_COOLDOWN=15`).
+- Vercel đọc live qua `FACTORY_API_URL` + `FACTORY_API_KEY` (proxy mode trong `productivity_web/app.py`, giữ `User-Agent` trình duyệt để tránh Cloudflare 403; `FACTORY_API_TIMEOUT=4`, `FACTORY_OFFLINE_COOLDOWN=15`); `app.py` bật `GZipMiddleware(minimum_size=1024)` và cache in-memory TTL 30s (`machines`, `synced_at`, `report`) theo `mtime_ns` của `.db`.
 - Khi Factory Server offline, proxy mode fallback về snapshot nén trong `productivity_web/data/snapshots/` (`machines.json` + `<MACHINE_ID>.json.gz`, ưu tiên `synced_at` từ `machines.json`) trước khi fallback về `.db`/`auto_marking_*.json` cũ; đồng bộ snapshot từ `LEAN20` qua `scripts/sync_static_snapshot.py` và `scripts/sync_static_snapshot.ps1 -Push`.
 - Lưu ý trên máy `192.168.43.90`: cổng `8765` do Factory API Server giữ; không chạy thêm instance local cùng cổng.
 
@@ -28,7 +29,7 @@
 - Khi chọn filter `3 ca` (`full`), giao diện web thể hiện theo 3 ca (`shifts_3`): `Ca 1 06:00–14:00`, `Ca 2 14:00–22:00`, `Ca 3 22:00–06:00`; khi chọn `2 ca` (`two_shifts`), thể hiện theo 2 ca `Ngày 07:10–19:10` / `Đêm 19:10–07:10` (giữ nguyên `SHIFTS` Ngày/Đêm cho báo cáo HTML/Excel tĩnh).
 - Giao diện `productivity_frontend`:
   - 4 tab điều hướng: `Tổng quan` (`overview`, chỉ hiện card các máy đang kết nối, ẩn `FilterDeck`/`MachineDeck`, có 4 KPI tổng hợp + 2 biểu đồ Recharts hiệu suất theo máy & giờ chạy theo máy) → `Sản lượng` (`daily`, biểu đồ cột kèm đường nối xu hướng) → `Dừng máy` (`stop`) → `Sản phẩm` (`model`).
-  - Tất cả biểu đồ cột dùng `cursor={false}` và hiệu ứng hover `chartActiveBarProps()` (viền + glow dịu trùng màu cột); ẩn quy đổi `Đôi` cho `EM_02` qua `showsPairs()`.
+  - Tất cả biểu đồ cột dùng `cursor={false}` và hiệu ứng hover `chartActiveBarProps()` (viền + glow dịu trùng màu cột); hiển thị quy đổi `Đôi` cho tất cả máy `Cắt` (gồm `EM_02`) qua `showsPairs()`.
   - Hỗ trợ ẩn/hiện sidebar desktop (`#sidebarHideBtn` / `#sidebarShowBtn`), chuyển ngôn ngữ `VI/EN` (`#langToggle`), và Light/Dark mode (`#themeToggle`).
   - `#apiChip` hiển thị thời điểm cập nhật gần nhất (`HH:mm dd-mm`, tooltip đầy đủ `synced_at`), auto-refresh 60s (`refetchInterval: 60_000`), và giữ hiển thị khi ẩn sidebar; `#serverHost` hiển thị địa chỉ server.
   - Ngày hiển thị theo định dạng `dd-mm-yyyy` / `dd-mm` (giữ `YYYY-MM-DD` cho API query, `<input type="date">`, và CSV export).

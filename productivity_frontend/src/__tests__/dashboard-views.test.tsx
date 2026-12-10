@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OverviewView } from "@/components/views/OverviewView";
 import { DowntimeView } from "@/components/views/DowntimeView";
+import { DailyHourlyView } from "@/components/views/DailyHourlyView";
 import { ApiStatusChip, Sidebar } from "@/components/layout/Sidebar";
 import { FilterDeck } from "@/components/layout/FilterDeck";
 import { MachineDeck } from "@/components/layout/MachineDeck";
@@ -175,7 +176,7 @@ describe("Dashboard views", () => {
     render(
       <DowntimeView
         data={sampleCutting}
-        hourDay="2026-11-02"
+        stopDay="2026-11-02"
         gapScope="day"
         onSelectDay={() => {}}
         onSelectRange={() => {}}
@@ -403,5 +404,70 @@ describe("Dashboard views", () => {
     const emBtn = document.querySelector('[data-machine="EM_06"]')!;
     const atomBtn = document.querySelector('[data-machine="ATOM_01"]')!;
     expect(emBtn.parentElement).not.toBe(atomBtn.parentElement);
+  });
+
+  it("aggregates Hourly Breakdown across filtered days without #hourDay selector", () => {
+    const multiDay: ReportPayload = {
+      ...sampleCutting,
+      daily_hours: {
+        "2026-11-01": [
+          {
+            hour: 8,
+            cycles: 4,
+            pieces: 100,
+            pairs: 50,
+            cut_h: 1.5,
+            first: "08:05:00",
+            last: "08:50:00",
+            models: [{ model: "MODEL A", cycles: 4, pieces: 100 }],
+          },
+        ],
+        "2026-11-02": [
+          {
+            hour: 8,
+            cycles: 6,
+            pieces: 150,
+            pairs: 75,
+            cut_h: 2.0,
+            first: "08:01:00",
+            last: "08:59:00",
+            models: [{ model: "MODEL A", cycles: 6, pieces: 150 }],
+          },
+        ],
+      },
+    };
+    render(<DailyHourlyView data={multiDay} workingShifts={[]} />);
+    expect(document.getElementById("hourDay")).not.toBeInTheDocument();
+    expect(screen.getByText("MODEL A (250)")).toBeInTheDocument();
+  });
+
+  it("collapses daily shift subrows by default and aligns EM_02 subrow columns with headers", () => {
+    const em02: ReportPayload = {
+      ...sampleCutting,
+      machine: { id: "EM_02", name: "EM 02", source: "EM_02", process: "cutting", pair_threshold: 0 },
+      daily_shifts_3: {
+        "2026-11-02": [
+          {
+            shift: "Ca 1 06:00-14:00",
+            first: "07:15",
+            last: "13:55",
+            cycles: 50,
+            pieces: 310,
+            pairs: 0,
+            cut_h: 5.2,
+            cut_util_pct: 40.5,
+            pairs_per_cut_h: 0,
+          },
+        ],
+      },
+    };
+    render(<DailyHourlyView data={em02} workingShifts={[]} />);
+    expect(screen.queryByText(/Ca 1 06:00-14:00/)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("Ẩn/hiện ca ngày 2026-11-02"));
+    const subCell = screen.getByText(/Ca 1 06:00-14:00/);
+    const subRow = subCell.closest("tr")!;
+    const table = subRow.closest("table")!;
+    expect(subRow.querySelectorAll("td").length).toBe(table.querySelectorAll("thead th").length);
   });
 });

@@ -42,7 +42,7 @@ function DashboardContent() {
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [windowKey, setWindowKey] = useState<WindowKey>("full");
-  const [hourDay, setHourDay] = useState("");
+  const [stopDay, setStopDay] = useState("");
   const [gapScope, setGapScope] = useState<"day" | "range">("range");
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
@@ -98,7 +98,7 @@ function DashboardContent() {
 
   const handleSelectMachine = (nextMachine: string) => {
     setMachine(nextMachine);
-    setHourDay("");
+    setStopDay("");
     setGapScope("range");
   };
 
@@ -107,8 +107,8 @@ function DashboardContent() {
     setGapScope("range");
   };
 
-  const handleSelectDay = (day: string) => {
-    setHourDay(day);
+  const handleSelectStopDay = (day: string) => {
+    setStopDay(day);
     setGapScope("day");
   };
 
@@ -305,16 +305,14 @@ function DashboardContent() {
                       <DailyHourlyView
                         data={data}
                         workingShifts={shiftsCsvQuery.data ?? []}
-                        hourDay={hourDay}
-                        onSelectDay={handleSelectDay}
                       />
                     ) : null}
                     {activeView === "stop" ? (
                       <DowntimeView
                         data={data}
-                        hourDay={hourDay}
+                        stopDay={stopDay}
                         gapScope={gapScope}
-                        onSelectDay={handleSelectDay}
+                        onSelectDay={handleSelectStopDay}
                         onSelectRange={() => setGapScope("range")}
                       />
                     ) : null}

@@ -1,4 +1,4 @@
-const state = { machines: [], data: null, hourDay: '', gapScope: 'day', view: 'overview', workingShifts: [], collapsedDays: new Set(), autoRefresh: true };
+const state = { machines: [], data: null, stopDay: '', gapScope: 'day', view: 'overview', workingShifts: [], collapsedDays: new Set(), autoRefresh: true };
 const WINDOW_META = {
   full: { label: '3 ca', range: '07:10→07:10' },
   two_shifts: { label: '2 ca', range: '07:10–19:10 · 19:10–07:10' },
@@ -296,16 +296,12 @@ function shiftRangeNote(payload = state.data) {
   return 'Ca 1 07:00–14:00 · Ca 2 14:00–22:00 · Ca 3 22:00–07:00';
 }
 
-function selectHourDay(day) {
-  if (!day || (state.hourDay === day && state.gapScope === 'day')) return;
+function selectStopDay(day) {
+  if (!day || (state.stopDay === day && state.gapScope === 'day')) return;
   state.gapScope = 'day';
-  state.hourDay = day;
-  if (el('hourDay')) el('hourDay').value = day;
+  state.stopDay = day;
   if (el('stopDay')) el('stopDay').value = day;
-  document.querySelectorAll('#dailyPanel tr.daily-row[data-day]').forEach(row => {
-    row.classList.toggle('is-selected', row.dataset.day === day);
-  });
-  renderDayViews();
+  renderGapTable();
 }
 
 function toggleDayShifts(day, button) {
@@ -336,14 +332,14 @@ function dailyPanel(payload) {
   const daily = payload.daily || [];
   const days = Object.keys(payload.daily_hours || {}).sort().reverse();
   const shiftMap = dailyShiftMap(payload);
-  state.hourDay = days.includes(state.hourDay) ? state.hourDay : (days[0] || '');
+  state.stopDay = days.includes(state.stopDay) ? state.stopDay : (days[0] || '');
   const rows = [...daily].sort((a, b) => b.date.localeCompare(a.date)).flatMap(row => {
     const shifts = shiftMap[row.date] || [];
     const expanded = !state.collapsedDays.has(row.date);
     const toggle = shifts.length
       ? `<button type="button" class="row-toggle" data-toggle-day="${esc(row.date)}" aria-expanded="${expanded}" aria-label="Ẩn/hiện ca ngày ${esc(row.date)}">${expanded ? '▾' : '▸'}</button>`
       : '';
-    const mainRow = `<tr data-day="${esc(row.date)}" class="daily-row${row.date === state.hourDay ? ' is-selected' : ''}"><td>${toggle}${esc(formatDate(row.date))}</td><td>${esc(row.weekday)}</td>${dailyMetricCells(row, marking)}</tr>`;
+    const mainRow = `<tr data-day="${esc(row.date)}" class="daily-row"><td>${toggle}${esc(formatDate(row.date))}</td><td>${esc(row.weekday)}</td>${dailyMetricCells(row, marking)}</tr>`;
     const subRows = shifts.map(shift => `<tr data-day="${esc(row.date)}" data-parent="${esc(row.date)}" class="daily-subrow"${expanded ? '' : ' hidden'}><td>↳ ${esc(shift.shift)}</td><td></td>${dailyMetricCells(shift, marking)}</tr>`);
     return [mainRow, ...subRows];
   });
@@ -352,9 +348,8 @@ function dailyPanel(payload) {
   const chart = chartCaption('Chi tiết theo ngày', chartMeta(recent, 'pieces')) + barChart(sorted, 'pieces', { variant: 'cool', title: 'Chi tiết theo ngày', label: row => formatShortDate(row.date), labelMode: 'date', limit: 14, order: 'recent' });
   const headers = marking ? ['Ngày', 'Thứ', 'First–Last', 'Lượt phun', 'Sản phẩm', 'Giờ phun', 'Util'] : ['Ngày', 'Thứ', 'First–Last', 'Lượt cắt', 'Chi tiết', 'Pairs', 'Cắt h', 'Util', 'Pairs/h'];
   const hourlyNote = marking ? 'Theo giờ và sản phẩm' : 'Theo giờ và mã hàng';
-  const picker = `<label><select id="hourDay" class="day-select" aria-label="Chọn ngày">${days.map(day => `<option value="${esc(day)}"${day === state.hourDay ? ' selected' : ''}>${esc(day)}</option>`).join('')}</select></label>`;
   const hourlySection = days.length
-    ? `<section id="hourPanel" class="panel-section"><div class="section-bar"><h4>Chi tiết theo giờ · ${esc(hourlyNote)}</h4>${picker}</div><div id="hourTable"></div></section>`
+    ? `<section id="hourPanel" class="panel-section"><div class="section-bar"><h4>Chi tiết theo giờ · ${esc(hourlyNote)}</h4></div><div id="hourTable"></div></section>`
     : `<section id="hourPanel" class="panel-section"><p class="empty">Chưa có dữ liệu theo giờ.</p></section>`;
   return panel('Dữ liệu ngày & giờ', `Toàn kỳ · ${shiftRangeNote(payload)}`, chart + table(headers, rows, 'Dữ liệu ngày') + hourlySection, 'dailyPanel');
 }
@@ -397,7 +392,33 @@ function renderHourTable() {
   const target = el('hourTable');
   const marking = isMarking();
   if (!target || !state.data) return;
-  const raw = state.data.daily_hours[state.hourDay] || [];
+  const byHour = new Map();
+  Object.values(state.data.daily_hours || {}).forEach(dayRows => {
+    dayRows.forEach(row => {
+      let acc = byHour.get(row.hour);
+      if (!acc) {
+        acc = { hour: row.hour, cycles: 0, pieces: 0, pairs: 0, cut_h: 0, first: row.first, last: row.last, modelMap: new Map() };
+        byHour.set(row.hour, acc);
+      }
+      acc.cycles += row.cycles;
+      acc.pieces += row.pieces;
+      acc.pairs = Math.round((acc.pairs + row.pairs) * 10) / 10;
+      acc.cut_h = Math.round((acc.cut_h + row.cut_h) * 100) / 100;
+      if (row.first && (!acc.first || row.first < acc.first)) acc.first = row.first;
+      if (row.last && (!acc.last || row.last > acc.last)) acc.last = row.last;
+      (row.models || []).forEach(m => {
+        const prev = acc.modelMap.get(m.model);
+        if (prev) { prev.cycles += m.cycles; prev.pieces += m.pieces; }
+        else acc.modelMap.set(m.model, { ...m });
+      });
+    });
+  });
+  const raw = [...byHour.values()]
+    .sort((a, b) => ((a.hour - 7 + 24) % 24) - ((b.hour - 7 + 24) % 24))
+    .map(({ modelMap, ...rest }) => ({
+      ...rest,
+      models: [...modelMap.values()].sort((a, b) => b.pieces - a.pieces).slice(0, 2),
+    }));
   const rows = raw.map(row => {
     const models = row.models.length
       ? row.models.map(model => `${esc(model.model)} (${fmt(model.pieces)})`).join('<br>')
@@ -408,7 +429,11 @@ function renderHourTable() {
     const shiftName = workingShiftName(row.hour);
     return { ...row, shiftName, shiftClass: shiftBarClass(shiftName) };
   });
-  const chart = chartCaption(`Chi tiết theo giờ, ${formatDate(state.hourDay)}`, chartMeta(source, 'pieces'))
+  const period = state.data.period || {};
+  const rangeLabel = period.first_day && period.last_day
+    ? (period.first_day === period.last_day ? formatDate(period.first_day) : `${formatDate(period.first_day)} → ${formatDate(period.last_day)}`)
+    : '';
+  const chart = chartCaption(rangeLabel ? `Chi tiết theo giờ, ${rangeLabel}` : 'Chi tiết theo giờ', chartMeta(source, 'pieces'))
     + (source.length ? hourShiftLegend() : '')
     + barChart(source, 'pieces', {
       variant: 'hour',
@@ -430,7 +455,7 @@ function renderGapTable() {
   const useRange = state.gapScope === 'range';
   const gaps = useRange
     ? Object.values(state.data.gaps_by_day || {}).flat().sort((a, b) => String(b.start_at || '').localeCompare(String(a.start_at || '')))
-    : ((state.data.gaps_by_day || {})[state.hourDay] || []);
+    : ((state.data.gaps_by_day || {})[state.stopDay] || []);
   const rows = gaps.map(row => `<tr><td class="num">${esc(formatDateTime(row.start_at))}</td><td class="num">${esc(formatDateTime(row.end_at))}</td><td class="num">${formatDuration(row.seconds)}</td><td>${esc(row.prev_model)}</td><td>${esc(row.next_model)}</td><td>${row.changeover ? `<span class="tag change">${marking ? 'Đổi sản phẩm' : 'Đổi mã'}</span>` : `<span class="tag">${marking ? 'Cùng sản phẩm' : 'Cùng mã'}</span>`}</td></tr>`);
   const totalSeconds = gaps.reduce((sum, row) => sum + (Number(row.seconds) || 0), 0);
   const changeovers = gaps.filter(row => row.changeover).length;
@@ -450,7 +475,7 @@ function renderGapTable() {
   });
   const scopeLabel = useRange && period.first_day !== period.last_day
     ? `${formatDate(period.first_day)} → ${formatDate(period.last_day)}`
-    : formatDate(useRange ? (period.first_day || state.hourDay) : state.hourDay);
+    : formatDate(useRange ? (period.first_day || state.stopDay) : state.stopDay);
   const chart = gaps.length
     ? chartCaption(`Dừng máy, ${scopeLabel}`, detail) + hbarChart(chartData, { title: 'Thời gian dừng', unit: 'phút' })
     : `<p class="empty">${useRange ? 'Không có lần dừng ≥ 3 phút trong khoảng ngày đã lọc.' : 'Không có lần dừng ≥ 3 phút trong ngày này.'}</p>`;
@@ -494,7 +519,7 @@ function modelsPanel(models) {
 
 function stopPanel(payload) {
   const days = Object.keys(payload?.daily_hours || {}).sort().reverse();
-  const selected = state.gapScope === 'range' ? '' : state.hourDay;
+  const selected = state.gapScope === 'range' ? '' : state.stopDay;
   const picker = days.length
     ? `<div class="section-bar"><h4>Lọc theo ngày</h4><label><select id="stopDay" class="day-select" aria-label="Chọn ngày dừng máy"><option value=""${selected === '' ? ' selected' : ''}>Tất cả ngày (${days.length})</option>${days.map(day => `<option value="${esc(day)}"${day === selected ? ' selected' : ''}>${esc(day)}</option>`).join('')}</select></label></div>`
     : '';
@@ -594,24 +619,20 @@ function renderReport(payload) {
   setText('sideModelPct', `${fmtPct(topModel.share_pct)}, ${fmt(topModel.pieces)} ${marking ? 'sản phẩm' : 'chi tiết'}`);
   renderDayViews();
   setupNav();
-  el('hourDay')?.addEventListener('change', event => selectHourDay(event.target.value));
   el('stopDay')?.addEventListener('change', event => {
     if (!event.target.value) {
       state.gapScope = 'range';
       renderGapTable();
       return;
     }
-    selectHourDay(event.target.value);
+    selectStopDay(event.target.value);
   });
   el('dailyPanel')?.addEventListener('click', event => {
     const toggle = event.target.closest('[data-toggle-day]');
     if (toggle) {
       event.stopPropagation();
       toggleDayShifts(toggle.dataset.toggleDay, toggle);
-      return;
     }
-    const row = event.target.closest('tr[data-day]');
-    if (row) selectHourDay(row.dataset.day);
   });
 }
 

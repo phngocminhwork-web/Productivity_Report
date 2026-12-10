@@ -37,13 +37,10 @@ import type {
   ReportPayload,
   WorkingShiftRow,
 } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
 
 interface DailyHourlyViewProps {
   data: ReportPayload;
   workingShifts: WorkingShiftRow[];
-  hourDay: string;
-  onSelectDay: (day: string) => void;
 }
 
 function shiftColor(shiftName: string): string {
@@ -55,19 +52,11 @@ function shiftColor(shiftName: string): string {
 export function DailyHourlyView({
   data,
   workingShifts,
-  hourDay,
-  onSelectDay,
 }: DailyHourlyViewProps) {
   const { lang, t } = useLang();
   const marking = isMarkingMachine(data);
   const hasPairs = showsPairs(data);
-  const [collapsedDays, setCollapsedDays] = useState<Set<string>>(() => new Set());
-
-  const days = useMemo(
-    () => Object.keys(data.daily_hours || {}).sort().reverse(),
-    [data.daily_hours],
-  );
-  const activeDay = days.includes(hourDay) ? hourDay : (days[0] ?? "");
+  const [expandedDays, setExpandedDays] = useState<Set<string>>(() => new Set());
 
   const recentDaily = useMemo(
     () =>
@@ -89,8 +78,8 @@ export function DailyHourlyView({
     return {};
   }, [data]);
 
-  const toggleCollapse = (day: string) => {
-    setCollapsedDays((prev) => {
+  const toggleExpand = (day: string) => {
+    setExpandedDays((prev) => {
       const next = new Set(prev);
       if (next.has(day)) next.delete(day);
       else next.add(day);
@@ -105,7 +94,7 @@ export function DailyHourlyView({
         header: t("Ngày", "Date"),
         cell: ({ row }) => {
           const shifts = dailyShiftMap[row.original.date] || [];
-          const expanded = !collapsedDays.has(row.original.date);
+          const expanded = expandedDays.has(row.original.date);
           return (
             <div className="flex items-center gap-1.5 font-mono">
               {shifts.length > 0 ? (
@@ -113,7 +102,7 @@ export function DailyHourlyView({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    toggleCollapse(row.original.date);
+                    toggleExpand(row.original.date);
                   }}
                   aria-expanded={expanded}
                   aria-label={`Ẩn/hiện ca ngày ${row.original.date}`}
@@ -184,21 +173,60 @@ export function DailyHourlyView({
       });
     }
     return cols;
-  }, [collapsedDays, dailyShiftMap, hasPairs, marking, t]);
+  }, [dailyShiftMap, expandedDays, hasPairs, marking, t]);
 
-  const hourlyRows = useMemo(
-    () =>
-      (data.daily_hours[activeDay] || []).map((row) => {
-        const shiftName = workingShiftName(row.hour, data);
+  const hourlyRows = useMemo(() => {
+    const byHour = new Map<
+      number,
+      DailyHourRow & { modelMap: Map<string, { model: string; cycles: number; pieces: number }> }
+    >();
+    for (const dayRows of Object.values(data.daily_hours || {})) {
+      for (const row of dayRows) {
+        let acc = byHour.get(row.hour);
+        if (!acc) {
+          acc = {
+            hour: row.hour,
+            cycles: 0,
+            pieces: 0,
+            pairs: 0,
+            cut_h: 0,
+            first: row.first,
+            last: row.last,
+            models: [],
+            modelMap: new Map(),
+          };
+          byHour.set(row.hour, acc);
+        }
+        acc.cycles += row.cycles;
+        acc.pieces += row.pieces;
+        acc.pairs = Math.round((acc.pairs + row.pairs) * 10) / 10;
+        acc.cut_h = Math.round((acc.cut_h + row.cut_h) * 100) / 100;
+        if (row.first && (!acc.first || row.first < acc.first)) acc.first = row.first;
+        if (row.last && (!acc.last || row.last > acc.last)) acc.last = row.last;
+        for (const m of row.models || []) {
+          const prev = acc.modelMap.get(m.model);
+          if (prev) {
+            prev.cycles += m.cycles;
+            prev.pieces += m.pieces;
+          } else {
+            acc.modelMap.set(m.model, { ...m });
+          }
+        }
+      }
+    }
+    return [...byHour.values()]
+      .sort((a, b) => ((a.hour - 7 + 24) % 24) - ((b.hour - 7 + 24) % 24))
+      .map(({ modelMap, ...rest }) => {
+        const shiftName = workingShiftName(rest.hour, data);
         return {
-          ...row,
-          hourLabel: `${String(row.hour).padStart(2, "0")}h`,
+          ...rest,
+          models: [...modelMap.values()].sort((a, b) => b.pieces - a.pieces).slice(0, 2),
+          hourLabel: `${String(rest.hour).padStart(2, "0")}h`,
           shiftName,
           fill: shiftColor(shiftName),
         };
-      }),
-    [activeDay, data],
-  );
+      });
+  }, [data]);
 
   const hourlyColumns = useMemo<
     ColumnDef<DailyHourRow & { shiftName: string }, unknown>[]
@@ -387,13 +415,9 @@ export function DailyHourlyView({
             columns={dailyColumns}
             data={sortedDailyDesc}
             ariaLabel="Dữ liệu ngày"
-            onRowClick={(row) => onSelectDay(row.date)}
-            getRowClassName={(row) =>
-              cn(row.date === activeDay && "bg-[#eff6ff] font-medium")
-            }
             renderSubRows={(row) => {
               const shifts = dailyShiftMap[row.date] || [];
-              if (!shifts.length || collapsedDays.has(row.date)) return null;
+              if (!shifts.length || !expandedDays.has(row.date)) return null;
               return shifts.map((s) => (
                 <tr
                   key={`${row.date}-${s.shift}`}
@@ -410,7 +434,7 @@ export function DailyHourlyView({
                   <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
                     {fmt(s.pieces)}
                   </td>
-                  {!marking ? (
+                  {hasPairs ? (
                     <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
                       {fmt(s.pairs, 1)}
                     </td>
@@ -421,7 +445,7 @@ export function DailyHourlyView({
                   <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
                     {fmtPct(s.cut_util_pct ?? null)}
                   </td>
-                  {!marking ? (
+                  {hasPairs ? (
                     <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
                       {fmt(s.pairs_per_cut_h, 1)}
                     </td>
@@ -439,21 +463,6 @@ export function DailyHourlyView({
                   ? t("Theo giờ và sản phẩm", "By hour & product")
                   : t("Theo giờ và mã hàng", "By hour & model")}
               </h4>
-              {days.length > 0 ? (
-                <select
-                  id="hourDay"
-                  aria-label={t("Chọn ngày", "Select date")}
-                  value={activeDay}
-                  onChange={(e) => onSelectDay(e.target.value)}
-                  className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2.5 text-xs font-mono text-[#0f172a] focus:border-[#1e40af] focus:outline-none"
-                >
-                  {days.map((day) => (
-                    <option key={day} value={day}>
-                      {formatDate(day)}
-                    </option>
-                  ))}
-                </select>
-              ) : null}
             </div>
 
             {hourlyRows.length > 0 ? (

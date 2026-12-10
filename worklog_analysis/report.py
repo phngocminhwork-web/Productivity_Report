@@ -254,7 +254,7 @@ def build_report_data(
             for row in rows
         ]
 
-    return {
+    result = {
         "machine": {"id": machine, "pair_threshold": summary["pair_threshold"]},
         "period": {
             "start": summary.get("start_date"),
@@ -333,6 +333,7 @@ def build_report_data(
             for day, gaps in data["gaps_by_day"].items()
         },
     }
+    return result
 
 
 def write_json(data: dict, path: Path) -> None:

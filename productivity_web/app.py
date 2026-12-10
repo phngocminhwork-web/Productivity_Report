@@ -403,7 +403,7 @@ def _has_table(db_path: Path, table_name: str = "cycles") -> bool:
 def _find_db(root: Path, machine_id: str) -> Path | None:
     for name in (f"{machine_id}.db", f"{machine_id.replace('_', '')}.db"):
         candidate = root / name
-        if candidate.is_file() and _has_table(candidate, "cycles"):
+        if candidate.is_file() and (_has_table(candidate, "cycles") or _has_table(candidate, "done_info")):
             return candidate
     return None
 

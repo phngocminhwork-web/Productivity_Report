@@ -190,6 +190,16 @@ def _absolute_second(file_day: str, second: int | float) -> float:
     return date.fromisoformat(file_day).toordinal() * 86400 + second
 
 
+def _with_pairs(cycles: list[Cycle], threshold: int = PAIR_THRESHOLD) -> list[Cycle]:
+    if threshold <= 0:
+        return [replace(cycle, pairs=0.0) for cycle in cycles]
+    day_pieces: dict[str, float] = defaultdict(float)
+    for cycle in cycles:
+        day_pieces[cycle.day] += cycle.pieces
+    divisors = {day: pair_divisor(pieces, threshold) for day, pieces in day_pieces.items()}
+    return [replace(cycle, pairs=cycle.pieces / divisors[cycle.day]) for cycle in cycles]
+
+
 def load_cycles(worklog_dir: Path, threshold: int = PAIR_THRESHOLD) -> list[Cycle]:
     cycles: list[Cycle] = []
     for path in sorted(worklog_dir.rglob("*.dat")):
@@ -248,13 +258,7 @@ def load_cycles(worklog_dir: Path, threshold: int = PAIR_THRESHOLD) -> list[Cycl
                     flags=tuple(flags),
                 )
             )
-    if threshold <= 0:
-        return [replace(cycle, pairs=0.0) for cycle in cycles]
-    day_pieces: dict[str, float] = defaultdict(float)
-    for cycle in cycles:
-        day_pieces[cycle.day] += cycle.pieces
-    divisors = {day: pair_divisor(pieces, threshold) for day, pieces in day_pieces.items()}
-    return [replace(cycle, pairs=cycle.pieces / divisors[cycle.day]) for cycle in cycles]
+    return _with_pairs(cycles, threshold)
 
 
 def load_cycles_db(db_path: Path, threshold: int = PAIR_THRESHOLD, machine: str | None = None) -> list[Cycle]:
@@ -266,10 +270,18 @@ def load_cycles_db(db_path: Path, threshold: int = PAIR_THRESHOLD, machine: str 
     else:
         query += " ORDER BY file_day, seq"
     try:
-        con = sqlite3.connect(f"{Path(db_path).as_uri()}?mode=ro", uri=True, timeout=5.0)
+        con = sqlite3.connect(f"{Path(db_path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)
     except sqlite3.OperationalError:
         con = sqlite3.connect(db_path, timeout=5.0)
     try:
+        tables = {
+            row[0]
+            for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        }
+        if "cycles" not in tables and "done_info" in tables:
+            from .awc_to_db import load_awc_cycles
+
+            return load_awc_cycles(Path(db_path), threshold=threshold, machine=machine or "EM_02")
         con.row_factory = sqlite3.Row
         rows = con.execute(query, params).fetchall()
     finally:
@@ -301,13 +313,7 @@ def load_cycles_db(db_path: Path, threshold: int = PAIR_THRESHOLD, machine: str 
                 flags=flags,
             )
         )
-    if threshold <= 0:
-        return [replace(cycle, pairs=0.0) for cycle in cycles]
-    day_pieces: dict[str, float] = defaultdict(float)
-    for cycle in cycles:
-        day_pieces[cycle.day] += cycle.pieces
-    divisors = {day: pair_divisor(pieces, threshold) for day, pieces in day_pieces.items()}
-    return [replace(cycle, pairs=cycle.pieces / divisors[cycle.day]) for cycle in cycles]
+    return _with_pairs(cycles, threshold)
 
 
 @dataclass

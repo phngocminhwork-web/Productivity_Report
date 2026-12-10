@@ -3,7 +3,7 @@
 ## Mục tiêu
 - Duy trì Productivity Report cho các nhóm máy `Cắt` (`EM_01`–`EM_10`, `ATOM_01`–`ATOM_13`), `Auto Marking` (`AM_01`–`AM_03`), và `Laser Punching` (`LP_01`–`LP_05`) tại `http://127.0.0.1:8765/` và Vercel `https://productivity-report-chi.vercel.app/`.
 - Nguồn dữ liệu ưu tiên các file SQLite `.db` trong `EM_DATA_ROOT` (`EM_02.db`, `EM_06.db`, `EM_07.db`, `Auto Marking 02.db`, `Auto Marking 03.db`) đọc read-only (`?mode=ro`); fallback về WorkLog `.dat` hoặc JSON tĩnh (`productivity_web/data/auto_marking_*.json`).
-- Máy `EM_02` dùng `worklog_analysis/awc_to_db.py` chuyển đổi `MachineInfo.db` (`done_info` + `cuttime_info`) sang schema `cycles` (`pieces = done_cnt * layer`, lấy `part_name` làm `model`); không quy đổi `pairs` (`PAIR_THRESHOLDS["EM_02"] = 0`).
+- Máy `EM_02` dùng `worklog_analysis/awc_to_db.py` chuyển đổi hoặc đọc trực tiếp `MachineInfo.db` (`done_info` + `cuttime_info`, fallback `cut_s = done_usedseconds * max(done_cnt, 1)`, `feed_mm = 0.0`) sang schema `cycles` (`pieces = done_cnt * layer`, lấy `part_name` làm `model`); không quy đổi `pairs` (`PAIR_THRESHOLDS["EM_02"] = 0`).
 - Giao diện chính là Next.js static export (`productivity_frontend/` → `productivity_frontend/out/`, đồng bộ `index.html` và `_next/` ra thư mục gốc cho Vercel; `productivity_web/static/` là fallback khi không có `out/`).
 
 ## Factory Server & Proxy
@@ -20,7 +20,7 @@
 - Ngày sản xuất tính `07:10 → 07:10`. Record `00:00–07:09` thuộc ngày trước đó.
 - `WorkTime` âm trong `(-86400, 0)` được cộng `86400`, flag vẫn giữ lại.
 - Ngưỡng đôi là `>650`; divisor theo tổng chi tiết của ngày sản xuất.
-- Panel Dừng máy dùng chung `state.hourDay` từ “Chi tiết theo giờ”, lọc gap `>= 3 phút`, hiển thị `start_at → end_at · duration`.
+- Panel Dừng máy dùng `state.stopDay` (`#stopDay`, hỗ trợ `Tất cả ngày`), lọc gap `>= 3 phút`, hiển thị `start_at → end_at · duration`; mục “Chi tiết theo giờ” tổng hợp theo bộ lọc ngày/phạm vi ở `FilterDeck`, không dùng dropdown ngày riêng.
 - Không thêm tính năng ngoài phạm vi yêu cầu; ưu tiên tận dụng helper/API có sẵn.
 - Khi xuất dữ liệu theo ca, dùng các cột `may`, `ngay`, `ca`, `thoi_gian_may_chay`, `thoi_gian_may_dung`, `san_luong_thuc_te`; `san_luong_thuc_te` là `WorkCount`, không thay bằng `pairs`.
 - Xuất dữ liệu theo ca (`bao_cao_ca.csv`): Ca 1 từ 07:00–14:00; Ca 2 từ 14:00–22:00; Ca 3 từ 22:00–07:00 hôm sau; `ngay` của ca 3 là ngày bắt đầu ca, không thay đổi ngày sản xuất `07:10 → 07:10`.
@@ -33,6 +33,7 @@
   - `#apiChip` hiển thị thời điểm cập nhật gần nhất (`HH:mm dd-mm`, tooltip đầy đủ `synced_at`), auto-refresh 60s (`refetchInterval: 60_000`), và giữ hiển thị khi ẩn sidebar; `#serverHost` hiển thị địa chỉ server.
   - Ngày hiển thị theo định dạng `dd-mm-yyyy` / `dd-mm` (giữ `YYYY-MM-DD` cho API query, `<input type="date">`, và CSV export).
   - Trong `MachineDeck`, nhóm `Cắt` hiển thị `EM` và `ATOM` thành 2 hàng riêng.
+  - Bảng `Sản lượng theo ngày & giờ` thu gọn các dòng ca mặc định (`expandedDays`) và căn cột ca theo `showsPairs()`.
 
 ## Lệnh verify
 - Python: `& ".\.venv\Scripts\python.exe" -m pytest worklog_analysis/tests productivity_web/tests -q` (hoặc `uv run --with pytest --with httpx --with-requirements requirements.txt python -m pytest worklog_analysis/tests productivity_web/tests -q`)
@@ -50,6 +51,6 @@
 ## Kiểm tra trước khi bàn giao
 - `pytest` xanh, `node --check` OK.
 - Browser QA: 0 console error, 0 failed request, desktop/mobile không overflow.
-- Đổi ngày ở “Chi tiết theo giờ” phải đổi cả bảng Dừng máy.
+- Mục “Chi tiết theo giờ” tổng hợp đúng theo bộ lọc ngày ở trên cùng; bảng Dừng máy lọc độc lập theo `#stopDay`.
 - Đổi “Phạm vi” (`3 ca` / `2 ca` / `Hành chính`) tự động cập nhật dữ liệu đúng khung giờ; khi chọn `3 ca` hiển thị theo `Ca 1 06:00–14:00`, `Ca 2 14:00–22:00`, `Ca 3 22:00–06:00`; khi chọn `2 ca` hiển thị theo `Ngày 07:10–19:10` / `Đêm 19:10–07:10`.
 - Giữ `.hallmark/compare.html` khi chạy Hallmark redesign; không xóa artifact so sánh.

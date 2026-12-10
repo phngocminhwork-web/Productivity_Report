@@ -67,3 +67,25 @@ def test_convert_awc_db_matches_cycles_schema_and_layers(tmp_path: Path):
     assert report["summary"]["pairs"] == 0.0
     assert report["days"]["2026-12-07"].pieces == 90
     assert report["days"]["2026-12-08"].pieces == 50
+
+
+def test_direct_awc_db_scales_unmatched_cut_time_and_zeros_feed(tmp_path: Path):
+    from worklog_analysis.report import build_report_data
+
+    src_db = tmp_path / "EM_02.db"
+    with sqlite3.connect(src_db) as con:
+        con.execute("CREATE TABLE cuttime_info (id INTEGER PRIMARY KEY, passSeconds INTEGER, startTime TEXT, info_date TEXT, is_send TEXT)")
+        con.execute(
+            "CREATE TABLE done_info (id INTEGER PRIMARY KEY, task_name TEXT, xingti_name TEXT, part_name TEXT, part_no TEXT, size TEXT, layer TEXT, done_cnt TEXT, done_usedseconds TEXT, done_cutedlength TEXT, done_badcnt TEXT, info_date TEXT, info_time TEXT, is_send TEXT)"
+        )
+        con.execute("INSERT INTO done_info VALUES (1, 'T1', 'a', 'TPU', '513', '10', '2', '100', '3', '9999', '0', '2026-12-09', '2026-12-09 09:00:00', '1')")
+        con.execute("INSERT INTO done_info VALUES (2, 'T1', 'a', 'TPU', '513', '10', '1', '20', '3', '9999', '0', '2026-12-09', '2026-12-09 20:00:00', '1')")
+
+    payload = build_report_data(tmp_path, machine="EM_02", db_path=src_db)
+    assert payload["kpis"]["pieces"] == 220
+    assert payload["kpis"]["feed_m"] == 0.0
+    # 100*3 + 20*3 = 360s = 0.1h when cuttime_info is empty
+    assert payload["kpis"]["cut_hours"] == 0.1
+
+    admin = build_report_data(tmp_path, machine="EM_02", window="admin", db_path=src_db)
+    assert admin["kpis"]["pieces"] == 200

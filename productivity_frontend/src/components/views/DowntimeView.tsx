@@ -20,7 +20,7 @@ import type { GapRow, ReportPayload } from "@/lib/schemas";
 
 interface DowntimeViewProps {
   data: ReportPayload;
-  hourDay: string;
+  stopDay: string;
   gapScope: "day" | "range";
   onSelectDay: (day: string) => void;
   onSelectRange: () => void;
@@ -28,7 +28,7 @@ interface DowntimeViewProps {
 
 export function DowntimeView({
   data,
-  hourDay,
+  stopDay,
   gapScope,
   onSelectDay,
   onSelectRange,
@@ -39,7 +39,7 @@ export function DowntimeView({
     () => Object.keys(data.daily_hours || {}).sort().reverse(),
     [data.daily_hours],
   );
-  const activeDay = days.includes(hourDay) ? hourDay : (days[0] ?? "");
+  const activeDay = days.includes(stopDay) ? stopDay : (days[0] ?? "");
   const useRange = gapScope === "range";
 
   const gaps = useMemo(() => {

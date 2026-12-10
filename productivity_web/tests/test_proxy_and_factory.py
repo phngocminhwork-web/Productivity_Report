@@ -245,3 +245,24 @@ def test_proxy_mode_serves_snapshot_with_filters_when_offline(tmp_path, monkeypa
     assert admin["period"]["window"] == "admin"
     assert admin["kpis"]["pieces"] == 30
     assert admin["kpis"]["pairs"] == 15.0
+
+
+def test_app_reads_raw_awc_em02_db_directly(tmp_path, monkeypatch):
+    monkeypatch.delenv("FACTORY_API_URL", raising=False)
+    monkeypatch.delenv("FACTORY_API_KEY", raising=False)
+    db_path = tmp_path / "EM_02.db"
+    con = sqlite3.connect(db_path)
+    con.execute("CREATE TABLE cuttime_info (id INTEGER PRIMARY KEY, passSeconds INTEGER, startTime TEXT, info_date TEXT, is_send TEXT)")
+    con.execute("CREATE TABLE done_info (id INTEGER PRIMARY KEY, task_name TEXT, xingti_name TEXT, part_name TEXT, part_no TEXT, size TEXT, layer TEXT, done_cnt TEXT, done_usedseconds TEXT, done_cutedlength TEXT, done_badcnt TEXT, info_date TEXT, info_time TEXT, is_send TEXT)")
+    con.execute("CREATE TABLE stop_info (id INTEGER PRIMARY KEY, nIndex INTEGER, passSeconds INTEGER, startTime TEXT, info_date TEXT, is_send TEXT)")
+    con.execute("INSERT INTO done_info VALUES (1, 'T1', 'a', 'TPU', '10', '9', '1', '40', '3', '100', '0', '2026-12-10', '2026-12-10 08:15:00', '1')")
+    con.execute("INSERT INTO stop_info VALUES (1, 10, 180, '2026-12-10 08:20:00', '2026-12-10', '1')")
+    con.commit()
+    con.close()
+
+    client = TestClient(create_app(tmp_path))
+    machines = {m["id"]: m for m in client.get("/api/machines").json()["items"]}
+    assert machines["EM_02"]["status"] == "live"
+
+    rep = client.get("/api/report", params={"machine": "EM_02"}).json()
+    assert rep["kpis"]["pieces"] == 40

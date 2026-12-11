@@ -518,6 +518,10 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 data = resp.read()
             offline_until = 0.0
             return data
+        except urllib.error.HTTPError as exc:
+            if exc.code != 404:
+                offline_until = time.monotonic() + offline_cooldown
+            raise
         except (urllib.error.URLError, TimeoutError, OSError):
             offline_until = time.monotonic() + offline_cooldown
             raise
@@ -537,6 +541,10 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         try:
             with urllib.request.urlopen(req, timeout=min(factory_timeout, 3.0)) as resp:
                 data = resp.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code != 404:
+                kv_offline_until = time.monotonic() + offline_cooldown
+            return None
         except (urllib.error.URLError, TimeoutError, OSError):
             kv_offline_until = time.monotonic() + offline_cooldown
             return None

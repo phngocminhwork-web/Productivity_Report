@@ -131,7 +131,7 @@ def main() -> int:
     result = sync_snapshots(args.data_root.resolve(), output_dir=args.output_dir.resolve())
     print(f"Synced {len(result['machines'])} machines at {result['synced_at']}: {', '.join(result['machines'])}")
     if args.upload:
-        if not args.api_key or not args.upload_url.strip("/"):
+        if not args.api_key or not args.upload_url.startswith(("http://", "https://")):
             print("Missing FACTORY_API_URL or FACTORY_API_KEY", file=sys.stderr)
             return 1
         try:

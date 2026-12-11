@@ -87,3 +87,42 @@ def test_upload_skips_unchanged_keys(tmp_path, monkeypatch):
     (tmp_path / "machines.json").write_text(json.dumps({"items": [], "synced_at": "b"}), encoding="utf-8")
     assert upload_snapshots(tmp_path, "https://factory.example.com/snapshot", "secret") == 0
     assert len(puts) == 2
+
+
+def test_kv_404_does_not_trigger_offline_cooldown(monkeypatch):
+    monkeypatch.setenv("FACTORY_API_URL", "https://factory.example.com")
+    monkeypatch.setenv("FACTORY_API_KEY", "secret")
+    report = {
+        "machine": {"id": "EM_06"},
+        "kpis": {"pieces": 4},
+        "daily": [{"date": "2026-12-10", "pieces": 4, "cycles": 4, "pairs": 0, "cut_h": 1, "window_h": 24}],
+        "daily_hours": {"2026-12-10": [{"hour": 8, "pieces": 4, "cycles": 4, "pairs": 0, "cut_h": 1, "first": "08:00:00", "last": "08:59:59"}]},
+        "synced_at": "2026-12-11T09:00:00+07:00",
+    }
+    kv = {"https://factory.example.com/snapshot/EM_06.json.gz": gzip.compress(json.dumps(report).encode())}
+
+    def fake_urlopen(req, timeout=None):
+        if req.full_url in kv:
+            return FakeResponse(kv[req.full_url])
+        if req.full_url.endswith("/snapshot/EM_01.json.gz"):
+            raise urllib.error.HTTPError(req.full_url, 404, "Not found", {}, None)
+        raise urllib.error.URLError("offline")
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    client = TestClient(create_app())
+
+    missing = client.get("/api/report", params={"machine": "EM_01"}).json()
+    assert missing["kpis"]["pieces"] == 0
+
+    found = client.get("/api/report", params={"machine": "EM_06"}).json()
+    assert found["snapshot_source"] == "kv"
+    assert found["kpis"]["pieces"] == 4
+
+
+def test_sync_main_upload_requires_http_url(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("FACTORY_API_URL", raising=False)
+    monkeypatch.setenv("FACTORY_API_KEY", "secret")
+    monkeypatch.setattr(sync, "sync_snapshots", lambda data_root, output_dir: {"machines": [], "synced_at": "t"})
+    monkeypatch.setattr("sys.argv", ["sync_static_snapshot.py", "--data-root", str(tmp_path), "--output-dir", str(tmp_path), "--upload"])
+    assert sync.main() == 1
+    assert "Missing FACTORY_API_URL or FACTORY_API_KEY" in capsys.readouterr().err

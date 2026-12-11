@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import shutil
 import sys
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -68,6 +71,49 @@ def sync_snapshots(
     return {"synced_at": synced_at, "machines": exported, "output_dir": str(output_dir)}
 
 
+def _payload_hash(path: Path) -> str:
+    raw = path.read_bytes()
+    if path.suffix == ".gz" or path.name == "machines.json":
+        payload = json.loads(gzip.decompress(raw) if path.suffix == ".gz" else raw)
+        payload.pop("synced_at", None)
+        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def upload_snapshots(output_dir: Path, upload_url: str, api_key: str) -> int:
+    manifest_path = output_dir / ".upload_manifest.json"
+    previous = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+    content_types = {
+        "machines.json": "application/json",
+        "bao_cao_ca.csv": "text/csv; charset=utf-8",
+    }
+    keys = sorted({p.name for p in output_dir.glob("*.json.gz")} | {"machines.json", "bao_cao_ca.csv"})
+    manifest: dict[str, str] = {}
+    uploaded = 0
+    for key in keys:
+        path = output_dir / key
+        if not path.is_file():
+            path = REPO_ROOT / key
+        if not path.is_file():
+            continue
+        digest = _payload_hash(path)
+        manifest[key] = digest
+        if previous.get(key) == digest:
+            continue
+        content_type = content_types.get(key, "application/gzip" if key.endswith(".json.gz") else "application/octet-stream")
+        req = urllib.request.Request(
+            f"{upload_url.rstrip('/')}/{key}",
+            data=path.read_bytes(),
+            method="PUT",
+            headers={"X-API-Key": api_key, "Content-Type": content_type, "User-Agent": "Mozilla/5.0"},
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            resp.read()
+        uploaded += 1
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return uploaded
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Export static snapshots from EM_DATA_ROOT.")
     parser.add_argument(
@@ -77,10 +123,23 @@ def main() -> int:
         help="Path to EM_DATA_ROOT containing WorkLog/.db files",
     )
     parser.add_argument("--output-dir", type=Path, default=SNAPSHOT_DIR)
+    parser.add_argument("--upload", action="store_true", help="Push snapshots to the Worker KV")
+    parser.add_argument("--upload-url", default=f"{os.environ.get('FACTORY_API_URL', '').rstrip('/')}/snapshot")
+    parser.add_argument("--api-key", default=os.environ.get("FACTORY_API_KEY", ""))
     args = parser.parse_args()
 
     result = sync_snapshots(args.data_root.resolve(), output_dir=args.output_dir.resolve())
     print(f"Synced {len(result['machines'])} machines at {result['synced_at']}: {', '.join(result['machines'])}")
+    if args.upload:
+        if not args.api_key or not args.upload_url.strip("/"):
+            print("Missing FACTORY_API_URL or FACTORY_API_KEY", file=sys.stderr)
+            return 1
+        try:
+            count = upload_snapshots(args.output_dir.resolve(), args.upload_url, args.api_key)
+        except (urllib.error.URLError, OSError) as exc:
+            print(f"Upload failed: {exc}", file=sys.stderr)
+            return 1
+        print(f"Uploaded {count} keys")
     return 0
 
 

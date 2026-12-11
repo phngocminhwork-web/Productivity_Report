@@ -1,6 +1,7 @@
 param(
     [string]$DataRoot = "C:\Users\LEAN20\Documents\EM_Data\Server_Data",
-    [switch]$Push
+    [switch]$Push,
+    [switch]$Upload
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,7 +13,11 @@ if (-not (Test-Path $Python)) {
 
 Push-Location $RepoRoot
 try {
-    & $Python "scripts/sync_static_snapshot.py" --data-root $DataRoot
+    $pyArgs = @("scripts/sync_static_snapshot.py", "--data-root", $DataRoot)
+    if ($Upload) {
+        $pyArgs += "--upload"
+    }
+    & $Python @pyArgs
     if ($LASTEXITCODE -ne 0) {
         exit $LASTEXITCODE
     }

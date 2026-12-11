@@ -97,6 +97,20 @@ def test_report_endpoint_returns_auto_marking_01_data(client, worklog):
     assert payload["gaps_by_day"]
 
 
+def test_report_endpoint_handles_auto_marking_null_times(client, tmp_path):
+    db_path = tmp_path / "AutoMarking 01.db"
+    with sqlite3.connect(db_path) as con:
+        con.execute("CREATE TABLE fact_daily (report_date, cut_s, on_s, output_qty)")
+        con.execute("CREATE TABLE fact_hourly (report_date, hour, output_qty)")
+        con.execute("INSERT INTO fact_daily VALUES ('2026-12-08', NULL, NULL, 40)")
+        con.execute("INSERT INTO fact_hourly VALUES ('2026-12-08', 7, 40)")
+    response = client.get("/api/report", params={"machine": "AM01"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["kpis"]["pieces"] == 40
+    assert payload["daily"][0]["cut_h"] == 0
+
+
 def test_report_endpoint_returns_auto_marking_02_data(client, worklog):
     payload = client.get("/api/report", params={"machine": "AM02"}).json()
     assert payload["machine"]["id"] == "AM_02"
@@ -233,10 +247,10 @@ def test_report_endpoint_rejects_unknown_window(client):
 
 def test_auto_marking_includes_latest_days_and_supports_filters(client):
     full = client.get("/api/report", params={"machine": "AM01"}).json()
-    assert full["period"]["last_day"] == "2026-12-03"
+    assert full["period"]["last_day"] == "2026-12-08"
     assert len(full["shifts_3"]) == 3
-    assert "2026-12-02" in full["daily_shifts_3"]
-    assert "2026-12-03" in full["daily_shifts"]
+    assert "2026-12-07" in full["daily_shifts_3"]
+    assert "2026-12-08" in full["daily_shifts"]
 
     filtered = client.get(
         "/api/report",
@@ -246,7 +260,7 @@ def test_auto_marking_includes_latest_days_and_supports_filters(client):
     f_payload = filtered.json()
     assert f_payload["period"]["window"] == "admin"
     assert [row["date"] for row in f_payload["daily"]] == ["2026-12-02", "2026-12-03"]
-    assert f_payload["kpis"]["pieces"] == 597
+    assert f_payload["kpis"]["pieces"] == 930
 
     empty = client.get(
         "/api/report",

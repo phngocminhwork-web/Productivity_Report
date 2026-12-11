@@ -31,6 +31,7 @@ AUTOMARKING_REPORT_PATHS = {
     "AM_02": BASE_DIR / "data" / "auto_marking_a02.json",
     "AM_03": BASE_DIR / "data" / "auto_marking_b03.json",
 }
+MARKING_DB_FILES = {"AM_01": "AutoMarking 01.db"}
 MACHINE_FOLDERS = {
     **{
         f"EM_{index:02d}": "20261127_EM06" if index == 6 else "20261127_EM07" if index == 7 else f"EM_{index:02d}"
@@ -156,6 +157,8 @@ def _load_automarking_from_db(machine_id: str, db_path: Path) -> dict:
         first_h = hours[0][0] if hours else 0
         last_h = hours[-1][0] if hours else 23
         pieces = int(round(output_qty))
+        cut_s = cut_s or 0
+        on_s = on_s or 0
         cut_h = round(cut_s / 3600, 2)
         window_h = round(on_s / 3600, 2)
         daily.append({
@@ -191,7 +194,14 @@ def _load_automarking_from_db(machine_id: str, db_path: Path) -> dict:
 
     payload = empty_report_data(machine_id)
     payload["machine"].update({"group": "Auto Marking", "status": "live", "process": "marking"})
-    payload["kpis"]["distinct_models"] = 1 if daily else 0
+    payload["kpis"].update({
+        "cycles": sum(r["cycles"] for r in daily),
+        "pieces": sum(r["pieces"] for r in daily),
+        "cut_hours": round(sum(r["cut_h"] for r in daily), 1),
+        "window_hours": round(sum(r["window_h"] for r in daily), 1),
+        "idle_hours": round(sum(max(r["window_h"] - r["cut_h"], 0) for r in daily), 1),
+        "distinct_models": 1 if daily else 0,
+    })
     payload["daily"] = daily
     payload["daily_hours"] = daily_hours
     json_path = AUTOMARKING_REPORT_PATHS.get(machine_id)
@@ -411,7 +421,7 @@ def _find_db(root: Path, machine_id: str) -> Path | None:
 
 
 def _find_marking_db(root: Path, machine_id: str) -> Path | None:
-    for name in (f"{machine_name(machine_id)}.db", f"{machine_id}.db", f"{machine_id.replace('_', '')}.db"):
+    for name in (MARKING_DB_FILES.get(machine_id, f"{machine_name(machine_id)}.db"), f"{machine_id}.db", f"{machine_id.replace('_', '')}.db"):
         candidate = root / name
         if candidate.is_file() and _has_table(candidate, "fact_daily"):
             return candidate
@@ -446,11 +456,14 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
     factory_timeout = float(os.environ.get("FACTORY_API_TIMEOUT", "4"))
     offline_cooldown = float(os.environ.get("FACTORY_OFFLINE_COOLDOWN", "15"))
     offline_until = 0.0
+    kv_offline_until = 0.0
     cache_ttl = 30.0
+    kv_ttl = 60.0
     cache_lock = threading.Lock()
     machines_cache: tuple[float, dict] | None = None
     synced_cache: tuple[float, str | None] | None = None
     report_cache: dict[tuple[str, str, str, str], tuple[float, Path | None, int, dict]] = {}
+    kv_cache: dict[str, tuple[float, bytes]] = {}
     app = FastAPI(title="Productivity Report", docs_url=None, redoc_url=None)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.state.data_root = root
@@ -509,6 +522,27 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
             offline_until = time.monotonic() + offline_cooldown
             raise
 
+    def kv_get(key: str) -> bytes | None:
+        nonlocal kv_offline_until
+        if not factory_url or not factory_key or time.monotonic() < kv_offline_until:
+            return None
+        now = time.monotonic()
+        cached = kv_cache.get(key)
+        if cached and now < cached[0]:
+            return cached[1]
+        req = urllib.request.Request(
+            f"{factory_url}/snapshot/{key}",
+            headers={"User-Agent": "Mozilla/5.0", "X-API-Key": factory_key},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=min(factory_timeout, 3.0)) as resp:
+                data = resp.read()
+        except (urllib.error.URLError, TimeoutError, OSError):
+            kv_offline_until = time.monotonic() + offline_cooldown
+            return None
+        kv_cache[key] = (now + kv_ttl, data)
+        return data
+
     @app.get("/")
     def index():
         if has_next_frontend:
@@ -534,6 +568,18 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                     "synced_at": remote.get("synced_at"),
                 }
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+                kv_raw = kv_get("machines.json")
+                if kv_raw:
+                    try:
+                        return {
+                            "status": "ok",
+                            "mode": "proxy",
+                            "factory_online": False,
+                            "snapshot_source": "kv",
+                            "synced_at": json.loads(kv_raw).get("synced_at"),
+                        }
+                    except json.JSONDecodeError:
+                        pass
                 return {
                     "status": "ok",
                     "mode": "proxy",
@@ -555,6 +601,13 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 )
             except (urllib.error.URLError, TimeoutError, OSError):
                 pass
+            kv_raw = kv_get("bao_cao_ca.csv")
+            if kv_raw:
+                return Response(
+                    content=kv_raw,
+                    media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="bao_cao_ca.csv"'},
+                )
         csv_path = root / "bao_cao_ca.csv"
         if not csv_path.is_file() and fallback_root is not None:
             csv_path = fallback_root / "bao_cao_ca.csv"
@@ -570,6 +623,14 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
             try:
                 return json.loads(proxy_get("/api/machines"))
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+                kv_raw = kv_get("machines.json")
+                if kv_raw:
+                    try:
+                        snap = json.loads(kv_raw)
+                    except json.JSONDecodeError:
+                        snap = None
+                    if snap and "items" in snap:
+                        return {**snap, "factory_offline": True}
                 snap = _snapshot_machines(snap_dir)
                 if snap and "items" in snap:
                     return {**snap, "factory_offline": True}
@@ -632,6 +693,22 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 return payload
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
                 pass
+            kv_raw = kv_get(f"{machine_id}.json.gz")
+            if kv_raw:
+                try:
+                    payload = json.loads(gzip.decompress(kv_raw))
+                    payload = _filter_report_payload(
+                        payload, machine_id, start_date=start_date, end_date=end_date, window=window
+                    )
+                    payload["factory_offline"] = True
+                    payload["snapshot_source"] = "kv"
+                    payload["synced_at"] = payload.get("synced_at") or _latest_synced_at(
+                        root, snap_dir, prefer_snapshot=True
+                    )
+                    payload["server"] = _server_ip()
+                    return payload
+                except (OSError, ValueError, json.JSONDecodeError):
+                    pass
             snap_payload = _load_snapshot_report(
                 machine_id,
                 start_date=start_date,

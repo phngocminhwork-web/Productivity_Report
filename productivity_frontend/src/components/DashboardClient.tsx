@@ -35,6 +35,11 @@ export function DashboardClient() {
   );
 }
 
+function localIsoDate(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 function DashboardContent() {
   const { lang, t } = useLang();
   const [activeView, setActiveView] = useState<ViewKey>("overview");
@@ -52,13 +57,24 @@ function DashboardContent() {
     queryFn: fetchMachines,
   });
 
+  // Overview only summarizes the last 30 days; fetching full history for every
+  // machine made first load take 10s+ (13 heavy reports through the factory proxy).
+  const overviewNow = new Date();
+  const overviewEnd = localIsoDate(overviewNow);
+  const overviewStart = localIsoDate(
+    new Date(overviewNow.getFullYear(), overviewNow.getMonth(), overviewNow.getDate() - 29),
+  );
+  const isOverview = activeView === "overview";
+  const effectiveStart = isOverview ? overviewStart : start;
+  const effectiveEnd = isOverview ? overviewEnd : end;
+
   const reportQuery = useQuery({
-    queryKey: ["report", machine, start, end, windowKey],
+    queryKey: ["report", machine, effectiveStart, effectiveEnd, windowKey],
     queryFn: () =>
       fetchReport({
         machine,
-        start: start || undefined,
-        end: end || undefined,
+        start: effectiveStart || undefined,
+        end: effectiveEnd || undefined,
         window: windowKey,
       }),
     refetchInterval: 60_000,
@@ -73,10 +89,12 @@ function DashboardContent() {
   const liveMachines = allMachines.filter((m) => m.status === "live");
   const liveReports = useQueries({
     queries: liveMachines.map((m) => ({
-      queryKey: ["report", m.id, "", "", windowKey],
+      queryKey: ["report", m.id, overviewStart, overviewEnd, windowKey],
       queryFn: () =>
         fetchReport({
           machine: m.id,
+          start: overviewStart,
+          end: overviewEnd,
           window: windowKey,
         }),
       enabled: activeView === "overview",
@@ -255,6 +273,12 @@ function DashboardContent() {
                   />
                 ) : showSkeleton ? (
                   <div className="space-y-4">
+                    <p className="text-sm text-[#64748b]">
+                      {t(
+                        "Đang tải dữ liệu từ máy chủ nhà máy, vui lòng chờ vài giây…",
+                        "Loading data from the factory server, please wait a few seconds…",
+                      )}
+                    </p>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {Array.from({ length: 6 }).map((_, idx) => (
                         <Card key={idx}>

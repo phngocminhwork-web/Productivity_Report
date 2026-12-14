@@ -269,3 +269,14 @@ def test_auto_marking_includes_latest_days_and_supports_filters(client):
     assert empty.status_code == 200
     assert empty.json()["kpis"]["pieces"] == 0
     assert empty.json()["daily"] == []
+
+
+def test_find_db_prefers_component_db(tmp_path):
+    from productivity_web.app import _find_db
+
+    for name, table in (("EM_06.db", "cycles"), ("EM_06_Component.db", "done_info")):
+        con = sqlite3.connect(tmp_path / name)
+        con.execute(f"CREATE TABLE {table} (id INTEGER)")
+        con.close()
+
+    assert _find_db(tmp_path, "EM_06") == tmp_path / "EM_06_Component.db"

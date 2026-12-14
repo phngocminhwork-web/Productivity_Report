@@ -412,8 +412,10 @@ def _has_table(db_path: Path, table_name: str = "cycles") -> bool:
         con.close()
 
 
-def _find_db(root: Path, machine_id: str) -> Path | None:
-    for name in (f"{machine_id}_Component.db", f"{machine_id}.db", f"{machine_id.replace('_', '')}.db"):
+def _find_db(root: Path, machine_id: str, prefer_component: bool = True) -> Path | None:
+    names = (f"{machine_id}_Component.db", f"{machine_id}.db", f"{machine_id.replace('_', '')}.db")
+    # Vamp: EM_06/EM_07 có cả 2 file, phải bỏ hẳn bản _Component.
+    for name in names if prefer_component else names[1:]:
         candidate = root / name
         if candidate.is_file() and (_has_table(candidate, "cycles") or _has_table(candidate, "done_info")):
             return candidate
@@ -492,8 +494,10 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 return alt, folder_name
         return candidate, folder_name
 
-    def resolve_db(machine_id: str) -> Path | None:
-        return _find_db(root, machine_id) or (_find_db(fallback_root, machine_id) if fallback_root else None)
+    def resolve_db(machine_id: str, prefer_component: bool = True) -> Path | None:
+        return _find_db(root, machine_id, prefer_component) or (
+            _find_db(fallback_root, machine_id, prefer_component) if fallback_root else None
+        )
 
     def resolve_marking_db(machine_id: str) -> Path | None:
         return _find_marking_db(root, machine_id) or (_find_marking_db(fallback_root, machine_id) if fallback_root else None)
@@ -678,9 +682,18 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         start: str | None = None,
         end: str | None = None,
         window: str | None = None,
+        source: str | None = None,
     ):
         require_api_key(request)
         machine_id = normalize_machine(machine)
+        if source and source not in ("vamp", "component"):
+            raise HTTPException(status_code=400, detail="Nguồn dữ liệu không hợp lệ")
+        # EM_06/EM_07 cắt 2 loại: vamp (cycles) và chi tiết (*_Component.db, bảng done_info).
+        # Không truyền source thì lấy theo file có thật (ưu tiên bản chi tiết như _find_db).
+        if not source:
+            resolved = resolve_db(machine_id)
+            source = "component" if resolved and resolved.name.endswith("_Component.db") else "vamp"
+        db_machine = f"{machine_id}_Component" if source == "component" else machine_id
         start_date = parse_date(start, "Từ ngày")
         end_date = parse_date(end, "Đến ngày")
         if start_date and end_date and start_date > end_date:
@@ -695,13 +708,15 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 params["end"] = end
             if window:
                 params["window"] = window
+            if source:
+                params["source"] = source
             try:
                 payload = json.loads(proxy_get("/api/report", params=params))
                 payload["server"] = _server_ip()
                 return payload
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
                 pass
-            kv_raw = kv_get(f"{machine_id}.json.gz")
+            kv_raw = kv_get(f"{db_machine}.json.gz")
             if kv_raw:
                 try:
                     payload = json.loads(gzip.decompress(kv_raw))
@@ -718,7 +733,7 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 except (OSError, ValueError, json.JSONDecodeError):
                     pass
             snap_payload = _load_snapshot_report(
-                machine_id,
+                db_machine,
                 start_date=start_date,
                 end_date=end_date,
                 window=window,
@@ -730,7 +745,7 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 snap_payload["server"] = _server_ip()
                 return snap_payload
 
-        cache_key = (machine_id, start or "", end or "", window or "")
+        cache_key = (db_machine, start or "", end or "", window or "")
         now = time.monotonic()
         with cache_lock:
             cached_entry = report_cache.get(cache_key)
@@ -740,8 +755,14 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
             if cur_mtime == cached_mtime:
                 return cached_payload
         worklog_dir, folder_name = worklog_for(machine_id)
-        source = f"{folder_name}/ErrLog" if machine_id in AUTOMARKING_REPORT_PATHS else folder_name
-        db_path = resolve_marking_db(machine_id) if machine_id in AUTOMARKING_REPORT_PATHS else resolve_db(machine_id)
+        source_label = f"{folder_name}/ErrLog" if machine_id in AUTOMARKING_REPORT_PATHS else folder_name
+        if source == "component":
+            source_label = f"{source_label} · cắt chi tiết"
+        db_path = (
+            resolve_marking_db(machine_id)
+            if machine_id in AUTOMARKING_REPORT_PATHS
+            else resolve_db(db_machine, prefer_component=source != "vamp")
+        )
         mtime_ns = db_path.stat().st_mtime_ns if db_path and db_path.is_file() else 0
         if machine_id in AUTOMARKING_REPORT_PATHS:
             payload = load_automarking_report(
@@ -771,7 +792,7 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 window=window,
                 snapshot_dir=snap_dir,
             ) or empty_report_data(machine_id, window=window)
-        payload["machine"].update({"name": machine_name(machine_id), "source": source})
+        payload["machine"].update({"name": machine_name(machine_id), "source": source_label})
         if factory_url:
             payload["factory_offline"] = True
         payload["synced_at"] = cached_synced_at(prefer_snapshot=bool(factory_url))

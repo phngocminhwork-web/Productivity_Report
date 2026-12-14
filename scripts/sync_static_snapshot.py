@@ -20,6 +20,9 @@ if str(REPO_ROOT) not in sys.path:
 
 from productivity_web.app import DEFAULT_DATA_ROOT, SNAPSHOT_DIR, create_app
 
+# EM_06/EM_07 cắt cả vamp (cycles) và chi tiết (*_Component.db).
+COMPONENT_MACHINES = ("EM_06", "EM_07")
+
 
 def sync_snapshots(
     data_root: Path,
@@ -49,18 +52,31 @@ def sync_snapshots(
     )
 
     live_ids = {item["id"] for item in machines_payload.get("items", []) if item.get("status") == "live"}
+    component_ids = {f"{m}_Component" for m in COMPONENT_MACHINES if m in live_ids}
     for stale in output_dir.glob("*.json.gz"):
-        if stale.name[:-8] not in live_ids:
+        if stale.name[:-8] not in live_ids | component_ids:
             stale.unlink()
 
     exported: list[str] = []
     for machine_id in sorted(live_ids):
-        resp = client.get("/api/report", params={"machine": machine_id})
+        # EM_06/EM_07 mặc định trả bản chi tiết; bản `<máy>.json.gz` phải là vamp.
+        params = {"machine": machine_id, "source": "vamp"} if machine_id in COMPONENT_MACHINES else {"machine": machine_id}
+        resp = client.get("/api/report", params=params)
         resp.raise_for_status()
         payload = resp.json()
         payload["synced_at"] = synced_at
         target = output_dir / f"{machine_id}.json.gz"
         with gzip.open(target, "wt", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
+        exported.append(machine_id)
+
+    for machine_id in sorted(component_ids):
+        resp = client.get("/api/report", params={"machine": machine_id[:-10], "source": "component"})
+        if resp.status_code != 200:
+            continue
+        payload = resp.json()
+        payload["synced_at"] = synced_at
+        with gzip.open(output_dir / f"{machine_id}.json.gz", "wt", encoding="utf-8") as fh:
             json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
         exported.append(machine_id)
 

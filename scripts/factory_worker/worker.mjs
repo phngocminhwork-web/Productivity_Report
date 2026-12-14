@@ -1,5 +1,5 @@
-const UPSTREAM = "https://dod-laura-reform-filled.trycloudflare.com";
-const KEY_RE = /^(?:machines\.json|bao_cao_ca\.csv|[A-Z0-9_]+\.json\.gz)$/;
+const UPSTREAM = "https://guam-integrated-sas-legs.trycloudflare.com";
+const KEY_RE = /^(?:machines\.json|bao_cao_ca\.csv|[A-Za-z0-9_]+\.json\.gz)$/;
 const CONTENT_TYPES = {
   "machines.json": "application/json",
   "bao_cao_ca.csv": "text/csv; charset=utf-8",

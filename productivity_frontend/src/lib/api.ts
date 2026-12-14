@@ -32,6 +32,7 @@ export interface ReportQueryParams {
   start?: string;
   end?: string;
   window?: WindowKey;
+  source?: "vamp" | "component";
 }
 
 export async function fetchReport(params: ReportQueryParams): Promise<ReportPayload> {
@@ -40,6 +41,7 @@ export async function fetchReport(params: ReportQueryParams): Promise<ReportPayl
   if (params.start) qs.set("start", params.start);
   if (params.end) qs.set("end", params.end);
   if (params.window && params.window !== "full") qs.set("window", params.window);
+  if (params.source) qs.set("source", params.source);
   const data = await fetchJson(`/api/report?${qs.toString()}`);
   return ReportPayloadSchema.parse(data);
 }

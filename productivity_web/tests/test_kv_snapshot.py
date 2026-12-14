@@ -89,7 +89,7 @@ def test_upload_skips_unchanged_keys(tmp_path, monkeypatch):
     assert len(puts) == 2
 
 
-def test_kv_404_does_not_trigger_offline_cooldown(monkeypatch):
+def test_kv_404_does_not_trigger_offline_cooldown(monkeypatch, tmp_path):
     monkeypatch.setenv("FACTORY_API_URL", "https://factory.example.com")
     monkeypatch.setenv("FACTORY_API_KEY", "secret")
     report = {
@@ -109,7 +109,7 @@ def test_kv_404_does_not_trigger_offline_cooldown(monkeypatch):
         raise urllib.error.URLError("offline")
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
-    client = TestClient(create_app())
+    client = TestClient(create_app(snapshot_dir=tmp_path))
 
     missing = client.get("/api/report", params={"machine": "EM_01"}).json()
     assert missing["kpis"]["pieces"] == 0

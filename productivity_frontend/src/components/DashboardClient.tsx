@@ -230,7 +230,7 @@ function DashboardContent() {
           ) : null}
 
           <div className="min-w-0 space-y-4">
-              {activeView !== "overview" ? (
+              {activeView !== "overview" || hasCutSource ? (
                 <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0]/90 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_6px_18px_-8px_rgba(37,99,235,0.08)]">
                   <div>
                     <h2 id="reportHeading" className="text-base font-bold text-[#0f172a]">

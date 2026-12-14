@@ -56,6 +56,7 @@ export function DailyHourlyView({
   const { lang, t } = useLang();
   const marking = isMarkingMachine(data);
   const hasPairs = showsPairs(data);
+  const hasLayers = useMemo(() => data.daily.some((r) => (r.layers?.length ?? 0) > 0), [data.daily]);
   const [expandedDays, setExpandedDays] = useState<Set<string>>(() => new Set());
 
   const recentDaily = useMemo(
@@ -142,6 +143,14 @@ export function DailyHourlyView({
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
     ];
+    if (hasLayers) {
+      cols.push({
+        accessorKey: "layers",
+        header: t("Layer", "Layer"),
+        meta: { align: "right" },
+        cell: ({ row }) => (row.original.layers?.length ? row.original.layers.join(", ") : "—"),
+      });
+    }
     if (hasPairs) {
       cols.push({
         accessorKey: "pairs",
@@ -173,7 +182,7 @@ export function DailyHourlyView({
       });
     }
     return cols;
-  }, [dailyShiftMap, expandedDays, hasPairs, marking, t]);
+  }, [dailyShiftMap, expandedDays, hasLayers, hasPairs, marking, t]);
 
   const hourlyRows = useMemo(() => {
     const byHour = new Map<
@@ -188,6 +197,7 @@ export function DailyHourlyView({
             hour: row.hour,
             cycles: 0,
             pieces: 0,
+            layers: [],
             pairs: 0,
             cut_h: 0,
             first: row.first,
@@ -199,6 +209,9 @@ export function DailyHourlyView({
         }
         acc.cycles += row.cycles;
         acc.pieces += row.pieces;
+        for (const layer of row.layers || []) {
+          if (!acc.layers?.includes(layer)) acc.layers?.push(layer);
+        }
         acc.pairs = Math.round((acc.pairs + row.pairs) * 10) / 10;
         acc.cut_h = Math.round((acc.cut_h + row.cut_h) * 100) / 100;
         if (row.first && (!acc.first || row.first < acc.first)) acc.first = row.first;
@@ -220,6 +233,7 @@ export function DailyHourlyView({
         const shiftName = workingShiftName(rest.hour, data);
         return {
           ...rest,
+          layers: [...(rest.layers || [])].sort((a, b) => a - b),
           models: [...modelMap.values()].sort((a, b) => b.pieces - a.pieces).slice(0, 2),
           hourLabel: `${String(rest.hour).padStart(2, "0")}h`,
           shiftName,
@@ -271,6 +285,14 @@ export function DailyHourlyView({
         cell: ({ getValue }) => fmt(getValue<number>()),
       },
     ];
+    if (hasLayers) {
+      cols.push({
+        accessorKey: "layers",
+        header: t("Layer", "Layer"),
+        meta: { align: "right" },
+        cell: ({ row }) => (row.original.layers?.length ? row.original.layers.join(", ") : "—"),
+      });
+    }
     if (hasPairs) {
       cols.push({
         accessorKey: "pairs",
@@ -304,7 +326,7 @@ export function DailyHourlyView({
       },
     );
     return cols;
-  }, [hasPairs, marking, t]);
+  }, [hasLayers, hasPairs, marking, t]);
 
   const filteredWorkingShifts = useMemo(() => {
     const machineId = data.machine.id;
@@ -434,6 +456,11 @@ export function DailyHourlyView({
                   <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
                     {fmt(s.pieces)}
                   </td>
+                  {hasLayers ? (
+                    <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
+                      {s.layers?.length ? s.layers.join(", ") : "—"}
+                    </td>
+                  ) : null}
                   {hasPairs ? (
                     <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">
                       {fmt(s.pairs, 1)}

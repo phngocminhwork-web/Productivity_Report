@@ -354,6 +354,7 @@ class DayStats:
     last: str = ""
     cycle_times: list[float] = field(default_factory=list)
     gaps: list[Gap] = field(default_factory=list)
+    layers: list[int] = field(default_factory=list)
     pair_threshold: int = PAIR_THRESHOLD
 
     @property
@@ -411,6 +412,19 @@ def _stamp(cycle: Cycle) -> str:
     return cycle.time if cycle.file_day == cycle.day else f"{cycle.time}(+1)"
 
 
+def cycle_layer(cycle: Cycle) -> int | None:
+    if cycle.mode.startswith("AWC-L"):
+        try:
+            return int(cycle.mode[5:])
+        except ValueError:
+            return None
+    return None
+
+
+def layers_of(items: list[Cycle]) -> list[int]:
+    return sorted({layer for cycle in items if (layer := cycle_layer(cycle)) is not None})
+
+
 def build_daily(cycles: list[Cycle], threshold: int = PAIR_THRESHOLD) -> dict[str, DayStats]:
     by_day: dict[str, list[Cycle]] = defaultdict(list)
     for cycle in cycles:
@@ -427,6 +441,7 @@ def build_daily(cycles: list[Cycle], threshold: int = PAIR_THRESHOLD) -> dict[st
             stats.feed_mm += cycle.feed_mm
             if cycle.effective_cut_s > 0:
                 stats.cycle_times.append(cycle.effective_cut_s)
+        stats.layers = layers_of(items)
         window_start = min(cycle.start_abs for cycle in items)
         stats.window_s = max(max(cycle.end_abs for cycle in items) - window_start, 0)
         stats.idle_s = max(stats.window_s - stats.cut_s, 0.0)
@@ -523,6 +538,7 @@ def build_daily_hourly(cycles: list[Cycle]) -> dict[str, list[dict]]:
                     "first": _stamp(items[0]),
                     "last": _stamp(items[-1]),
                     "window_s": window_s,
+                    "layers": layers_of(items),
                     "models": models,
                     "pieces_per_cut_hour": pieces / (cut_s / 3600) if cut_s else None,
                     "pairs_per_cut_hour": pairs / (cut_s / 3600) if cut_s else None,
@@ -619,6 +635,7 @@ def build_daily_shifts(cycles: list[Cycle], shifts=SHIFTS) -> dict[str, list[dic
                     "pairs": pairs,
                     "cut_s": cut_s,
                     "window_s": window_s,
+                    "layers": layers_of(shift_items),
                     "cut_utilization": cut_s / window_s if window_s else None,
                     "pairs_per_cut_hour": pairs / (cut_s / 3600) if cut_s else None,
                 }

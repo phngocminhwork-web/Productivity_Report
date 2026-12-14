@@ -67,6 +67,10 @@ def test_convert_awc_db_matches_cycles_schema_and_layers(tmp_path: Path):
     assert report["summary"]["pairs"] == 70.0
     assert report["days"]["2026-12-07"].pieces == 90
     assert report["days"]["2026-12-08"].pieces == 50
+    assert report["days"]["2026-12-07"].layers == [2, 3]
+    assert report["days"]["2026-12-08"].layers == [1]
+    assert report["daily_hours"]["2026-12-07"][0]["layers"] == [2, 3]
+    assert report["daily_shifts"]["2026-12-07"][0]["layers"] == [2, 3]
 
 
 def test_direct_awc_db_scales_unmatched_cut_time_and_zeros_feed(tmp_path: Path):
@@ -108,6 +112,8 @@ def test_direct_awc_db_includes_unmatched_cuttime_sessions(tmp_path: Path):
     assert [d["date"] for d in payload["daily"]] == ["2026-10-31", "2026-12-10"]
     assert payload["daily"][1]["cut_h"] == 0.1
     assert payload["daily"][1]["pieces"] == 0
+    assert payload["daily"][0]["layers"] == [1]
+    assert payload["daily"][1]["layers"] == []
 
 
 def test_em_machines_except_06_07_prefer_done_info_over_cycles(tmp_path: Path):

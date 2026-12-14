@@ -16,6 +16,19 @@ export const WINDOW_META: Record<WindowKey, { label: string; labelEn: string; ra
   admin: { label: "Hành chính", labelEn: "Day Shift", range: "07:10–16:10" },
 };
 
+const ADMIN_DEFAULT_MACHINES = new Set([
+  "EM_01",
+  "EM_06",
+  "EM_07",
+  "EM_08",
+  "EM_09",
+  "EM_10",
+]);
+
+export function defaultWindowForMachine(machineId?: string | null): WindowKey {
+  return machineId && ADMIN_DEFAULT_MACHINES.has(machineId) ? "admin" : "full";
+}
+
 export function fmt(value: number | string | null | undefined, digits = 0): string {
   if (value === null || value === undefined || value === "") return "—";
   const num = Number(value);

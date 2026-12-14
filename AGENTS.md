@@ -2,9 +2,9 @@
 
 ## Mục tiêu
 - Duy trì Productivity Report cho các nhóm máy `Cắt` (`EM_01`–`EM_10`, `ATOM_01`–`ATOM_13`), `Auto Marking` (`AM_01`–`AM_03`), và `Laser Punching` (`LP_01`–`LP_05`) tại `http://127.0.0.1:8765/` và Vercel `https://productivity-report-chi.vercel.app/`.
-- Nguồn dữ liệu ưu tiên các file SQLite `.db` trong `EM_DATA_ROOT` (`EM_02.db`, `EM_06.db`, `EM_07.db`, `Auto Marking 02.db`, `Auto Marking 03.db`) đọc read-only (`?mode=ro`); fallback về WorkLog `.dat` hoặc JSON tĩnh (`productivity_web/data/auto_marking_*.json`).
+- Nguồn dữ liệu ưu tiên các file SQLite `.db` trong `EM_DATA_ROOT` (`_find_db` ưu tiên `<MACHINE_ID>_Component.db` như `EM_06_Component.db`, `EM_07_Component.db`, rồi mới đến `<MACHINE_ID>.db`, `Auto Marking 02.db`, `Auto Marking 03.db`) đọc read-only (`?mode=ro`); fallback về WorkLog `.dat` hoặc JSON tĩnh (`productivity_web/data/auto_marking_*.json`).
 - Các máy `EM_*` (trừ `EM_06`, `EM_07`) dùng `worklog_analysis/awc_to_db.py` đọc trực tiếp `MachineInfo.db` (`done_info` + `cuttime_info`, gồm cả phiên `cuttime_info` chưa khớp `done_info` dạng `AWC-CUT` với `pieces = 0`, fallback `cut_s = done_usedseconds * max(done_cnt, 1)`, `feed_mm = 0.0`) sang schema `cycles` (`pieces = done_cnt * layer`, lấy `part_name` làm `model`); tất cả máy `Cắt` (gồm `EM_02`) đều quy đổi `pairs`.
-- Client PC sync: `scripts/ClientFileSync.bat` và `scripts/client_sync/Sync_EM_01.bat`..`Sync_EM_10.bat` tạo Scheduled Task chạy ẩn mỗi phút (highest privilege, trigger at logon) copy `C:\TroCutCAD\AWCPrograms\MachineInfo.db` sang `\\192.168.43.90\Server_Data\EM_01.db`..`EM_10.db`.
+- Client PC sync: `scripts/ClientFileSync.bat` và `scripts/client_sync/Sync_EM_01.bat`..`Sync_EM_10.bat` tạo Scheduled Task chạy ẩn mỗi phút (highest privilege, trigger at logon) copy `C:\TroCutCAD\AWCPrograms\MachineInfo.db` sang `\\192.168.43.90\Server_Data\EM_01.db`..`EM_10.db` (riêng `EM_06`, `EM_07` sync sang `EM_06_Component.db`, `EM_07_Component.db`).
 - Giao diện chính là Next.js static export (`productivity_frontend/` → `productivity_frontend/out/`, đồng bộ `index.html` và `_next/` ra thư mục gốc cho Vercel; `productivity_web/static/` là fallback khi không có `out/`).
 
 ## Factory Server & Proxy
@@ -27,7 +27,7 @@
 - Không thêm tính năng ngoài phạm vi yêu cầu; ưu tiên tận dụng helper/API có sẵn.
 - Khi xuất dữ liệu theo ca, dùng các cột `may`, `ngay`, `ca`, `thoi_gian_may_chay`, `thoi_gian_may_dung`, `san_luong_thuc_te`; `san_luong_thuc_te` là `WorkCount`, không thay bằng `pairs`.
 - Xuất dữ liệu theo ca (`bao_cao_ca.csv`): Ca 1 từ 07:00–14:00; Ca 2 từ 14:00–22:00; Ca 3 từ 22:00–07:00 hôm sau; `ngay` của ca 3 là ngày bắt đầu ca, không thay đổi ngày sản xuất `07:10 → 07:10`.
-- Filter Phạm vi (`window`): `full` (`3 ca`, mặc định), `two_shifts` (`2 ca`: `Ngày 07:10–19:10`, `Đêm 19:10–07:10`), `admin` (`Hành chính 07:10–16:10`); lọc theo `RecordTime`, giữ nguyên divisor đôi theo tổng chi tiết của cả ngày sản xuất, và trả payload rỗng (`200 OK`) khi phạm vi hợp lệ không có record.
+- Filter Phạm vi (`window`): `full` (`3 ca`), `two_shifts` (`2 ca`: `Ngày 07:10–19:10`, `Đêm 19:10–07:10`), `admin` (`Hành chính 07:10–16:10`); mặc định trên UI (`defaultWindowForMachine`) là `admin` cho `EM_01`, `EM_06`–`EM_10` và `full` cho `EM_02`–`EM_05` cùng các máy khác; lọc theo `RecordTime`, giữ nguyên divisor đôi theo tổng chi tiết của cả ngày sản xuất, và trả payload rỗng (`200 OK`) khi phạm vi hợp lệ không có record.
 - Khi chọn filter `3 ca` (`full`), giao diện web thể hiện theo 3 ca (`shifts_3`): `Ca 1 06:00–14:00`, `Ca 2 14:00–22:00`, `Ca 3 22:00–06:00`; khi chọn `2 ca` (`two_shifts`), thể hiện theo 2 ca `Ngày 07:10–19:10` / `Đêm 19:10–07:10` (giữ nguyên `SHIFTS` Ngày/Đêm cho báo cáo HTML/Excel tĩnh).
 - Giao diện `productivity_frontend`:
   - 4 tab điều hướng: `Tổng quan` (`overview`, chỉ hiện card các máy đang kết nối, ẩn `FilterDeck`/`MachineDeck`, có 4 KPI tổng hợp + 2 biểu đồ Recharts hiệu suất theo máy & giờ chạy theo máy) → `Sản lượng` (`daily`, biểu đồ cột kèm đường nối xu hướng) → `Dừng máy` (`stop`) → `Sản phẩm` (`model`).

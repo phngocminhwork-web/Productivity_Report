@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseWorkingShiftCsv } from "@/lib/api";
 import { buildShiftCsvContent } from "@/lib/export";
 import {
+  defaultWindowForMachine,
   fmt,
   fmtPct,
   formatDate,
@@ -100,5 +101,15 @@ describe("formatters & schemas", () => {
 
   it("validates report payload via Zod", () => {
     expect(() => ReportPayloadSchema.parse(basePayload)).not.toThrow();
+  });
+
+  it("picks default time range per EM machine", () => {
+    for (const id of ["EM_01", "EM_06", "EM_07", "EM_08", "EM_09", "EM_10"]) {
+      expect(defaultWindowForMachine(id)).toBe("admin");
+    }
+    for (const id of ["EM_02", "EM_03", "EM_04", "EM_05", "ATOM_01", "AM_01"]) {
+      expect(defaultWindowForMachine(id)).toBe("full");
+    }
+    expect(defaultWindowForMachine(undefined)).toBe("full");
   });
 });

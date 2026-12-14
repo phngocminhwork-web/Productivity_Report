@@ -4,6 +4,8 @@ const WINDOW_META = {
   two_shifts: { label: '2 ca', range: '07:10–19:10 · 19:10–07:10' },
   admin: { label: 'Hành chính', range: '07:10–16:10' },
 };
+const ADMIN_DEFAULT_MACHINES = new Set(['EM_01', 'EM_06', 'EM_07', 'EM_08', 'EM_09', 'EM_10']);
+const defaultWindowForMachine = machineId => (ADMIN_DEFAULT_MACHINES.has(machineId) ? 'admin' : 'full');
 const VIEW_HASHES = { overview: 'reportRoot', trend: 'weekPanel', model: 'modelPanel', daily: 'dailyPanel', stop: 'stopPanel' };
 const HASH_VIEWS = { reportRoot: 'overview', trendPanel: 'overview', trend: 'trend', shiftPanel: 'trend', weekPanel: 'trend', model: 'model', modelPanel: 'model', daily: 'daily', dailyPanel: 'daily', hourly: 'daily', hourPanel: 'daily', stop: 'stop', stopPanel: 'stop' };
 const viewFromHash = () => HASH_VIEWS[decodeURIComponent(location.hash.slice(1))] || null;
@@ -648,6 +650,7 @@ async function loadMachines() {
   el('machineSelect').innerHTML = [...groups].map(([group, machines]) => `<optgroup label="${esc(group)}">${machines.map(machine => `<option value="${esc(machine.id)}">${esc(machine.name)}</option>`).join('')}</optgroup>`).join('');
   el('machineDeck').innerHTML = [...groups].map(([group, machines]) => `<div class="machine-group"><span class="machine-group-label">${esc(group)}</span><div class="machine-group-items">${machines.map(machine => `<button class="machine-unit${machine.status === 'empty' ? ' muted' : ''}" type="button" data-machine="${esc(machine.id)}" aria-pressed="false" title="${machine.status === 'empty' ? 'Chưa có WorkLog' : 'Worklog trực tiếp'}"><b>${esc(machine.name)}</b><small>${esc(machine.source)}</small><em>${machine.status === 'empty' ? 'Chưa có dữ liệu' : 'Worklog trực tiếp'}</em></button>`).join('')}</div></div>`).join('');
   el('machineSelect').value = 'EM_06';
+  el('windowSelect').value = defaultWindowForMachine('EM_06');
   markActiveMachine();
 }
 
@@ -748,7 +751,10 @@ async function boot() {
   clock();
   setInterval(clock, 1000);
   setInterval(() => { if (state.autoRefresh && !document.hidden) loadReport({ silent: true }); }, 60000);
-  el('machineSelect').addEventListener('change', loadReport);
+  el('machineSelect').addEventListener('change', () => {
+    el('windowSelect').value = defaultWindowForMachine(el('machineSelect').value);
+    loadReport();
+  });
   el('windowSelect').addEventListener('change', loadReport);
   el('startDate').addEventListener('change', loadReport);
   el('endDate').addEventListener('change', loadReport);
@@ -758,6 +764,7 @@ async function boot() {
     const unit = event.target.closest('[data-machine]');
     if (!unit) return;
     el('machineSelect').value = unit.dataset.machine;
+    el('windowSelect').value = defaultWindowForMachine(unit.dataset.machine);
     loadReport();
   });
   try {

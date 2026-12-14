@@ -18,6 +18,7 @@ import { OverviewView } from "@/components/views/OverviewView";
 import { fetchMachines, fetchReport, fetchWorkingShiftsCsv } from "@/lib/api";
 import { downloadWorkingShiftCsv } from "@/lib/export";
 import {
+  defaultWindowForMachine,
   fmt,
   formatDate,
   isMarkingMachine,
@@ -46,7 +47,9 @@ function DashboardContent() {
   const [machine, setMachine] = useState("EM_06");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
-  const [windowKey, setWindowKey] = useState<WindowKey>("full");
+  const [windowKey, setWindowKey] = useState<WindowKey>(() =>
+    defaultWindowForMachine("EM_06"),
+  );
   const [stopDay, setStopDay] = useState("");
   const [gapScope, setGapScope] = useState<"day" | "range">("range");
   const [sidebarHidden, setSidebarHidden] = useState(false);
@@ -88,18 +91,21 @@ function DashboardContent() {
   const allMachines = machinesQuery.data?.items ?? [];
   const liveMachines = allMachines.filter((m) => m.status === "live");
   const liveReports = useQueries({
-    queries: liveMachines.map((m) => ({
-      queryKey: ["report", m.id, overviewStart, overviewEnd, windowKey],
-      queryFn: () =>
-        fetchReport({
-          machine: m.id,
-          start: overviewStart,
-          end: overviewEnd,
-          window: windowKey,
-        }),
-      enabled: activeView === "overview",
-      refetchInterval: activeView === "overview" ? 60_000 : false,
-    })),
+    queries: liveMachines.map((m) => {
+      const machineWindow = defaultWindowForMachine(m.id);
+      return {
+        queryKey: ["report", m.id, overviewStart, overviewEnd, machineWindow],
+        queryFn: () =>
+          fetchReport({
+            machine: m.id,
+            start: overviewStart,
+            end: overviewEnd,
+            window: machineWindow,
+          }),
+        enabled: activeView === "overview",
+        refetchInterval: activeView === "overview" ? 60_000 : false,
+      };
+    }),
   });
 
   const liveReportMap = new Map(
@@ -116,6 +122,7 @@ function DashboardContent() {
 
   const handleSelectMachine = (nextMachine: string) => {
     setMachine(nextMachine);
+    setWindowKey(defaultWindowForMachine(nextMachine));
     setStopDay("");
     setGapScope("range");
   };

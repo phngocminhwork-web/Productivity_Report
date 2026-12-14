@@ -6,7 +6,7 @@ chcp 65001 >nul
 :: Cau hinh mac dinh (co the sua truc tiep tai day hoac nhap khi double-click)
 :: ============================================================================
 set "SOURCE=C:\TroCutCAD\AWCPrograms\MachineInfo.db"
-set "DESTINATION=\\192.168.43.90\Server_Data\EM_06.db"
+set "DESTINATION=\\192.168.43.90\Server_Data\EM_06_Component.db"
 set "FILTER=*"
 set "RECURSE=0"
 set "TASK_NAME=ClientFileSync_EM_06"

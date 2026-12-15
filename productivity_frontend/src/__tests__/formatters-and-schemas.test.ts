@@ -103,10 +103,10 @@ describe("formatters & schemas", () => {
     expect(() => ReportPayloadSchema.parse(basePayload)).not.toThrow();
   });
 
-  it("always defaults to full window (per-day data) in the overview", () => {
+  it("defaults to the admin (single production day) window", () => {
     for (const id of ["EM_01", "EM_02", "EM_06", "EM_07", "EM_10", "AM_01"]) {
-      expect(defaultWindowForMachine(id)).toBe("full");
+      expect(defaultWindowForMachine(id)).toBe("admin");
     }
-    expect(defaultWindowForMachine(undefined)).toBe("full");
+    expect(defaultWindowForMachine(undefined)).toBe("admin");
   });
 });

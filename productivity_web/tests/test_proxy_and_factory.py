@@ -266,3 +266,76 @@ def test_app_reads_raw_awc_em02_db_directly(tmp_path, monkeypatch):
 
     rep = client.get("/api/report", params={"machine": "EM_02"}).json()
     assert rep["kpis"]["pieces"] == 40
+
+
+def test_proxy_mode_requests_gzip_caches_live_responses_and_sets_cache_headers(tmp_path, monkeypatch):
+    import gzip
+
+    monkeypatch.setenv("FACTORY_API_URL", "https://factory.example.com")
+    monkeypatch.setenv("FACTORY_API_KEY", "secret-123")
+    calls: list[tuple[str, str | None]] = []
+
+    class FakeGzipResp:
+        def __init__(self, body: bytes):
+            self.headers = {"Content-Encoding": "gzip"}
+            self._buf = io.BytesIO(gzip.compress(body))
+
+        def read(self):
+            return self._buf.read()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def fake_urlopen(req, timeout=None):
+        calls.append((req.full_url, req.get_header("Accept-encoding")))
+        if "/api/health" in req.full_url:
+            return FakeGzipResp(json.dumps({"synced_at": "2026-12-15T10:00:00+07:00"}).encode("utf-8"))
+        if "/api/machines" in req.full_url:
+            return FakeGzipResp(json.dumps({"items": [], "connected": 0}).encode("utf-8"))
+        return FakeGzipResp(json.dumps({"machine": {"id": "EM_06"}, "kpis": {"pieces": 99}}).encode("utf-8"))
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    client = TestClient(create_app(tmp_path))
+
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    assert health.headers["cache-control"] == "no-store"
+
+    m1 = client.get("/api/machines")
+    m2 = client.get("/api/machines")
+    assert m1.status_code == 200
+    assert m2.status_code == 200
+    assert "s-maxage=30" in m1.headers["cache-control"]
+
+    r1 = client.get("/api/report", params={"machine": "EM_06", "source": "component"})
+    r2 = client.get("/api/report", params={"machine": "EM_06", "source": "component"})
+    assert r1.status_code == 200
+    assert r2.json()["kpis"]["pieces"] == 99
+    assert "s-maxage=30" in r1.headers["cache-control"]
+
+    assert all(enc == "gzip" for _, enc in calls)
+    assert sum(1 for url, _ in calls if "/api/machines" in url) == 1
+    assert sum(1 for url, _ in calls if "/api/report" in url) == 1
+
+
+def test_next_static_assets_serve_immutable_cache_control(tmp_path, monkeypatch):
+    import productivity_web.app as web_app
+
+    out_dir = tmp_path / "out"
+    chunk_dir = out_dir / "_next" / "static" / "chunks"
+    chunk_dir.mkdir(parents=True)
+    (out_dir / "index.html").write_text("<html></html>", encoding="utf-8")
+    (chunk_dir / "app.js").write_text("console.log(1);", encoding="utf-8")
+
+    monkeypatch.setattr(web_app, "FRONTEND_OUT_DIR", out_dir)
+    client = TestClient(create_app(tmp_path))
+
+    root_res = client.get("/")
+    assert root_res.headers["cache-control"] == "public, max-age=0, must-revalidate"
+
+    asset_res = client.get("/_next/static/chunks/app.js")
+    assert asset_res.status_code == 200
+    assert asset_res.headers["cache-control"] == "public, max-age=31536000, immutable"

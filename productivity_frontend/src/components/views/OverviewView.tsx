@@ -76,7 +76,7 @@ export interface MachineReportEntry {
 }
 
 interface OverviewViewProps {
-  data: ReportPayload;
+  data?: ReportPayload;
   activeMachine?: string;
   allMachineReports?: MachineReportEntry[];
   onSelectMachine?: (id: string, range?: { start: string; end: string }) => void;
@@ -112,7 +112,9 @@ export function OverviewView({
   const entries =
     allMachineReports && allMachineReports.length > 0
       ? allMachineReports
-      : fallbackEntries(data);
+      : data
+        ? fallbackEntries(data)
+        : [];
 
   const liveEntries = entries.filter((e) => e.machine.status === "live");
   const lastDays = liveEntries
@@ -121,7 +123,7 @@ export function OverviewView({
   const anchorDay =
     lastDays.length > 0
       ? lastDays.reduce((max, d) => (d > max ? d : max), lastDays[0])
-      : data.period?.last_day || new Date().toISOString().slice(0, 10);
+      : data?.period?.last_day || new Date().toISOString().slice(0, 10);
 
   const selectedRange = OVERVIEW_RANGES.find((r) => r.key === rangeKey) ?? OVERVIEW_RANGES[0];
   const endDate = anchorDay;

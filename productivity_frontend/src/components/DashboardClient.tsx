@@ -46,6 +46,7 @@ function DashboardContent() {
   const { lang, t } = useLang();
   const [activeView, setActiveView] = useState<ViewKey>("overview");
   const [machine, setMachine] = useState("EM_06");
+  const [cutSource, setCutSource] = useState<"vamp" | "component">("component");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [windowKey, setWindowKey] = useState<WindowKey>(() =>
@@ -69,17 +70,19 @@ function DashboardContent() {
     new Date(overviewNow.getFullYear(), overviewNow.getMonth(), overviewNow.getDate() - 29),
   );
   const isOverview = activeView === "overview";
+  const hasCutSource = machine === "EM_06" || machine === "EM_07";
   const effectiveStart = isOverview ? overviewStart : start;
   const effectiveEnd = isOverview ? overviewEnd : end;
 
   const reportQuery = useQuery({
-    queryKey: ["report", machine, effectiveStart, effectiveEnd, windowKey],
+    queryKey: ["report", machine, effectiveStart, effectiveEnd, windowKey, cutSource],
     queryFn: () =>
       fetchReport({
         machine,
         start: effectiveStart || undefined,
         end: effectiveEnd || undefined,
         window: windowKey,
+        source: hasCutSource ? cutSource : undefined,
       }),
     refetchInterval: 60_000,
   });
@@ -125,6 +128,7 @@ function DashboardContent() {
   const handleSelectMachine = (nextMachine: string) => {
     setMachine(nextMachine);
     setWindowKey(defaultWindowForMachine(nextMachine));
+    setCutSource("component");
     setStopDay("");
     setGapScope("range");
   };
@@ -249,6 +253,37 @@ function DashboardContent() {
                           }`
                         : t("Đang chờ dữ liệu…", "Waiting for data…")}
                     </p>
+                    {hasCutSource ? (
+                      <div
+                        id="cutSourceToggle"
+                        role="group"
+                        aria-label={t("Loại dữ liệu cắt", "Cutting data source")}
+                        className="no-print mt-2 inline-flex rounded-md border border-[#dbeafe] bg-[#f8fafc] p-0.5 dark:border-[#334155] dark:bg-[#1e293b]"
+                      >
+                        {(
+                          [
+                            ["vamp", t("Cắt vamp", "Vamp cutting")],
+                            ["component", t("Cắt chi tiết", "Component cutting")],
+                          ] as const
+                        ).map(([key, label]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            data-cut-source={key}
+                            aria-pressed={cutSource === key}
+                            onClick={() => setCutSource(key)}
+                            className={cn(
+                              "rounded px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                              cutSource === key
+                                ? "bg-[#1e40af] text-white shadow-xs dark:bg-[#3b82f6]"
+                                : "text-[#334155] hover:text-[#0f172a] dark:text-[#94a3b8] dark:hover:text-white",
+                            )}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                   <Badge id="periodBadge">
                     {data

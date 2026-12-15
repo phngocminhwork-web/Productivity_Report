@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { PanelLeftOpen } from "lucide-react";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,10 +12,22 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { FilterDeck } from "@/components/layout/FilterDeck";
 import { MachineDeck } from "@/components/layout/MachineDeck";
 import { ApiStatusChip, Sidebar } from "@/components/layout/Sidebar";
-import { DailyHourlyView } from "@/components/views/DailyHourlyView";
-import { DowntimeView } from "@/components/views/DowntimeView";
-import { ModelView } from "@/components/views/ModelView";
 import { OverviewView } from "@/components/views/OverviewView";
+
+const ViewSkeleton = () => <Skeleton className="h-64 w-full rounded-xl" />;
+
+const DailyHourlyView = dynamic(
+  () => import("@/components/views/DailyHourlyView").then((m) => m.DailyHourlyView),
+  { ssr: false, loading: ViewSkeleton },
+);
+const DowntimeView = dynamic(
+  () => import("@/components/views/DowntimeView").then((m) => m.DowntimeView),
+  { ssr: false, loading: ViewSkeleton },
+);
+const ModelView = dynamic(
+  () => import("@/components/views/ModelView").then((m) => m.ModelView),
+  { ssr: false, loading: ViewSkeleton },
+);
 import { fetchMachines, fetchReport, fetchWorkingShiftsCsv } from "@/lib/api";
 import { downloadWorkingShiftCsv } from "@/lib/export";
 import {
@@ -55,7 +68,6 @@ function DashboardContent() {
   const [stopDay, setStopDay] = useState("");
   const [gapScope, setGapScope] = useState<"day" | "range">("range");
   const [sidebarHidden, setSidebarHidden] = useState(false);
-  const [isReloading, setIsReloading] = useState(false);
 
   const machinesQuery = useQuery({
     queryKey: ["machines"],
@@ -71,25 +83,26 @@ function DashboardContent() {
   );
   const isOverview = activeView === "overview";
   const hasCutSource = machine === "EM_06" || machine === "EM_07";
-  const effectiveStart = isOverview ? overviewStart : start;
-  const effectiveEnd = isOverview ? overviewEnd : end;
 
   const reportQuery = useQuery({
-    queryKey: ["report", machine, effectiveStart, effectiveEnd, windowKey, cutSource],
+    queryKey: ["report", machine, start, end, windowKey, cutSource],
     queryFn: () =>
       fetchReport({
         machine,
-        start: effectiveStart || undefined,
-        end: effectiveEnd || undefined,
+        start: start || undefined,
+        end: end || undefined,
         window: windowKey,
         source: hasCutSource ? cutSource : undefined,
       }),
-    refetchInterval: 60_000,
+    enabled: !isOverview,
+    placeholderData: keepPreviousData,
+    refetchInterval: !isOverview ? 60_000 : false,
   });
 
   const shiftsCsvQuery = useQuery({
     queryKey: ["working-shifts-csv"],
     queryFn: fetchWorkingShiftsCsv,
+    enabled: !isOverview,
   });
 
   const allMachines = machinesQuery.data?.items ?? [];
@@ -145,22 +158,30 @@ function DashboardContent() {
 
   const handleManualReload = async () => {
     setGapScope("range");
-    setIsReloading(true);
-    try {
-      await reportQuery.refetch();
-    } finally {
-      setIsReloading(false);
+    if (isOverview) {
+      await machinesQuery.refetch();
+      await Promise.all(liveReports.map((q) => q.refetch()));
+      return;
     }
+    await reportQuery.refetch();
   };
 
-  const data = reportQuery.data;
-  const showSkeleton = reportQuery.isLoading || !data || isReloading;
+  const overviewSampleData =
+    liveReportMap.get(machine)?.data ?? liveReports.find((q) => q.data)?.data;
+  const data = isOverview ? overviewSampleData : reportQuery.data;
+  const showSkeleton = isOverview ? machinesQuery.isLoading : reportQuery.isLoading || !data;
+  const isError = isOverview
+    ? machinesQuery.isError || (liveReports.length > 0 && liveReports.every((q) => q.isError))
+    : reportQuery.isError;
+  const errorObj = isOverview
+    ? machinesQuery.error ?? liveReports.find((q) => q.error)?.error
+    : reportQuery.error;
   const marking = isMarkingMachine(data);
   const period = data?.period;
   const windowInfo = WINDOW_META[windowKey] ?? WINDOW_META.full;
-  const apiOk = reportQuery.isError
+  const apiOk = isError
     ? false
-    : reportQuery.isSuccess || machinesQuery.isSuccess
+    : (isOverview ? Boolean(overviewSampleData) : reportQuery.isSuccess) || machinesQuery.isSuccess
       ? true
       : null;
 
@@ -295,13 +316,20 @@ function DashboardContent() {
                 </section>
               ) : null}
 
-              <div id="reportRoot" aria-live="polite">
-                {reportQuery.isError ? (
+              <div
+                id="reportRoot"
+                aria-live="polite"
+                className={cn(
+                  "transition-opacity",
+                  !isOverview && reportQuery.isFetching && !showSkeleton && "opacity-60",
+                )}
+              >
+                {isError ? (
                   <Alert
                     title={t("Không tải được báo cáo", "Failed to load report")}
                     message={
-                      reportQuery.error instanceof Error
-                        ? reportQuery.error.message
+                      errorObj instanceof Error
+                        ? errorObj.message
                         : t("Lỗi kết nối máy chủ API", "API server connection error")
                     }
                     action={
@@ -368,14 +396,14 @@ function DashboardContent() {
                         }}
                       />
                     ) : null}
-                    {activeView === "model" ? <ModelView data={data} /> : null}
-                    {activeView === "daily" ? (
+                    {activeView === "model" && data ? <ModelView data={data} /> : null}
+                    {activeView === "daily" && data ? (
                       <DailyHourlyView
                         data={data}
                         workingShifts={shiftsCsvQuery.data ?? []}
                       />
                     ) : null}
-                    {activeView === "stop" ? (
+                    {activeView === "stop" && data ? (
                       <DowntimeView
                         data={data}
                         stopDay={stopDay}

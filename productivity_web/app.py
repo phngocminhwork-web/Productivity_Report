@@ -449,6 +449,17 @@ def _latest_synced_at(root: Path, snapshot_dir: Path = SNAPSHOT_DIR, prefer_snap
     return datetime.fromtimestamp(max(mtimes), tz=timezone.utc).astimezone().isoformat(timespec="seconds")
 
 
+LIVE_API_CACHE_CONTROL = "public, max-age=0, s-maxage=30, stale-while-revalidate=30"
+
+
+class _ImmutableStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope) -> Response:
+        response = await super().get_response(path, scope)
+        if response.status_code == 200:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
 def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) -> FastAPI:
     root = Path(data_root or os.environ.get("EM_DATA_ROOT", DEFAULT_DATA_ROOT)).resolve()
     snap_dir = snapshot_dir or (SNAPSHOT_DIR if data_root is None else root / "snapshots")
@@ -465,14 +476,17 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
     machines_cache: tuple[float, dict] | None = None
     synced_cache: tuple[float, str | None] | None = None
     report_cache: dict[tuple[str, str, str, str], tuple[float, Path | None, int, dict]] = {}
+    proxy_machines_cache: tuple[float, bytes] | None = None
+    proxy_csv_cache: tuple[float, bytes] | None = None
+    proxy_report_cache: dict[tuple[str, str, str, str, str], tuple[float, bytes]] = {}
     kv_cache: dict[str, tuple[float, bytes]] = {}
     app = FastAPI(title="Productivity Report", docs_url=None, redoc_url=None)
-    app.add_middleware(GZipMiddleware, minimum_size=1024)
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=4)
     app.state.data_root = root
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     has_next_frontend = (FRONTEND_OUT_DIR / "index.html").is_file()
     if has_next_frontend and (FRONTEND_OUT_DIR / "_next").is_dir():
-        app.mount("/_next", StaticFiles(directory=FRONTEND_OUT_DIR / "_next"), name="next_assets")
+        app.mount("/_next", _ImmutableStaticFiles(directory=FRONTEND_OUT_DIR / "_next"), name="next_assets")
 
     def cached_synced_at(prefer_snapshot: bool = False) -> str | None:
         nonlocal synced_cache
@@ -509,17 +523,26 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         if not hmac.compare_digest(provided, factory_key):
             raise HTTPException(status_code=401, detail="Unauthorized")
 
+    def _json_response(raw: bytes, cache_control: str = LIVE_API_CACHE_CONTROL) -> Response:
+        return Response(content=raw, media_type="application/json", headers={"Cache-Control": cache_control})
+
     def proxy_get(path: str, params: dict[str, str] | None = None, timeout: float | None = None) -> bytes:
         nonlocal offline_until
         if time.monotonic() < offline_until:
             raise urllib.error.URLError("factory offline cooldown")
         query = f"?{urllib.parse.urlencode(params)}" if params else ""
-        req = urllib.request.Request(f"{factory_url}{path}{query}", headers={"User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(
+            f"{factory_url}{path}{query}",
+            headers={"User-Agent": "Mozilla/5.0", "Accept-Encoding": "gzip"},
+        )
         if factory_key:
             req.add_header("X-API-Key", factory_key)
         try:
             with urllib.request.urlopen(req, timeout=timeout or factory_timeout) as resp:
                 data = resp.read()
+                encoding = (getattr(resp, "headers", None) or {}).get("Content-Encoding", "")
+            if "gzip" in encoding.lower() or data[:2] == b"\x1f\x8b":
+                data = gzip.decompress(data)
             offline_until = 0.0
             return data
         except urllib.error.HTTPError as exc:
@@ -557,9 +580,8 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
 
     @app.get("/")
     def index():
-        if has_next_frontend:
-            return FileResponse(FRONTEND_OUT_DIR / "index.html")
-        return FileResponse(STATIC_DIR / "index.html")
+        target = FRONTEND_OUT_DIR / "index.html" if has_next_frontend else STATIC_DIR / "index.html"
+        return FileResponse(target, headers={"Cache-Control": "public, max-age=0, must-revalidate"})
 
     @app.get("/favicon.ico")
     def favicon():
@@ -569,7 +591,8 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         raise HTTPException(status_code=404)
 
     @app.get("/api/health")
-    def health():
+    def health(response: Response):
+        response.headers["Cache-Control"] = "no-store"
         if factory_url:
             try:
                 remote = json.loads(proxy_get("/api/health", timeout=min(factory_timeout, 3.0)))
@@ -601,15 +624,33 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         return {"status": "ok", "mode": "local", "data_root": str(root), "synced_at": cached_synced_at()}
 
     @app.get("/bao_cao_ca.csv")
-    def shift_csv(request: Request):
+    def shift_csv(request: Request, response: Response):
+        nonlocal proxy_csv_cache
         require_api_key(request)
         if factory_url:
+            now = time.monotonic()
+            with cache_lock:
+                cached_csv = proxy_csv_cache
+            if cached_csv and now < cached_csv[0]:
+                return Response(
+                    content=cached_csv[1],
+                    media_type="text/csv; charset=utf-8",
+                    headers={
+                        "Content-Disposition": 'attachment; filename="bao_cao_ca.csv"',
+                        "Cache-Control": LIVE_API_CACHE_CONTROL,
+                    },
+                )
             try:
                 raw = proxy_get("/bao_cao_ca.csv")
+                with cache_lock:
+                    proxy_csv_cache = (time.monotonic() + cache_ttl, raw)
                 return Response(
                     content=raw,
                     media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="bao_cao_ca.csv"'},
+                    headers={
+                        "Content-Disposition": 'attachment; filename="bao_cao_ca.csv"',
+                        "Cache-Control": LIVE_API_CACHE_CONTROL,
+                    },
                 )
             except (urllib.error.URLError, TimeoutError, OSError):
                 pass
@@ -618,23 +659,42 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
                 return Response(
                     content=kv_raw,
                     media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="bao_cao_ca.csv"'},
+                    headers={
+                        "Content-Disposition": 'attachment; filename="bao_cao_ca.csv"',
+                        "Cache-Control": "no-store",
+                    },
                 )
         csv_path = root / "bao_cao_ca.csv"
         if not csv_path.is_file() and fallback_root is not None:
             csv_path = fallback_root / "bao_cao_ca.csv"
         if not csv_path.is_file():
             raise HTTPException(status_code=404, detail="Không tìm thấy bao_cao_ca.csv")
-        return FileResponse(csv_path, media_type="text/csv; charset=utf-8", filename="bao_cao_ca.csv")
+        response.headers["Cache-Control"] = "no-store" if factory_url else LIVE_API_CACHE_CONTROL
+        return FileResponse(
+            csv_path,
+            media_type="text/csv; charset=utf-8",
+            filename="bao_cao_ca.csv",
+            headers={"Cache-Control": "no-store" if factory_url else LIVE_API_CACHE_CONTROL},
+        )
 
     @app.get("/api/machines")
-    def machines(request: Request):
-        nonlocal machines_cache
+    def machines(request: Request, response: Response):
+        nonlocal machines_cache, proxy_machines_cache
         require_api_key(request)
         if factory_url:
+            now = time.monotonic()
+            with cache_lock:
+                cached_machines = proxy_machines_cache
+            if cached_machines and now < cached_machines[0]:
+                return _json_response(cached_machines[1])
             try:
-                return json.loads(proxy_get("/api/machines"))
+                raw = proxy_get("/api/machines")
+                json.loads(raw)
+                with cache_lock:
+                    proxy_machines_cache = (time.monotonic() + cache_ttl, raw)
+                return _json_response(raw)
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+                response.headers["Cache-Control"] = "no-store"
                 kv_raw = kv_get("machines.json")
                 if kv_raw:
                     try:
@@ -649,6 +709,7 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         now = time.monotonic()
         with cache_lock:
             if machines_cache and now < machines_cache[0]:
+                response.headers["Cache-Control"] = "no-store" if factory_url else LIVE_API_CACHE_CONTROL
                 return machines_cache[1]
         items = []
         connected = 0
@@ -671,6 +732,9 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         result = {"items": items, "connected": connected}
         if factory_url:
             result["factory_offline"] = True
+            response.headers["Cache-Control"] = "no-store"
+        else:
+            response.headers["Cache-Control"] = LIVE_API_CACHE_CONTROL
         with cache_lock:
             machines_cache = (time.monotonic() + cache_ttl, result)
         return result
@@ -678,6 +742,7 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
     @app.get("/api/report")
     def report(
         request: Request,
+        response: Response,
         machine: str = "EM_06",
         start: str | None = None,
         end: str | None = None,
@@ -701,6 +766,12 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         if window and window not in ("full", "two_shifts", "admin"):
             raise HTTPException(status_code=400, detail="Phạm vi không hợp lệ")
         if factory_url:
+            proxy_key = (machine_id, start or "", end or "", window or "", source or "")
+            now = time.monotonic()
+            with cache_lock:
+                cached_proxy = proxy_report_cache.get(proxy_key)
+            if cached_proxy and now < cached_proxy[0]:
+                return _json_response(cached_proxy[1])
             params = {"machine": machine_id}
             if start:
                 params["start"] = start
@@ -713,9 +784,15 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
             try:
                 payload = json.loads(proxy_get("/api/report", params=params))
                 payload["server"] = _server_ip()
-                return payload
+                encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                with cache_lock:
+                    if len(proxy_report_cache) >= 64:
+                        proxy_report_cache.clear()
+                    proxy_report_cache[proxy_key] = (time.monotonic() + cache_ttl, encoded)
+                return _json_response(encoded)
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
                 pass
+            response.headers["Cache-Control"] = "no-store"
             kv_raw = kv_get(f"{db_machine}.json.gz")
             if kv_raw:
                 try:
@@ -753,6 +830,7 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
             cached_path, cached_mtime, cached_payload = cached_entry[1], cached_entry[2], cached_entry[3]
             cur_mtime = cached_path.stat().st_mtime_ns if cached_path and cached_path.is_file() else 0
             if cur_mtime == cached_mtime:
+                response.headers["Cache-Control"] = "no-store" if factory_url else LIVE_API_CACHE_CONTROL
                 return cached_payload
         worklog_dir, folder_name = worklog_for(machine_id)
         source_label = f"{folder_name}/ErrLog" if machine_id in AUTOMARKING_REPORT_PATHS else folder_name
@@ -795,6 +873,9 @@ def create_app(data_root: Path | None = None, snapshot_dir: Path | None = None) 
         payload["machine"].update({"name": machine_name(machine_id), "source": source_label})
         if factory_url:
             payload["factory_offline"] = True
+            response.headers["Cache-Control"] = "no-store"
+        else:
+            response.headers["Cache-Control"] = LIVE_API_CACHE_CONTROL
         payload["synced_at"] = cached_synced_at(prefer_snapshot=bool(factory_url))
         payload["server"] = _server_ip()
         with cache_lock:

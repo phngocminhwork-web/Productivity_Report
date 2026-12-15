@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DashboardClient } from "@/components/DashboardClient";
 import { OverviewView } from "@/components/views/OverviewView";
 import { DowntimeView } from "@/components/views/DowntimeView";
 import { DailyHourlyView } from "@/components/views/DailyHourlyView";
@@ -472,5 +474,58 @@ describe("Dashboard views", () => {
     const subRow = subCell.closest("tr")!;
     const table = subRow.closest("table")!;
     expect(subRow.querySelectorAll("td").length).toBe(table.querySelectorAll("thead th").length);
+  });
+
+  it("skips duplicate EM_06 query and lazy-loads bao_cao_ca.csv only after leaving overview", async () => {
+    const requestedUrls: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requestedUrls.push(url);
+      if (url === "/api/machines") {
+        return new Response(
+          JSON.stringify({
+            items: [
+              { id: "EM_06", name: "EM 06", source: "20261127_EM06", status: "live", group: "Cắt · EM", process: "cutting" },
+            ],
+            connected: 1,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.startsWith("/api/report")) {
+        return new Response(JSON.stringify(sampleCutting), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response("may,ngay,ca,thoi_gian_may_chay,thoi_gian_may_dung,san_luong_thuc_te\n", { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    try {
+      render(
+        <QueryClientProvider client={client}>
+          <DashboardClient />
+        </QueryClientProvider>,
+      );
+
+      await waitFor(() => {
+        expect(requestedUrls.some((u) => u.startsWith("/api/report"))).toBe(true);
+      });
+      expect(requestedUrls.filter((u) => u.startsWith("/api/report"))).toHaveLength(1);
+      expect(requestedUrls.some((u) => u.includes("window=admin"))).toBe(false);
+      expect(requestedUrls).not.toContain("/bao_cao_ca.csv");
+
+      const prodBtn = screen
+        .getAllByRole("button")
+        .find((b) => b.getAttribute("data-view") === "daily")!;
+      fireEvent.click(prodBtn);
+
+      await waitFor(() => {
+        expect(requestedUrls).toContain("/bao_cao_ca.csv");
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

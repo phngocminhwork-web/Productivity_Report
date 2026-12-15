@@ -103,11 +103,8 @@ describe("formatters & schemas", () => {
     expect(() => ReportPayloadSchema.parse(basePayload)).not.toThrow();
   });
 
-  it("picks default time range per EM machine", () => {
-    for (const id of ["EM_01", "EM_06", "EM_07", "EM_08", "EM_09", "EM_10"]) {
-      expect(defaultWindowForMachine(id)).toBe("admin");
-    }
-    for (const id of ["EM_02", "EM_03", "EM_04", "EM_05", "ATOM_01", "AM_01"]) {
+  it("always defaults to full window (per-day data) in the overview", () => {
+    for (const id of ["EM_01", "EM_02", "EM_06", "EM_07", "EM_10", "AM_01"]) {
       expect(defaultWindowForMachine(id)).toBe("full");
     }
     expect(defaultWindowForMachine(undefined)).toBe("full");

@@ -50,7 +50,7 @@ function DashboardContent() {
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [windowKey, setWindowKey] = useState<WindowKey>(() =>
-    defaultWindowForMachine("EM_06"),
+    activeView === "overview" ? "admin" : defaultWindowForMachine("EM_06"),
   );
   const [stopDay, setStopDay] = useState("");
   const [gapScope, setGapScope] = useState<"day" | "range">("range");

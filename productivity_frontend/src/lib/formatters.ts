@@ -17,7 +17,7 @@ export const WINDOW_META: Record<WindowKey, { label: string; labelEn: string; ra
 };
 
 export function defaultWindowForMachine(machineId?: string | null): WindowKey {
-  return "admin";
+  return "full";
 }
 
 export function fmt(value: number | string | null | undefined, digits = 0): string {

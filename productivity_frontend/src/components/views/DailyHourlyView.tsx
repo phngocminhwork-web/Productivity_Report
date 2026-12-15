@@ -58,6 +58,7 @@ export function DailyHourlyView({
   const hasPairs = showsPairs(data);
   const hasLayers = useMemo(() => data.daily.some((r) => (r.layers?.length ?? 0) > 0), [data.daily]);
   const [expandedDays, setExpandedDays] = useState<Set<string>>(() => new Set());
+  const [hourDayFilter, setHourDayFilter] = useState<string>("");
 
   const recentDaily = useMemo(
     () =>
@@ -71,6 +72,11 @@ export function DailyHourlyView({
   const sortedDailyDesc = useMemo(
     () => [...data.daily].sort((a, b) => b.date.localeCompare(a.date)),
     [data.daily],
+  );
+
+  const hourDays = useMemo(
+    () => Object.keys(data.daily_hours || {}).sort().reverse(),
+    [data.daily_hours],
   );
 
   const dailyShiftMap = useMemo<Record<string, DailyShiftRow[]>>(() => {
@@ -189,7 +195,10 @@ export function DailyHourlyView({
       number,
       DailyHourRow & { modelMap: Map<string, { model: string; cycles: number; pieces: number }> }
     >();
-    for (const dayRows of Object.values(data.daily_hours || {})) {
+    const dayRowsList = hourDayFilter
+      ? [data.daily_hours[hourDayFilter] ?? []]
+      : Object.values(data.daily_hours || {});
+    for (const dayRows of dayRowsList) {
       for (const row of dayRows) {
         let acc = byHour.get(row.hour);
         if (!acc) {
@@ -240,7 +249,7 @@ export function DailyHourlyView({
           fill: shiftColor(shiftName),
         };
       });
-  }, [data]);
+  }, [data, hourDayFilter]);
 
   const hourlyColumns = useMemo<
     ColumnDef<DailyHourRow & { shiftName: string }, unknown>[]
@@ -490,6 +499,22 @@ export function DailyHourlyView({
                   ? t("Theo giờ và sản phẩm", "By hour & product")
                   : t("Theo giờ và mã hàng", "By hour & model")}
               </h4>
+              {hourDays.length > 0 ? (
+                <select
+                  id="hourDay"
+                  aria-label={t("Chọn ngày chi tiết theo giờ", "Select hourly date")}
+                  value={hourDayFilter}
+                  onChange={(e) => setHourDayFilter(e.target.value)}
+                  className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2.5 text-xs font-mono text-[#0f172a] focus:border-[#1e40af] focus:outline-none"
+                >
+                  <option value="">{t("Tất cả ngày", "All days")}</option>
+                  {hourDays.map((day) => (
+                    <option key={day} value={day}>
+                      {formatDate(day)}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
             </div>
 
             {hourlyRows.length > 0 ? (

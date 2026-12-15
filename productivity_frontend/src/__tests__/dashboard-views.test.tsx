@@ -406,7 +406,7 @@ describe("Dashboard views", () => {
     expect(emBtn.parentElement).not.toBe(atomBtn.parentElement);
   });
 
-  it("aggregates Hourly Breakdown across filtered days without #hourDay selector", () => {
+  it("aggregates Hourly Breakdown across days and supports the #hourDay day filter", () => {
     const multiDay: ReportPayload = {
       ...sampleCutting,
       daily_hours: {
@@ -437,8 +437,11 @@ describe("Dashboard views", () => {
       },
     };
     render(<DailyHourlyView data={multiDay} workingShifts={[]} />);
-    expect(document.getElementById("hourDay")).not.toBeInTheDocument();
+    expect(document.getElementById("hourDay")).toBeInTheDocument();
     expect(screen.getByText("MODEL A (250)")).toBeInTheDocument();
+    fireEvent.change(document.getElementById("hourDay")!, { target: { value: "2026-11-01" } });
+    expect(screen.getByText("MODEL A (100)")).toBeInTheDocument();
+    expect(screen.queryByText("MODEL A (250)")).not.toBeInTheDocument();
   });
 
   it("collapses daily shift subrows by default and aligns EM_02 subrow columns with headers", () => {

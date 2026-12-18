@@ -49,6 +49,47 @@ function shiftColor(shiftName: string): string {
   return "#8b5cf6";
 }
 
+type HourlyTooltipPayload = {
+  hourLabel?: string;
+  shiftName?: string;
+  pieces?: number;
+  pairs?: number;
+};
+
+export function HourlyTooltip({
+  active,
+  payload,
+  marking,
+  hasPairs,
+  t,
+}: {
+  active?: boolean;
+  payload?: ReadonlyArray<{ payload?: HourlyTooltipPayload }>;
+  marking: boolean;
+  hasPairs: boolean;
+  t: (vi: string, en: string) => string;
+}) {
+  const p = payload?.[0]?.payload;
+  if (!active || !p) return null;
+  return (
+    <div className="rounded-md border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-xs shadow-xs">
+      <p className="font-semibold text-[#0f172a]">
+        {p.hourLabel} · {p.shiftName}
+      </p>
+      <p className="text-[#475569]">
+        {marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces")}:{" "}
+        <span className="font-mono font-semibold tabular-nums text-[#0f172a]">{fmt(p.pieces ?? 0)}</span>
+      </p>
+      {hasPairs ? (
+        <p className="text-[#475569]">
+          {t("Đôi", "Pairs")}:{" "}
+          <span className="font-mono font-semibold tabular-nums text-[#0f172a]">{fmt(p.pairs ?? 0, 1)}</span>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function DailyHourlyView({
   data,
   workingShifts,
@@ -542,15 +583,9 @@ export function DailyHourlyView({
                       />
                       <Tooltip
                         cursor={false}
-                        labelFormatter={(_, payload) => {
-                          const p = payload?.[0]?.payload;
-                          return p ? `${p.hourLabel} · ${p.shiftName}` : "";
-                        }}
-                        formatter={(value) => [
-                          fmt(Number(value)),
-                          marking ? t("Sản phẩm", "Units") : t("Chi tiết", "Pieces"),
-                        ]}
-                        contentStyle={{ fontSize: "12px", borderRadius: "6px" }}
+                        content={(props) => (
+                          <HourlyTooltip {...props} marking={marking} hasPairs={hasPairs} t={t} />
+                        )}
                       />
                       <Bar
                         dataKey="pieces"

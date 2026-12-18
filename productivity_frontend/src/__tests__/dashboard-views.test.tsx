@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DashboardClient } from "@/components/DashboardClient";
 import { OverviewView } from "@/components/views/OverviewView";
 import { DowntimeView } from "@/components/views/DowntimeView";
-import { DailyHourlyView } from "@/components/views/DailyHourlyView";
+import { DailyHourlyView, HourlyTooltip } from "@/components/views/DailyHourlyView";
 import { ApiStatusChip, Sidebar } from "@/components/layout/Sidebar";
 import { FilterDeck } from "@/components/layout/FilterDeck";
 import { MachineDeck } from "@/components/layout/MachineDeck";
@@ -485,6 +485,20 @@ describe("Dashboard views", () => {
     fireEvent.change(document.getElementById("hourDay")!, { target: { value: "2026-11-01" } });
     expect(screen.getByText("MODEL A (100)")).toBeInTheDocument();
     expect(screen.queryByText("MODEL A (250)")).not.toBeInTheDocument();
+  });
+
+  it("shows pairs below pieces in the hourly chart tooltip", () => {
+    render(
+      <HourlyTooltip
+        active
+        marking={false}
+        hasPairs
+        t={(vi) => vi}
+        payload={[{ payload: { hourLabel: "08h", shiftName: "Ca 1", pieces: 250, pairs: 125 } }]}
+      />,
+    );
+    expect(screen.getByText(/Chi tiết:/)).toBeInTheDocument();
+    expect(screen.getByText(/Đôi:/)).toBeInTheDocument();
   });
 
   it("collapses daily shift subrows by default and aligns EM_02 subrow columns with headers", () => {

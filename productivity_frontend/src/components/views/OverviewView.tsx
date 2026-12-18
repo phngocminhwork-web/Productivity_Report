@@ -69,9 +69,14 @@ function summarizeRange(data: ReportPayload, startDate: string, endDate: string)
   return { pieces, pairs, cutHours, utilPct, stopCount };
 }
 
+export type CutSource = "vamp" | "component";
+
 export interface MachineReportEntry {
   machine: MachineItem;
+  /** Component-cut data (default), or the only data for non-dual machines. */
   data?: ReportPayload;
+  /** Vamp-cut data for EM_06/EM_07, shown when the card toggle selects "vamp". */
+  vampData?: ReportPayload;
   isLoading?: boolean;
 }
 
@@ -79,8 +84,14 @@ interface OverviewViewProps {
   data?: ReportPayload;
   activeMachine?: string;
   allMachineReports?: MachineReportEntry[];
-  onSelectMachine?: (id: string, range?: { start: string; end: string }) => void;
+  onSelectMachine?: (
+    id: string,
+    range?: { start: string; end: string },
+    source?: CutSource,
+  ) => void;
 }
+
+const DUAL_CUT_MACHINES = new Set(["EM_06", "EM_07"]);
 
 function fallbackEntries(data: ReportPayload): MachineReportEntry[] {
   const id = data.machine.id || "EM_06";
@@ -108,6 +119,7 @@ export function OverviewView({
 }: OverviewViewProps) {
   const { lang, t } = useLang();
   const [rangeKey, setRangeKey] = useState<OverviewRangeKey>("day");
+  const [cutSourceByMachine, setCutSourceByMachine] = useState<Record<string, CutSource>>({});
 
   const entries =
     allMachineReports && allMachineReports.length > 0
@@ -116,9 +128,14 @@ export function OverviewView({
         ? fallbackEntries(data)
         : [];
 
+  const entrySource = (e: MachineReportEntry): CutSource =>
+    cutSourceByMachine[e.machine.id] === "vamp" && e.vampData ? "vamp" : "component";
+  const entryData = (e: MachineReportEntry): ReportPayload | undefined =>
+    entrySource(e) === "vamp" ? e.vampData : e.data;
+
   const liveEntries = entries.filter((e) => e.machine.status === "live");
   const lastDays = liveEntries
-    .map((e) => e.data?.period?.last_day)
+    .flatMap((e) => [e.data?.period?.last_day, e.vampData?.period?.last_day])
     .filter((d): d is string => Boolean(d));
   const anchorDay =
     lastDays.length > 0
@@ -139,7 +156,9 @@ export function OverviewView({
       fill: string;
     }> = [];
 
-    for (const { machine, data: mData } of liveEntries) {
+    for (const entry of liveEntries) {
+      const { machine } = entry;
+      const mData = entryData(entry);
       if (!mData) continue;
       const summary = summarizeRange(mData, startDate, endDate);
       const utilPct = Number(summary.utilPct.toFixed(1));
@@ -167,7 +186,7 @@ export function OverviewView({
       avgMachineCutHours: avgCutHours,
       kpi: { loadedCount, lowUtilCount, avgUtilPct, totalCutHours, totalStops },
     };
-  }, [liveEntries, startDate, endDate]);
+  }, [liveEntries, startDate, endDate, cutSourceByMachine]);
 
   return (
     <div className="space-y-3">
@@ -410,7 +429,11 @@ export function OverviewView({
       </p>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {liveEntries.map(({ machine, data: mData, isLoading }) => {
+        {liveEntries.map((entry) => {
+          const { machine, isLoading } = entry;
+          const source = entrySource(entry);
+          const mData = entryData(entry);
+          const hasDualCut = DUAL_CUT_MACHINES.has(machine.id) && Boolean(entry.vampData);
           const selected = machine.id === activeMachine;
           const marking = machine.process === "marking" || isMarkingMachine(mData);
           const hasPairs = !marking;
@@ -423,7 +446,9 @@ export function OverviewView({
             <Card
               key={machine.id}
               data-low-util={lowUtil ? "true" : "false"}
-              onClick={() => onSelectMachine?.(machine.id, { start: startDate, end: endDate })}
+              onClick={() =>
+                onSelectMachine?.(machine.id, { start: startDate, end: endDate }, source)
+              }
               className={cn(
                 "transition-all",
                 onSelectMachine && "cursor-pointer hover:border-[#3b82f6]",
@@ -472,6 +497,41 @@ export function OverviewView({
                     {summary ? fmtPct(summary.utilPct) : "—"}
                   </span>
                 </div>
+
+                {hasDualCut ? (
+                  <div
+                    role="group"
+                    aria-label={t("Loại dữ liệu cắt", "Cutting data source")}
+                    data-overview-cut-source={machine.id}
+                    className="no-print inline-flex rounded-md border border-[#dbeafe] bg-[#f8fafc] p-0.5 dark:border-[#334155] dark:bg-[#1e293b]"
+                  >
+                    {(
+                      [
+                        ["vamp", t("Cắt vamp", "Vamp cutting")],
+                        ["component", t("Cắt chi tiết", "Component cutting")],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        data-cut-source={key}
+                        aria-pressed={source === key}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCutSourceByMachine((prev) => ({ ...prev, [machine.id]: key }));
+                        }}
+                        className={cn(
+                          "rounded px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                          source === key
+                            ? "bg-[#1e40af] text-white shadow-xs dark:bg-[#3b82f6]"
+                            : "text-[#334155] hover:text-[#0f172a] dark:text-[#94a3b8] dark:hover:text-white",
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
 
                 {isLoading && !mData ? (
                   <div className="space-y-2 py-1">

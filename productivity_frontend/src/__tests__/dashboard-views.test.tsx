@@ -105,10 +105,11 @@ describe("Dashboard views", () => {
     expect(screen.getByText("620 chi tiết")).toBeInTheDocument();
 
     fireEvent.click(card());
-    expect(onSelectMachine).toHaveBeenCalledWith("EM_06", {
-      start: "2026-11-02",
-      end: "2026-11-02",
-    });
+    expect(onSelectMachine).toHaveBeenCalledWith(
+      "EM_06",
+      { start: "2026-11-02", end: "2026-11-02" },
+      "component",
+    );
     expect(card()).toHaveAttribute("data-low-util", "false");
 
     fireEvent.change(screen.getByLabelText("Khoảng thời gian"), { target: { value: "3days" } });
@@ -116,10 +117,11 @@ describe("Dashboard views", () => {
     expect(screen.getByText("820 chi tiết")).toBeInTheDocument();
 
     fireEvent.click(card());
-    expect(onSelectMachine).toHaveBeenLastCalledWith("EM_06", {
-      start: "2026-10-31",
-      end: "2026-11-02",
-    });
+    expect(onSelectMachine).toHaveBeenLastCalledWith(
+      "EM_06",
+      { start: "2026-10-31", end: "2026-11-02" },
+      "component",
+    );
 
     const lowUtilPayload: ReportPayload = {
       ...sampleCutting,
@@ -135,6 +137,45 @@ describe("Dashboard views", () => {
     rerender(<OverviewView data={markingPayload} />);
     expect(screen.queryByText("Sản lượng (đôi)")).not.toBeInTheDocument();
     expect(screen.getAllByText("Auto Marking 03").length).toBeGreaterThan(0);
+  });
+
+  it("switches EM_06 overview card between component (default) and vamp data", () => {
+    const vamp: ReportPayload = {
+      ...sampleCutting,
+      daily: [
+        {
+          ...sampleCutting.daily[0],
+          pieces: 1000,
+          pairs: 500,
+          cut_h: 10,
+          window_h: 24,
+        },
+      ],
+    };
+    const onSelectMachine = vi.fn();
+    render(
+      <OverviewView
+        data={sampleCutting}
+        onSelectMachine={onSelectMachine}
+        allMachineReports={[
+          {
+            machine: { id: "EM_06", name: "EM 06", source: "", status: "live", group: "Cắt · EM", process: "cutting" },
+            data: sampleCutting,
+            vampData: vamp,
+          },
+        ]}
+      />,
+    );
+    expect(document.querySelector('[data-overview-cut-source="EM_06"]')).not.toBeNull();
+    expect(screen.getByText("310,0")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cắt vamp" }));
+    expect(screen.getByText("500,0")).toBeInTheDocument();
+    expect(screen.getByText("1.000 chi tiết")).toBeInTheDocument();
+    expect(onSelectMachine).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cắt chi tiết" }));
+    expect(screen.getByText("310,0")).toBeInTheDocument();
   });
 
   it("renders overview summary KPIs and chart cards across live machines", () => {
@@ -512,7 +553,11 @@ describe("Dashboard views", () => {
       await waitFor(() => {
         expect(requestedUrls.some((u) => u.startsWith("/api/report"))).toBe(true);
       });
-      expect(requestedUrls.filter((u) => u.startsWith("/api/report"))).toHaveLength(1);
+      const reportUrls = requestedUrls.filter((u) => u.startsWith("/api/report"));
+      // EM_06 is dual-cut: component (default) + vamp (Overview card toggle).
+      expect(reportUrls).toHaveLength(2);
+      expect(reportUrls.some((u) => u.includes("source=component"))).toBe(true);
+      expect(reportUrls.some((u) => u.includes("source=vamp"))).toBe(true);
       expect(requestedUrls.some((u) => u.includes("window=admin"))).toBe(false);
       expect(requestedUrls).not.toContain("/bao_cao_ca.csv");
 

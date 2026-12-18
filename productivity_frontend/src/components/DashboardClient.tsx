@@ -129,11 +129,39 @@ function DashboardContent() {
   const liveReportMap = new Map(
     liveMachines.map((m, idx) => [m.id, liveReports[idx]]),
   );
+
+  // EM_06/EM_07 cắt cả vamp (cycles) lẫn chi tiết (_Component.db): tải thêm
+  // nguồn vamp cho thẻ Tổng quan để chuyển qua lại trong từng thẻ máy.
+  const dualCutMachines = liveMachines.filter((m) => m.id === "EM_06" || m.id === "EM_07");
+  const vampReports = useQueries({
+    queries: dualCutMachines.map((m) => {
+      const machineWindow = defaultWindowForMachine(m.id);
+      return {
+        queryKey: ["report", m.id, overviewStart, overviewEnd, machineWindow, "vamp"],
+        queryFn: () =>
+          fetchReport({
+            machine: m.id,
+            start: overviewStart,
+            end: overviewEnd,
+            window: machineWindow,
+            source: "vamp",
+          }),
+        enabled: activeView === "overview",
+        refetchInterval: activeView === "overview" ? 60_000 : false,
+      };
+    }),
+  });
+  const vampReportMap = new Map(
+    dualCutMachines.map((m, idx) => [m.id, vampReports[idx]]),
+  );
+
   const allMachineReports = allMachines.map((m) => {
     const q = liveReportMap.get(m.id);
+    const vampQ = vampReportMap.get(m.id);
     return {
       machine: m,
       data: q?.data ?? (m.id === machine ? reportQuery.data : undefined),
+      vampData: vampQ?.data,
       isLoading: m.status === "live" && Boolean(q?.isLoading),
     };
   });
@@ -386,8 +414,9 @@ function DashboardContent() {
                         data={data}
                         activeMachine={machine}
                         allMachineReports={allMachineReports}
-                        onSelectMachine={(id, range) => {
+                        onSelectMachine={(id, range, source) => {
                           handleSelectMachine(id);
+                          if (source) setCutSource(source);
                           if (range) {
                             setStart(range.start);
                             setEnd(range.end);

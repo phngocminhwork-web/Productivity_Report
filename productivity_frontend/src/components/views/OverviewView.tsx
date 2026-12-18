@@ -73,9 +73,9 @@ export type CutSource = "vamp" | "component";
 
 export interface MachineReportEntry {
   machine: MachineItem;
-  /** Component-cut data (default), or the only data for non-dual machines. */
+  /** Component-cut data, or the only data for non-dual machines. */
   data?: ReportPayload;
-  /** Vamp-cut data for EM_06/EM_07, shown when the card toggle selects "vamp". */
+  /** Vamp-cut data for EM_06/EM_07; shown by default when present on the Overview. */
   vampData?: ReportPayload;
   isLoading?: boolean;
 }
@@ -128,8 +128,11 @@ export function OverviewView({
         ? fallbackEntries(data)
         : [];
 
-  const entrySource = (e: MachineReportEntry): CutSource =>
-    cutSourceByMachine[e.machine.id] === "vamp" && e.vampData ? "vamp" : "component";
+  const entrySource = (e: MachineReportEntry): CutSource => {
+    const picked = cutSourceByMachine[e.machine.id];
+    if (picked === "component") return "component";
+    return e.vampData ? "vamp" : "component";
+  };
   const entryData = (e: MachineReportEntry): ReportPayload | undefined =>
     entrySource(e) === "vamp" ? e.vampData : e.data;
 

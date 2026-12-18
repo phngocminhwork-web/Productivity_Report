@@ -139,7 +139,7 @@ describe("Dashboard views", () => {
     expect(screen.getAllByText("Auto Marking 03").length).toBeGreaterThan(0);
   });
 
-  it("switches EM_06 overview card between component (default) and vamp data", () => {
+  it("defaults EM_06 overview card to vamp and switches to component data", () => {
     const vamp: ReportPayload = {
       ...sampleCutting,
       daily: [
@@ -167,15 +167,15 @@ describe("Dashboard views", () => {
       />,
     );
     expect(document.querySelector('[data-overview-cut-source="EM_06"]')).not.toBeNull();
-    expect(screen.getByText("310,0")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Cắt vamp" }));
     expect(screen.getByText("500,0")).toBeInTheDocument();
     expect(screen.getByText("1.000 chi tiết")).toBeInTheDocument();
-    expect(onSelectMachine).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Cắt chi tiết" }));
     expect(screen.getByText("310,0")).toBeInTheDocument();
+    expect(onSelectMachine).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cắt vamp" }));
+    expect(screen.getByText("500,0")).toBeInTheDocument();
   });
 
   it("renders overview summary KPIs and chart cards across live machines", () => {

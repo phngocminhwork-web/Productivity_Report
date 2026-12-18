@@ -98,6 +98,39 @@ def test_load_cycles_db_matches_dat_and_recomputes_pairs(worklog: Path, tmp_path
     assert sum(c.pairs for c in from_db) == pytest.approx(sum(c.pairs for c in from_dat))
 
 
+def test_vamp_880v16_models_divide_by_4_on_em06_em07_only(tmp_path: Path):
+    db_path = tmp_path / "vamp.db"
+    rows = [
+        ("880V16 M2E", 8),
+        ("880V15 MD 8T", 6),
+        ("V16 WB 8T", 4),
+    ]
+    with sqlite3.connect(db_path) as con:
+        con.execute(
+            """CREATE TABLE cycles (
+                machine, day, file_day, seq, record_time, record_second,
+                model_raw, model, mode, pieces, cut_s, feed_mm, parts, flags, pairs
+            )"""
+        )
+        for machine in ("EM_06", "EM_07"):
+            for seq, (model, pieces) in enumerate(rows, start=1):
+                con.execute(
+                    "INSERT INTO cycles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (
+                        machine, "2026-11-02", "2026-11-02", seq, "08:00:00", 8 * 3600,
+                        model, model, "", pieces, 60, 0, "[]", "[]", 0,
+                    ),
+                )
+    vamp = load_cycles_db(db_path, 650, "EM_06")
+    assert [(c.model, c.pairs) for c in vamp] == [
+        ("880V16 M2E", 2.0),
+        ("880V15 MD 8T", 3.0),
+        ("V16 WB 8T", 2.0),
+    ]
+    assert load_cycles_db(db_path, 650, "EM_07")[0].pairs == 2.0
+    assert load_cycles_db(db_path, 650, None)[0].pairs == 4.0
+
+
 def test_normalize_model_collapses_unnamed_variants():
     assert normalize_model("Ch?a ??t tên") == UNNAMED
     assert normalize_model("Chưa đặt tên") == UNNAMED

@@ -39,6 +39,9 @@ GAP_BUCKETS = (
 CHANGEOVER_MAX_S = 3600
 PAIR_THRESHOLD = 650
 PAIR_THRESHOLDS = {"EM_06": 650, "EM_07": 650}
+# Vamp machines EM_06/EM_07: 880V16* models count 1 pair per 4 pieces.
+VAMP_DIV4_MACHINES = {"EM_06", "EM_07"}
+VAMP_DIV4_MODEL_PREFIX = "880V16"
 MACHINE_START_DATES = {"EM_07": "2026-10-23"}
 
 
@@ -190,17 +193,27 @@ def _absolute_second(file_day: str, second: int | float) -> float:
     return date.fromisoformat(file_day).toordinal() * 86400 + second
 
 
-def _with_pairs(cycles: list[Cycle], threshold: int = PAIR_THRESHOLD) -> list[Cycle]:
+def _with_pairs(
+    cycles: list[Cycle], threshold: int = PAIR_THRESHOLD, vamp_div4: bool = False
+) -> list[Cycle]:
     if threshold <= 0:
         return [replace(cycle, pairs=0.0) for cycle in cycles]
     day_pieces: dict[str, float] = defaultdict(float)
     for cycle in cycles:
         day_pieces[cycle.day] += cycle.pieces
     divisors = {day: pair_divisor(pieces, threshold) for day, pieces in day_pieces.items()}
-    return [replace(cycle, pairs=cycle.pieces / divisors[cycle.day]) for cycle in cycles]
+
+    def pairs_of(cycle: Cycle) -> float:
+        if vamp_div4 and cycle.model.upper().startswith(VAMP_DIV4_MODEL_PREFIX):
+            return cycle.pieces / 4
+        return cycle.pieces / divisors[cycle.day]
+
+    return [replace(cycle, pairs=pairs_of(cycle)) for cycle in cycles]
 
 
-def load_cycles(worklog_dir: Path, threshold: int = PAIR_THRESHOLD) -> list[Cycle]:
+def load_cycles(
+    worklog_dir: Path, threshold: int = PAIR_THRESHOLD, vamp_div4: bool = False
+) -> list[Cycle]:
     cycles: list[Cycle] = []
     for path in sorted(worklog_dir.rglob("*.dat")):
         file_day = _normalize_day(path.stem)
@@ -258,7 +271,7 @@ def load_cycles(worklog_dir: Path, threshold: int = PAIR_THRESHOLD) -> list[Cycl
                     flags=tuple(flags),
                 )
             )
-    return _with_pairs(cycles, threshold)
+    return _with_pairs(cycles, threshold, vamp_div4=vamp_div4)
 
 
 def load_cycles_db(db_path: Path, threshold: int = PAIR_THRESHOLD, machine: str | None = None) -> list[Cycle]:
@@ -317,7 +330,9 @@ def load_cycles_db(db_path: Path, threshold: int = PAIR_THRESHOLD, machine: str 
                 flags=flags,
             )
         )
-    return _with_pairs(cycles, threshold)
+    return _with_pairs(
+        cycles, threshold, vamp_div4=machine_key(machine or "") in VAMP_DIV4_MACHINES
+    )
 
 
 @dataclass
@@ -817,7 +832,13 @@ def analyze(
 ) -> dict:
     start = _filter_day(start_date)
     end = _filter_day(end_date)
-    source = load_cycles_db(db_path, threshold, machine) if db_path else load_cycles(worklog_dir, threshold)
+    source = (
+        load_cycles_db(db_path, threshold, machine)
+        if db_path
+        else load_cycles(
+            worklog_dir, threshold, vamp_div4=machine_key(machine or "") in VAMP_DIV4_MACHINES
+        )
+    )
     cycles = [
         cycle
         for cycle in source

@@ -6,6 +6,7 @@ import { DashboardClient } from "@/components/DashboardClient";
 import { OverviewView } from "@/components/views/OverviewView";
 import { DowntimeView } from "@/components/views/DowntimeView";
 import { DailyHourlyView, HourlyTooltip } from "@/components/views/DailyHourlyView";
+import { buildTravellingRows, ReportView } from "@/components/views/ReportView";
 import { ApiStatusChip, Sidebar } from "@/components/layout/Sidebar";
 import { FilterDeck } from "@/components/layout/FilterDeck";
 import { MachineDeck } from "@/components/layout/MachineDeck";
@@ -81,6 +82,44 @@ const sampleCutting: ReportPayload = {
 };
 
 describe("Dashboard views", () => {
+  it("builds travelling time rows per date/shift/machine type with /27000 basis", () => {
+    const data: ReportPayload = {
+      ...sampleCutting,
+      daily_hours: {
+        "2026-11-02": [
+          { hour: 7, cycles: 2, pieces: 10, pairs: 5, cut_h: 1.08, first: "07:15:00", last: "08:15:00", models: [] },
+          { hour: 15, cycles: 1, pieces: 5, pairs: 2.5, cut_h: 0.54, first: "15:10:00", last: "15:40:00", models: [] },
+          { hour: 0, cycles: 1, pieces: 3, pairs: 1.5, cut_h: 0.54, first: "00:05:00", last: "00:35:00", models: [] },
+        ],
+      },
+    };
+    // 1.08h = 3888s → 14.4%; 0.54h = 1944s → 7.2% (Ca 2 và Ca 3 tách riêng).
+    expect(buildTravellingRows(data)).toEqual([
+      { date: "2026-11-02", shift: "Ca 1", machineType: "EM", machineNo: "EM_06", travelling_pct: 14.4 },
+      { date: "2026-11-02", shift: "Ca 2", machineType: "EM", machineNo: "EM_06", travelling_pct: 7.2 },
+      { date: "2026-11-02", shift: "Ca 3", machineType: "EM", machineNo: "EM_06", travelling_pct: 7.2 },
+    ]);
+
+    render(
+      <LangProvider>
+        <ReportView data={data} />
+      </LangProvider>,
+    );
+    expect(screen.getByText("14,4%")).toBeInTheDocument();
+    expect(screen.getAllByText("7,2%")).toHaveLength(2);
+    expect(screen.getAllByText("02-11-2026")).toHaveLength(3);
+    expect(screen.getAllByText("EM_06")).toHaveLength(3);
+
+    // Lọc theo ca: chỉ còn Ca 1.
+    fireEvent.change(screen.getByLabelText("Lọc theo ca"), { target: { value: "Ca 1" } });
+    expect(screen.getByText("14,4%")).toBeInTheDocument();
+    expect(screen.queryByText("7,2%")).not.toBeInTheDocument();
+
+    // Lọc ngưỡng %: đặt ≥10 trong khi đang lọc Ca 1 (14,4%) vẫn còn dòng; đổi ngưỡng 20 thì trống.
+    fireEvent.change(screen.getByLabelText("Lọc Travelling Time % tối thiểu"), { target: { value: "20" } });
+    expect(screen.getByText("Chưa có dữ liệu.")).toBeInTheDocument();
+  });
+
   it("renders compact machine cards in pairs with range filters and hides pairs for marking machine", () => {
     const multiDayCutting: ReportPayload = {
       ...sampleCutting,
@@ -294,6 +333,7 @@ describe("Dashboard views", () => {
       "Sản lượng",
       "Dừng máy",
       "Sản phẩm",
+      "Báo cáo",
     ]);
 
     fireEvent.click(screen.getByRole("button", { name: /VI\/EN/i }));
@@ -302,6 +342,7 @@ describe("Dashboard views", () => {
       "Production",
       "Downtime",
       "Models",
+      "Report",
     ]);
   });
 

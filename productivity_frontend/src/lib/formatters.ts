@@ -1,13 +1,14 @@
 import type { ReportPayload, WindowKey } from "./schemas";
 import type { Lang } from "./i18n";
 
-export type ViewKey = "overview" | "daily" | "stop" | "model";
+export type ViewKey = "overview" | "daily" | "stop" | "model" | "report";
 
 export const VIEW_ITEMS: Array<{ key: ViewKey; label: string; labelEn: string }> = [
   { key: "overview", label: "Tổng quan", labelEn: "Overview" },
   { key: "daily", label: "Sản lượng", labelEn: "Production" },
   { key: "stop", label: "Dừng máy", labelEn: "Downtime" },
   { key: "model", label: "Sản phẩm", labelEn: "Models" },
+  { key: "report", label: "Báo cáo", labelEn: "Report" },
 ];
 
 export const WINDOW_META: Record<WindowKey, { label: string; labelEn: string; range: string }> = {

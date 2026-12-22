@@ -28,6 +28,10 @@ const ModelView = dynamic(
   () => import("@/components/views/ModelView").then((m) => m.ModelView),
   { ssr: false, loading: ViewSkeleton },
 );
+const ReportView = dynamic(
+  () => import("@/components/views/ReportView").then((m) => m.ReportView),
+  { ssr: false, loading: ViewSkeleton },
+);
 import { fetchMachines, fetchReport, fetchWorkingShiftsCsv } from "@/lib/api";
 import { downloadWorkingShiftCsv } from "@/lib/export";
 import {
@@ -426,6 +430,7 @@ function DashboardContent() {
                       />
                     ) : null}
                     {activeView === "model" && data ? <ModelView data={data} /> : null}
+                    {activeView === "report" && data ? <ReportView data={data} /> : null}
                     {activeView === "daily" && data ? (
                       <DailyHourlyView
                         data={data}

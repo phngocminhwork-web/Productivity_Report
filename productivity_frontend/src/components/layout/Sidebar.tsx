@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   CalendarClock,
+  FileText,
   LayoutDashboard,
   Menu,
   Moon,
@@ -21,6 +22,7 @@ const VIEW_ICONS: Record<ViewKey, React.ComponentType<{ className?: string }>> =
   model: Package,
   daily: CalendarClock,
   stop: PauseCircle,
+  report: FileText,
 };
 
 interface ApiStatusChipProps {

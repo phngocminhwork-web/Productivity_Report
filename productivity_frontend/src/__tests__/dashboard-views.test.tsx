@@ -187,7 +187,12 @@ describe("Dashboard views", () => {
     );
     expect(screen.getAllByText("EM_06")).toHaveLength(1);
     expect(screen.getAllByText("ATOM_01")).toHaveLength(2);
-    expect(screen.getAllByText("Atom")).toHaveLength(2);
+    expect(screen.getAllByText("Atom", { selector: "td" })).toHaveLength(2);
+
+    // Lọc theo Machine Type = Atom: mất dòng EM_06, giữ nguyên 2 dòng ATOM_01.
+    fireEvent.change(screen.getByLabelText("Lọc theo loại máy"), { target: { value: "Atom" } });
+    expect(screen.queryByText("EM_06")).not.toBeInTheDocument();
+    expect(screen.getAllByText("ATOM_01")).toHaveLength(2);
   });
 
   it("sorts travelling rows ascending (small to large) then descending via header button", () => {

@@ -96,15 +96,23 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
     return buildTravellingRowsForAll(payloads);
   }, [allData, data]);
   const [shiftFilter, setShiftFilter] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
   const [rangeDays, setRangeDays] = useState("");
   const [sortOrder, setSortOrder] = useState<TravellingSortOrder>("");
   const shifts = useMemo(() => [...new Set(allRows.map((r) => r.shift))].sort(), [allRows]);
+  const machineTypes = useMemo(() => {
+    const present = new Set(allRows.map((r) => r.machineType));
+    return Object.values(MACHINE_TYPES).filter((type) => present.has(type));
+  }, [allRows]);
   const rangeDayCount = TRAVELLING_RANGE_DAYS[rangeDays];
   const cutoffDate =
     rangeDayCount && allRows.length > 0 ? travellingCutoffDate(allRows[0].date, rangeDayCount) : "";
   const rows = sortTravellingRows(
     allRows.filter(
-      (r) => (!shiftFilter || r.shift === shiftFilter) && (!cutoffDate || r.date >= cutoffDate),
+      (r) =>
+        (!shiftFilter || r.shift === shiftFilter) &&
+        (!typeFilter || r.machineType === typeFilter) &&
+        (!cutoffDate || r.date >= cutoffDate),
     ),
     sortOrder,
   );
@@ -170,6 +178,22 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
               {shifts.map((shift) => (
                 <option key={shift} value={shift}>
                   {shift}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-xs font-medium text-[#475569] dark:text-[#94a3b8]">
+            {t("Machine Type", "Machine Type")}
+            <select
+              aria-label={t("Lọc theo loại máy", "Filter by machine type")}
+              className={`mt-1 block ${FILTER_INPUT_CLASS}`}
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+            >
+              <option value="">{t("Tất cả", "All")}</option>
+              {machineTypes.map((type) => (
+                <option key={type} value={type}>
+                  {type}
                 </option>
               ))}
             </select>

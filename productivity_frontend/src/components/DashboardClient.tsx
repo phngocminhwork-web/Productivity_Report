@@ -198,6 +198,8 @@ function DashboardContent() {
     await reportQuery.refetch();
   };
 
+  // Trang Báo cáo dùng máy/kỳ đã chọn ở các tab khác; không hiện FilterDeck/MachineDeck/tiêu đề báo cáo.
+  const showDecks = activeView !== "overview" && activeView !== "report";
   const overviewSampleData =
     liveReportMap.get(machine)?.data ?? liveReports.find((q) => q.data)?.data;
   const data = isOverview ? overviewSampleData : reportQuery.data;
@@ -250,7 +252,7 @@ function DashboardContent() {
               />
             </div>
           ) : null}
-          {activeView !== "overview" ? (
+          {showDecks ? (
             <FilterDeck
               machines={machinesQuery.data?.items ?? []}
               machine={machine}
@@ -274,7 +276,7 @@ function DashboardContent() {
             />
           ) : null}
 
-          {activeView !== "overview" ? (
+          {showDecks ? (
             <MachineDeck
               machines={machinesQuery.data?.items ?? []}
               activeMachine={machine}
@@ -283,7 +285,7 @@ function DashboardContent() {
           ) : null}
 
           <div className="min-w-0 space-y-4">
-              {activeView !== "overview" ? (
+              {showDecks ? (
                 <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0]/90 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_6px_18px_-8px_rgba(37,99,235,0.08)]">
                   <div>
                     <h2 id="reportHeading" className="text-base font-bold text-[#0f172a]">

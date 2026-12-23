@@ -214,11 +214,10 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
             <SortIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         ),
-        meta: { align: "right" },
         cell: ({ getValue }) => {
           const pct = getValue<number>();
           return (
-            <span className="inline-flex items-center justify-end gap-2">
+            <span className="inline-flex items-center justify-start gap-2">
               <span
                 className="report-bar hidden h-1.5 w-24 overflow-hidden rounded-full bg-[#e2e8f0] sm:inline-block dark:bg-slate-700"
                 aria-hidden="true"

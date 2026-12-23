@@ -113,9 +113,16 @@ html.dark .recharts-tooltip-label {
 /* Report travelling table: staged row entrance + bar grow (disabled by reduced-motion below). */
 .report-table th {
   font-size: 15px;
+  text-align: center;
 }
 .report-table td {
   font-size: 17px;
+  text-align: center;
+}
+/* Cột Travelling Time %: số liệu nằm bên trái. */
+.report-table th:last-child,
+.report-table td:last-child {
+  text-align: left;
 }
 .report-table tbody tr {
   animation: report-row-in 0.35s ease both;

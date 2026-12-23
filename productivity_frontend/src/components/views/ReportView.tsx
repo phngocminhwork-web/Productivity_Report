@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Download } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import { fmtPct, formatDate, workingShiftName } from "@/lib/formatters";
+import { fmt, fmtPct, formatDate, workingShiftName } from "@/lib/formatters";
 import { useLang } from "@/lib/i18n";
 import type { ReportPayload } from "@/lib/schemas";
 
@@ -92,6 +92,20 @@ export function sortTravellingRows(rows: TravellingRow[], order: TravellingSortO
   );
 }
 
+const TYPE_PILL_CLASSES: Record<string, string> = {
+  EM: "bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300",
+  Atom: "bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300",
+  "Auto Marking": "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+  "Laser Punching": "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
+};
+
+function travellingBarClass(pct: number): string {
+  if (pct >= 50) return "bg-emerald-500";
+  if (pct >= 30) return "bg-sky-500";
+  if (pct >= 15) return "bg-amber-500";
+  return "bg-rose-400";
+}
+
 const FILTER_INPUT_CLASS =
   "rounded-md border border-[#cbd5e1] bg-white px-2.5 py-1.5 text-xs text-[#0f172a] dark:border-[#334155] dark:bg-[#1e293b] dark:text-[#f1f5f9]";
 
@@ -128,17 +142,61 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
     sortOrder,
   );
   const SortIcon = sortOrder === "asc" ? ArrowUp : sortOrder === "desc" ? ArrowDown : ArrowUpDown;
+  const summary = useMemo(() => {
+    const machineCount = new Set(rows.map((r) => r.machineNo)).size;
+    const avg = rows.length ? rows.reduce((sum, r) => sum + r.travelling_pct, 0) / rows.length : null;
+    const maxRow = rows.reduce<TravellingRow | null>(
+      (best, r) => (!best || r.travelling_pct > best.travelling_pct ? r : best),
+      null,
+    );
+    return { machineCount, avg, maxRow };
+  }, [rows]);
+
+  const exportCsv = () => {
+    const lines = [
+      "Date,Shift,Machine Type,Machine No.,Travelling Time %",
+      ...rows.map((r) => `${r.date},${r.shift},${r.machineType},${r.machineNo},${r.travelling_pct}`),
+    ];
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "bao_cao_travelling_time.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const columns = useMemo<ColumnDef<TravellingRow, unknown>[]>(
     () => [
       {
         accessorKey: "date",
         header: t("Date", "Date"),
-        cell: ({ getValue }) => formatDate(getValue<string>()),
+        cell: ({ getValue }) => <span className="font-mono whitespace-nowrap">{formatDate(getValue<string>())}</span>,
       },
-      { accessorKey: "shift", header: t("Shift", "Shift") },
-      { accessorKey: "machineType", header: t("Machine Type", "Machine Type") },
-      { accessorKey: "machineNo", header: t("Machine No.", "Machine No.") },
+      {
+        accessorKey: "shift",
+        header: t("Shift", "Shift"),
+        cell: ({ getValue }) => (
+          <span className="inline-flex rounded-full bg-[#eef2f7] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#334155] dark:bg-slate-700/60 dark:text-slate-200">
+            {getValue<string>()}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "machineType",
+        header: t("Machine Type", "Machine Type"),
+        cell: ({ row }) => (
+          <span
+            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${TYPE_PILL_CLASSES[row.original.machineType] ?? "bg-slate-100 text-slate-700"}`}
+          >
+            {row.original.machineType}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "machineNo",
+        header: t("Machine No.", "Machine No."),
+        cell: ({ getValue }) => <span className="font-mono font-semibold whitespace-nowrap">{getValue<string>()}</span>,
+      },
       {
         accessorKey: "travelling_pct",
         header: () => (
@@ -157,7 +215,20 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
           </button>
         ),
         meta: { align: "right" },
-        cell: ({ getValue }) => fmtPct(getValue<number>()),
+        cell: ({ getValue }) => {
+          const pct = getValue<number>();
+          return (
+            <span className="inline-flex items-center justify-end gap-2">
+              <span
+                className="report-bar hidden h-1.5 w-24 overflow-hidden rounded-full bg-[#e2e8f0] sm:inline-block dark:bg-slate-700"
+                aria-hidden="true"
+              >
+                <i className={travellingBarClass(pct)} style={{ width: `${Math.min(Math.max(pct, 0), 100)}%` }} />
+              </span>
+              <span className="min-w-14 text-right font-semibold">{fmtPct(pct)}</span>
+            </span>
+          );
+        },
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -228,13 +299,63 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
           <span className="pb-1.5 text-xs text-[#64748b] dark:text-[#94a3b8]">
             {t(`Hiển thị ${rows.length}/${allRows.length} dòng`, `Showing ${rows.length}/${allRows.length} rows`)}
           </span>
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={rows.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#2563eb] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("Xuất CSV", "Export CSV")}
+          </button>
         </div>
-        <DataTable
-          columns={columns}
-          data={rows}
-          ariaLabel={t("Báo cáo travelling time", "Travelling time report")}
-          emptyMessage={t("Chưa có dữ liệu.", "No data yet.")}
-        />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            {
+              label: t("Máy hiển thị", "Machines shown"),
+              value: fmt(summary.machineCount),
+              note: t("máy đang kết nối", "connected machines"),
+            },
+            {
+              label: t("Dòng dữ liệu", "Data rows"),
+              value: fmt(rows.length),
+              note: t(`trên tổng ${fmt(allRows.length)}`, `of ${fmt(allRows.length)} total`),
+            },
+            {
+              label: t("Travelling TB", "Avg Travelling"),
+              value: fmtPct(summary.avg),
+              note: t("trung bình các dòng đang lọc", "average of filtered rows"),
+            },
+            {
+              label: t("Travelling cao nhất", "Highest Travelling"),
+              value: fmtPct(summary.maxRow?.travelling_pct),
+              note: summary.maxRow
+                ? `${summary.maxRow.machineNo} · ${formatDate(summary.maxRow.date)} · ${summary.maxRow.shift}`
+                : t("chưa có dữ liệu", "no data"),
+            },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/60"
+            >
+              <div className="text-[11px] font-semibold tracking-wide text-[#64748b] uppercase dark:text-[#94a3b8]">
+                {stat.label}
+              </div>
+              <div className="mt-0.5 text-lg font-bold text-[#0f172a] tabular-nums dark:text-[#f1f5f9]">{stat.value}</div>
+              <div className="truncate text-[11px] text-[#64748b] dark:text-[#94a3b8]" title={stat.note}>
+                {stat.note}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="report-table">
+          <DataTable
+            columns={columns}
+            data={rows}
+            ariaLabel={t("Báo cáo travelling time", "Travelling time report")}
+            emptyMessage={t("Chưa có dữ liệu.", "No data yet.")}
+          />
+        </div>
       </CardContent>
     </Card>
   );

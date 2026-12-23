@@ -110,19 +110,21 @@ describe("Dashboard views", () => {
         <ReportView data={data} />
       </LangProvider>,
     );
-    expect(screen.getByText("14,4%")).toBeInTheDocument();
-    expect(screen.getAllByText("7,2%")).toHaveLength(2);
+    expect(screen.getAllByText("14,4%").filter((el) => el.closest("td"))).toHaveLength(1);
+    expect(screen.getAllByText("7,2%").filter((el) => el.closest("td"))).toHaveLength(2);
     expect(screen.getAllByText("02-11-2026")).toHaveLength(3);
     expect(screen.getAllByText("EM_06")).toHaveLength(3);
+    expect(screen.getByRole("button", { name: /Xuất CSV/ })).toBeInTheDocument();
+    expect(screen.getByText("9,6%")).toBeInTheDocument();
 
     // Lọc theo ca: chỉ còn Ca 1.
     fireEvent.change(screen.getByLabelText("Lọc theo ca"), { target: { value: "Ca 1" } });
-    expect(screen.getByText("14,4%")).toBeInTheDocument();
+    expect(screen.getAllByText("14,4%").filter((el) => el.closest("td"))).toHaveLength(1);
     expect(screen.queryByText("7,2%")).not.toBeInTheDocument();
 
     // Lọc khoảng ngày 7 ngày: dữ liệu chỉ có 1 ngày nên dòng Ca 1 vẫn còn.
     fireEvent.change(screen.getByLabelText("Lọc theo khoảng ngày"), { target: { value: "7" } });
-    expect(screen.getByText("14,4%")).toBeInTheDocument();
+    expect(screen.getAllByText("14,4%").filter((el) => el.closest("td"))).toHaveLength(1);
   });
 
   it("filters travelling rows by date range anchored at the latest date", () => {
@@ -195,7 +197,7 @@ describe("Dashboard views", () => {
     );
     expect(screen.getAllByText("EM_06")).toHaveLength(1);
     expect(screen.getAllByText("ATOM_01")).toHaveLength(2);
-    expect(screen.getAllByText("Atom", { selector: "td" })).toHaveLength(2);
+    expect(screen.getAllByText("Atom").filter((el) => el.closest("td"))).toHaveLength(2);
 
     // Lọc theo Machine Type = Atom: mất dòng EM_06, giữ nguyên 2 dòng ATOM_01.
     fireEvent.change(screen.getByLabelText("Lọc theo loại máy"), { target: { value: "Atom" } });

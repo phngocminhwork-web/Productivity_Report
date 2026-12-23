@@ -110,6 +110,38 @@ html.dark .recharts-tooltip-label {
   }
 }
 
+/* Report travelling table: staged row entrance + bar grow (disabled by reduced-motion below). */
+.report-table tbody tr {
+  animation: report-row-in 0.35s ease both;
+}
+.report-table tbody tr:nth-child(2) { animation-delay: 0.03s; }
+.report-table tbody tr:nth-child(3) { animation-delay: 0.06s; }
+.report-table tbody tr:nth-child(4) { animation-delay: 0.09s; }
+.report-table tbody tr:nth-child(5) { animation-delay: 0.12s; }
+.report-table tbody tr:nth-child(6) { animation-delay: 0.15s; }
+.report-table tbody tr:nth-child(7) { animation-delay: 0.18s; }
+.report-table tbody tr:nth-child(8) { animation-delay: 0.21s; }
+.report-table tbody tr:nth-child(9) { animation-delay: 0.24s; }
+.report-table tbody tr:nth-child(10) { animation-delay: 0.27s; }
+
+@keyframes report-row-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.report-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  animation: report-bar-in 0.6s ease both;
+}
+
+@keyframes report-bar-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @media print {
   aside,
   nav,

@@ -176,7 +176,7 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
         accessorKey: "shift",
         header: t("Shift", "Shift"),
         cell: ({ getValue }) => (
-          <span className="inline-flex rounded-full bg-[#eef2f7] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#334155] dark:bg-slate-700/60 dark:text-slate-200">
+          <span className="inline-flex rounded-full bg-[#eef2f7] px-2.5 py-1 text-sm font-semibold whitespace-nowrap text-[#334155] dark:bg-slate-700/60 dark:text-slate-200">
             {getValue<string>()}
           </span>
         ),
@@ -186,7 +186,7 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
         header: t("Machine Type", "Machine Type"),
         cell: ({ row }) => (
           <span
-            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${TYPE_PILL_CLASSES[row.original.machineType] ?? "bg-slate-100 text-slate-700"}`}
+            className={`inline-flex rounded-full px-2.5 py-1 text-sm font-semibold whitespace-nowrap ${TYPE_PILL_CLASSES[row.original.machineType] ?? "bg-slate-100 text-slate-700"}`}
           >
             {row.original.machineType}
           </span>

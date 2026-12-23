@@ -6,7 +6,7 @@ import { DashboardClient } from "@/components/DashboardClient";
 import { OverviewView } from "@/components/views/OverviewView";
 import { DowntimeView } from "@/components/views/DowntimeView";
 import { DailyHourlyView, HourlyTooltip } from "@/components/views/DailyHourlyView";
-import { buildTravellingRows, ReportView } from "@/components/views/ReportView";
+import { buildTravellingRows, ReportView, sortTravellingRows } from "@/components/views/ReportView";
 import { ApiStatusChip, Sidebar } from "@/components/layout/Sidebar";
 import { FilterDeck } from "@/components/layout/FilterDeck";
 import { MachineDeck } from "@/components/layout/MachineDeck";
@@ -118,6 +118,37 @@ describe("Dashboard views", () => {
     // Lọc ngưỡng %: đặt ≥10 trong khi đang lọc Ca 1 (14,4%) vẫn còn dòng; đổi ngưỡng 20 thì trống.
     fireEvent.change(screen.getByLabelText("Lọc Travelling Time % tối thiểu"), { target: { value: "20" } });
     expect(screen.getByText("Chưa có dữ liệu.")).toBeInTheDocument();
+  });
+
+  it("sorts travelling rows ascending (small to large) then descending via header button", () => {
+    const data: ReportPayload = {
+      ...sampleCutting,
+      daily_hours: {
+        "2026-11-02": [
+          { hour: 7, cycles: 2, pieces: 10, pairs: 5, cut_h: 1.08, first: "07:15:00", last: "08:15:00", models: [] },
+          { hour: 15, cycles: 1, pieces: 5, pairs: 2.5, cut_h: 0.54, first: "15:10:00", last: "15:40:00", models: [] },
+        ],
+      },
+    };
+    const built = buildTravellingRows(data);
+    expect(sortTravellingRows(built, "asc").map((r) => r.travelling_pct)).toEqual([7.2, 14.4]);
+    expect(sortTravellingRows(built, "desc").map((r) => r.travelling_pct)).toEqual([14.4, 7.2]);
+    expect(sortTravellingRows(built, "").map((r) => r.travelling_pct)).toEqual([14.4, 7.2]);
+
+    const { container } = render(
+      <LangProvider>
+        <ReportView data={data} />
+      </LangProvider>,
+    );
+    const pctCells = () =>
+      [...container.querySelectorAll("td")]
+        .map((td) => td.textContent ?? "")
+        .filter((text) => /%$/.test(text));
+    expect(pctCells()).toEqual(["14,4%", "7,2%"]);
+    fireEvent.click(screen.getByLabelText("Sắp xếp Travelling Time % từ nhỏ đến lớn"));
+    expect(pctCells()).toEqual(["7,2%", "14,4%"]);
+    fireEvent.click(screen.getByLabelText("Sắp xếp Travelling Time % từ nhỏ đến lớn"));
+    expect(pctCells()).toEqual(["14,4%", "7,2%"]);
   });
 
   it("renders compact machine cards in pairs with range filters and hides pairs for marking machine", () => {

@@ -46,6 +46,21 @@ export function buildTravellingRows(data: ReportPayload): TravellingRow[] {
     .sort((a, b) => b.date.localeCompare(a.date) || a.shift.localeCompare(b.shift));
 }
 
+// Khoảng ngày lọc theo ngày mới nhất có trong dữ liệu: 3 ngày / tuần / tháng / năm.
+export const TRAVELLING_RANGE_DAYS: Record<string, number> = {
+  "3": 3,
+  "7": 7,
+  "30": 30,
+  "365": 365,
+};
+
+export function travellingCutoffDate(maxDate: string, rangeDays: number): string {
+  const cutoff = new Date(`${maxDate}T00:00:00`);
+  cutoff.setDate(cutoff.getDate() - (rangeDays - 1));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${cutoff.getFullYear()}-${pad(cutoff.getMonth() + 1)}-${pad(cutoff.getDate())}`;
+}
+
 export type TravellingSortOrder = "" | "asc" | "desc";
 
 export function sortTravellingRows(rows: TravellingRow[], order: TravellingSortOrder): TravellingRow[] {
@@ -66,15 +81,15 @@ export function ReportView({ data }: { data: ReportPayload }) {
   const { t } = useLang();
   const allRows = useMemo(() => buildTravellingRows(data), [data]);
   const [shiftFilter, setShiftFilter] = useState("");
-  const [minPct, setMinPct] = useState("");
+  const [rangeDays, setRangeDays] = useState("");
   const [sortOrder, setSortOrder] = useState<TravellingSortOrder>("");
   const shifts = useMemo(() => [...new Set(allRows.map((r) => r.shift))].sort(), [allRows]);
-  const minPctValue = Number(minPct);
+  const rangeDayCount = TRAVELLING_RANGE_DAYS[rangeDays];
+  const cutoffDate =
+    rangeDayCount && allRows.length > 0 ? travellingCutoffDate(allRows[0].date, rangeDayCount) : "";
   const rows = sortTravellingRows(
     allRows.filter(
-      (r) =>
-        (!shiftFilter || r.shift === shiftFilter) &&
-        (minPct === "" || Number.isNaN(minPctValue) || r.travelling_pct >= minPctValue),
+      (r) => (!shiftFilter || r.shift === shiftFilter) && (!cutoffDate || r.date >= cutoffDate),
     ),
     sortOrder,
   );
@@ -145,16 +160,19 @@ export function ReportView({ data }: { data: ReportPayload }) {
             </select>
           </label>
           <label className="text-xs font-medium text-[#475569] dark:text-[#94a3b8]">
-            {t("Travelling Time % ≥", "Travelling Time % ≥")}
-            <input
-              aria-label={t("Lọc Travelling Time % tối thiểu", "Filter minimum Travelling Time %")}
-              className={`mt-1 block w-28 ${FILTER_INPUT_CLASS}`}
-              type="number"
-              min={0}
-              placeholder="0"
-              value={minPct}
-              onChange={(e) => setMinPct(e.target.value)}
-            />
+            {t("Khoảng ngày", "Date range")}
+            <select
+              aria-label={t("Lọc theo khoảng ngày", "Filter by date range")}
+              className={`mt-1 block ${FILTER_INPUT_CLASS}`}
+              value={rangeDays}
+              onChange={(e) => setRangeDays(e.target.value)}
+            >
+              <option value="">{t("Tất cả", "All")}</option>
+              <option value="3">{t("3 ngày", "3 days")}</option>
+              <option value="7">{t("1 tuần", "1 week")}</option>
+              <option value="30">{t("1 tháng", "1 month")}</option>
+              <option value="365">{t("1 năm", "1 year")}</option>
+            </select>
           </label>
           <span className="pb-1.5 text-xs text-[#64748b] dark:text-[#94a3b8]">
             {t(`Hiển thị ${rows.length}/${allRows.length} dòng`, `Showing ${rows.length}/${allRows.length} rows`)}

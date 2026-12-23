@@ -115,9 +115,46 @@ describe("Dashboard views", () => {
     expect(screen.getByText("14,4%")).toBeInTheDocument();
     expect(screen.queryByText("7,2%")).not.toBeInTheDocument();
 
-    // Lọc ngưỡng %: đặt ≥10 trong khi đang lọc Ca 1 (14,4%) vẫn còn dòng; đổi ngưỡng 20 thì trống.
-    fireEvent.change(screen.getByLabelText("Lọc Travelling Time % tối thiểu"), { target: { value: "20" } });
-    expect(screen.getByText("Chưa có dữ liệu.")).toBeInTheDocument();
+    // Lọc khoảng ngày 7 ngày: dữ liệu chỉ có 1 ngày nên dòng Ca 1 vẫn còn.
+    fireEvent.change(screen.getByLabelText("Lọc theo khoảng ngày"), { target: { value: "7" } });
+    expect(screen.getByText("14,4%")).toBeInTheDocument();
+  });
+
+  it("filters travelling rows by date range anchored at the latest date", () => {
+    const hourRow = (hour: number, cut_h: number) => ({
+      hour,
+      cycles: 1,
+      pieces: 5,
+      pairs: 2.5,
+      cut_h,
+      first: "07:15:00",
+      last: "08:15:00",
+      models: [],
+    });
+    const data: ReportPayload = {
+      ...sampleCutting,
+      daily_hours: {
+        "2026-11-01": [hourRow(7, 1.08)],
+        "2026-11-10": [hourRow(7, 0.54)],
+      },
+    };
+    render(
+      <LangProvider>
+        <ReportView data={data} />
+      </LangProvider>,
+    );
+    expect(screen.getByText("01-11-2026")).toBeInTheDocument();
+    expect(screen.getByText("10-11-2026")).toBeInTheDocument();
+
+    // 3 ngày tính từ 10-11 → chỉ còn dòng 10-11.
+    fireEvent.change(screen.getByLabelText("Lọc theo khoảng ngày"), { target: { value: "3" } });
+    expect(screen.queryByText("01-11-2026")).not.toBeInTheDocument();
+    expect(screen.getByText("10-11-2026")).toBeInTheDocument();
+
+    // 1 tháng bao lại cả hai ngày.
+    fireEvent.change(screen.getByLabelText("Lọc theo khoảng ngày"), { target: { value: "30" } });
+    expect(screen.getByText("01-11-2026")).toBeInTheDocument();
+    expect(screen.getByText("10-11-2026")).toBeInTheDocument();
   });
 
   it("sorts travelling rows ascending (small to large) then descending via header button", () => {

@@ -111,6 +111,12 @@ html.dark .recharts-tooltip-label {
 }
 
 /* Report travelling table: staged row entrance + bar grow (disabled by reduced-motion below). */
+.report-table th {
+  font-size: 13px;
+}
+.report-table td {
+  font-size: 15px;
+}
 .report-table tbody tr {
   animation: report-row-in 0.35s ease both;
 }

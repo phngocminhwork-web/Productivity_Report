@@ -107,7 +107,7 @@ function travellingBarClass(pct: number): string {
 }
 
 const FILTER_INPUT_CLASS =
-  "rounded-md border border-[#cbd5e1] bg-white px-2.5 py-1.5 text-xs text-[#0f172a] dark:border-[#334155] dark:bg-[#1e293b] dark:text-[#f1f5f9]";
+  "rounded-md border border-[#cbd5e1] bg-white px-2.5 py-1.5 text-sm text-[#0f172a] dark:border-[#334155] dark:bg-[#1e293b] dark:text-[#f1f5f9]";
 
 export function ReportView({ data, allData }: { data?: ReportPayload; allData?: ReportPayload[] }) {
   const { t } = useLang();
@@ -248,7 +248,7 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-xs font-medium text-[#475569] dark:text-[#94a3b8]">
+          <label className="text-sm font-medium text-[#475569] dark:text-[#94a3b8]">
             {t("Ca", "Shift")}
             <select
               aria-label={t("Lọc theo ca", "Filter by shift")}
@@ -264,7 +264,7 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
               ))}
             </select>
           </label>
-          <label className="text-xs font-medium text-[#475569] dark:text-[#94a3b8]">
+          <label className="text-sm font-medium text-[#475569] dark:text-[#94a3b8]">
             {t("Machine Type", "Machine Type")}
             <select
               aria-label={t("Lọc theo loại máy", "Filter by machine type")}
@@ -280,7 +280,7 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
               ))}
             </select>
           </label>
-          <label className="text-xs font-medium text-[#475569] dark:text-[#94a3b8]">
+          <label className="text-sm font-medium text-[#475569] dark:text-[#94a3b8]">
             {t("Khoảng ngày", "Date range")}
             <select
               aria-label={t("Lọc theo khoảng ngày", "Filter by date range")}
@@ -296,14 +296,14 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
               <option value="365">{t("1 năm", "1 year")}</option>
             </select>
           </label>
-          <span className="pb-1.5 text-xs text-[#64748b] dark:text-[#94a3b8]">
+          <span className="pb-1.5 text-sm text-[#64748b] dark:text-[#94a3b8]">
             {t(`Hiển thị ${rows.length}/${allRows.length} dòng`, `Showing ${rows.length}/${allRows.length} rows`)}
           </span>
           <button
             type="button"
             onClick={exportCsv}
             disabled={rows.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#2563eb] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#2563eb] px-3 py-1.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             {t("Xuất CSV", "Export CSV")}

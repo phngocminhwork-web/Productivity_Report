@@ -126,6 +126,8 @@ describe("Dashboard views", () => {
   });
 
   it("filters travelling rows by date range anchored at the latest date", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 10, 12, 0, 0));
     const hourRow = (hour: number, cut_h: number) => ({
       hour,
       cycles: 1,
@@ -160,6 +162,12 @@ describe("Dashboard views", () => {
     fireEvent.change(screen.getByLabelText("Lọc theo khoảng ngày"), { target: { value: "30" } });
     expect(screen.getByText("01-11-2026")).toBeInTheDocument();
     expect(screen.getByText("10-11-2026")).toBeInTheDocument();
+
+    // Hôm nay (mốc hệ thống 10-11-2026): chỉ còn dòng ngày 10-11.
+    fireEvent.change(screen.getByLabelText("Lọc theo khoảng ngày"), { target: { value: "today" } });
+    expect(screen.queryByText("01-11-2026")).not.toBeInTheDocument();
+    expect(screen.getByText("10-11-2026")).toBeInTheDocument();
+    vi.useRealTimers();
   });
 
   it("builds travelling rows for all machines with each machine type/no", () => {

@@ -65,6 +65,12 @@ export const TRAVELLING_RANGE_DAYS: Record<string, number> = {
   "365": 365,
 };
 
+export function travellingToday(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 export function travellingCutoffDate(maxDate: string, rangeDays: number): string {
   const cutoff = new Date(`${maxDate}T00:00:00`);
   cutoff.setDate(cutoff.getDate() - (rangeDays - 1));
@@ -105,14 +111,19 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
     return Object.values(MACHINE_TYPES).filter((type) => present.has(type));
   }, [allRows]);
   const rangeDayCount = TRAVELLING_RANGE_DAYS[rangeDays];
-  const cutoffDate =
-    rangeDayCount && allRows.length > 0 ? travellingCutoffDate(allRows[0].date, rangeDayCount) : "";
+  const isToday = rangeDays === "today";
+  const cutoffDate = isToday
+    ? travellingToday()
+    : rangeDayCount && allRows.length > 0
+      ? travellingCutoffDate(allRows[0].date, rangeDayCount)
+      : "";
   const rows = sortTravellingRows(
     allRows.filter(
       (r) =>
         (!shiftFilter || r.shift === shiftFilter) &&
         (!typeFilter || r.machineType === typeFilter) &&
-        (!cutoffDate || r.date >= cutoffDate),
+        (!cutoffDate || r.date >= cutoffDate) &&
+        (!isToday || r.date === cutoffDate),
     ),
     sortOrder,
   );
@@ -207,6 +218,7 @@ export function ReportView({ data, allData }: { data?: ReportPayload; allData?: 
               onChange={(e) => setRangeDays(e.target.value)}
             >
               <option value="">{t("Tất cả", "All")}</option>
+              <option value="today">{t("Hôm nay", "Today")}</option>
               <option value="3">{t("3 ngày", "3 days")}</option>
               <option value="7">{t("1 tuần", "1 week")}</option>
               <option value="30">{t("1 tháng", "1 month")}</option>

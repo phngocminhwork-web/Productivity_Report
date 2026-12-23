@@ -159,6 +159,24 @@ function DashboardContent() {
     dualCutMachines.map((m, idx) => [m.id, vampReports[idx]]),
   );
 
+  // Trang Báo cáo hiển thị mọi máy đang kết nối, dùng chung kỳ lọc hiện tại.
+  const reportAllMachines = useQueries({
+    queries: liveMachines.map((m) => ({
+      queryKey: ["report", m.id, start, end, windowKey, cutSource],
+      queryFn: () =>
+        fetchReport({
+          machine: m.id,
+          start: start || undefined,
+          end: end || undefined,
+          window: windowKey,
+          source: m.id === "EM_06" || m.id === "EM_07" ? cutSource : undefined,
+        }),
+      enabled: activeView === "report",
+      refetchInterval: activeView === "report" ? 60_000 : false,
+    })),
+  });
+  const reportAllData = reportAllMachines.flatMap((q) => (q.data ? [q.data] : []));
+
   const allMachineReports = allMachines.map((m) => {
     const q = liveReportMap.get(m.id);
     const vampQ = vampReportMap.get(m.id);
@@ -196,9 +214,12 @@ function DashboardContent() {
       return;
     }
     await reportQuery.refetch();
+    if (activeView === "report") {
+      await Promise.all(reportAllMachines.map((q) => q.refetch()));
+    }
   };
 
-  // Trang Báo cáo dùng máy/kỳ đã chọn ở các tab khác; không hiện FilterDeck/MachineDeck/tiêu đề báo cáo.
+  // Trang Báo cáo không hiện FilterDeck/MachineDeck/tiêu đề báo cáo; kỳ lọc lấy từ các tab khác.
   const showDecks = activeView !== "overview" && activeView !== "report";
   const overviewSampleData =
     liveReportMap.get(machine)?.data ?? liveReports.find((q) => q.data)?.data;
@@ -432,7 +453,7 @@ function DashboardContent() {
                       />
                     ) : null}
                     {activeView === "model" && data ? <ModelView data={data} /> : null}
-                    {activeView === "report" && data ? <ReportView data={data} /> : null}
+                    {activeView === "report" ? <ReportView data={data} allData={reportAllData} /> : null}
                     {activeView === "daily" && data ? (
                       <DailyHourlyView
                         data={data}

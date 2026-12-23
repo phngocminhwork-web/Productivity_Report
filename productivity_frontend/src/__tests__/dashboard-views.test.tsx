@@ -6,7 +6,12 @@ import { DashboardClient } from "@/components/DashboardClient";
 import { OverviewView } from "@/components/views/OverviewView";
 import { DowntimeView } from "@/components/views/DowntimeView";
 import { DailyHourlyView, HourlyTooltip } from "@/components/views/DailyHourlyView";
-import { buildTravellingRows, ReportView, sortTravellingRows } from "@/components/views/ReportView";
+import {
+  buildTravellingRows,
+  buildTravellingRowsForAll,
+  ReportView,
+  sortTravellingRows,
+} from "@/components/views/ReportView";
 import { ApiStatusChip, Sidebar } from "@/components/layout/Sidebar";
 import { FilterDeck } from "@/components/layout/FilterDeck";
 import { MachineDeck } from "@/components/layout/MachineDeck";
@@ -155,6 +160,34 @@ describe("Dashboard views", () => {
     fireEvent.change(screen.getByLabelText("Lọc theo khoảng ngày"), { target: { value: "30" } });
     expect(screen.getByText("01-11-2026")).toBeInTheDocument();
     expect(screen.getByText("10-11-2026")).toBeInTheDocument();
+  });
+
+  it("builds travelling rows for all machines with each machine type/no", () => {
+    const hourRow = { hour: 7, cycles: 1, pieces: 5, pairs: 2.5, cut_h: 0.54, first: "07:15:00", last: "08:15:00", models: [] };
+    const em: ReportPayload = {
+      ...sampleCutting,
+      machine: { ...sampleCutting.machine, id: "EM_06" },
+      daily_hours: { "2026-11-02": [hourRow] },
+    };
+    const atom: ReportPayload = {
+      ...sampleCutting,
+      machine: { id: "ATOM_01", name: "ATOM 01", process: "cutting" },
+      daily_hours: { "2026-11-02": [hourRow], "2026-11-01": [hourRow] },
+    };
+    expect(buildTravellingRowsForAll([em, atom])).toEqual([
+      { date: "2026-11-02", shift: "Ca 1", machineType: "Atom", machineNo: "ATOM_01", travelling_pct: 7.2 },
+      { date: "2026-11-02", shift: "Ca 1", machineType: "EM", machineNo: "EM_06", travelling_pct: 7.2 },
+      { date: "2026-11-01", shift: "Ca 1", machineType: "Atom", machineNo: "ATOM_01", travelling_pct: 7.2 },
+    ]);
+
+    render(
+      <LangProvider>
+        <ReportView allData={[em, atom]} />
+      </LangProvider>,
+    );
+    expect(screen.getAllByText("EM_06")).toHaveLength(1);
+    expect(screen.getAllByText("ATOM_01")).toHaveLength(2);
+    expect(screen.getAllByText("Atom")).toHaveLength(2);
   });
 
   it("sorts travelling rows ascending (small to large) then descending via header button", () => {

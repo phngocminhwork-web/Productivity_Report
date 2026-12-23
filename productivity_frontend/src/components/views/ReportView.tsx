@@ -46,6 +46,17 @@ export function buildTravellingRows(data: ReportPayload): TravellingRow[] {
     .sort((a, b) => b.date.localeCompare(a.date) || a.shift.localeCompare(b.shift));
 }
 
+export function buildTravellingRowsForAll(payloads: ReportPayload[]): TravellingRow[] {
+  return payloads
+    .flatMap((payload) => buildTravellingRows(payload))
+    .sort(
+      (a, b) =>
+        b.date.localeCompare(a.date) ||
+        a.machineNo.localeCompare(b.machineNo) ||
+        a.shift.localeCompare(b.shift),
+    );
+}
+
 // Khoảng ngày lọc theo ngày mới nhất có trong dữ liệu: 3 ngày / tuần / tháng / năm.
 export const TRAVELLING_RANGE_DAYS: Record<string, number> = {
   "3": 3,
@@ -70,6 +81,7 @@ export function sortTravellingRows(rows: TravellingRow[], order: TravellingSortO
     (a, b) =>
       direction * (a.travelling_pct - b.travelling_pct) ||
       b.date.localeCompare(a.date) ||
+      a.machineNo.localeCompare(b.machineNo) ||
       a.shift.localeCompare(b.shift),
   );
 }
@@ -77,9 +89,12 @@ export function sortTravellingRows(rows: TravellingRow[], order: TravellingSortO
 const FILTER_INPUT_CLASS =
   "rounded-md border border-[#cbd5e1] bg-white px-2.5 py-1.5 text-xs text-[#0f172a] dark:border-[#334155] dark:bg-[#1e293b] dark:text-[#f1f5f9]";
 
-export function ReportView({ data }: { data: ReportPayload }) {
+export function ReportView({ data, allData }: { data?: ReportPayload; allData?: ReportPayload[] }) {
   const { t } = useLang();
-  const allRows = useMemo(() => buildTravellingRows(data), [data]);
+  const allRows = useMemo(() => {
+    const payloads = allData && allData.length > 0 ? allData : data ? [data] : [];
+    return buildTravellingRowsForAll(payloads);
+  }, [allData, data]);
   const [shiftFilter, setShiftFilter] = useState("");
   const [rangeDays, setRangeDays] = useState("");
   const [sortOrder, setSortOrder] = useState<TravellingSortOrder>("");
@@ -136,8 +151,8 @@ export function ReportView({ data }: { data: ReportPayload }) {
         <CardTitle>{t("Báo cáo", "Report")}</CardTitle>
         <CardDescription>
           {t(
-            "Travelling Time % = giây máy chạy thực tế trong ca / 27000 (7,5h/ca)",
-            "Travelling Time % = actual run seconds in shift / 27000 (7.5h/shift)",
+            "Tất cả máy đang kết nối · Travelling Time % = giây máy chạy thực tế trong ca / 27000 (7,5h/ca)",
+            "All connected machines · Travelling Time % = actual run seconds in shift / 27000 (7.5h/shift)",
           )}
         </CardDescription>
       </CardHeader>
